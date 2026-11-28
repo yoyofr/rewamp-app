@@ -107,13 +107,33 @@
     <mediatype>audio/midi</mediatype>
   </provides>
 
-  <!-- TODO avant soumission Flathub: au moins une capture, hébergée sur une URL
-       stable et publique (1er élément = celle de la vitrine). Flathub refuse un
-       composant sans <screenshots>. -->
+  <!-- Captures de la build Linux (flatpak, GNOME, thème clair), hébergées sur
+       le site (rewamp_web/assets/screenshots/linux/). /assets/ est servi avec
+       un cache long: une capture REFAITE prend un NOUVEAU nom de fichier. -->
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/yoyofr/rewamp-app/main/docs/store/screenshots/linux-player.png</image>
+      <image>https://rewamp.app/assets/screenshots/linux/player.png</image>
       <caption>The player, with the per-voice oscilloscope</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://rewamp.app/assets/screenshots/linux/visualizers.png</image>
+      <caption>Several visualizers at once: patterns, oscilloscopes and piano</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://rewamp.app/assets/screenshots/linux/browse.png</image>
+      <caption>Browse collections, productions, charts and demoscene podiums</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://rewamp.app/assets/screenshots/linux/album.png</image>
+      <caption>Albums with their tracklist, credits and chips</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://rewamp.app/assets/screenshots/linux/blind-test.png</image>
+      <caption>A daily blind test across retro gaming, demoscene and computer music</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://rewamp.app/assets/screenshots/linux/linked-folders.png</image>
+      <caption>Play your own files where they are, in linked folders</caption>
     </screenshot>
   </screenshots>
 

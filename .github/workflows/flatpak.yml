@@ -1,0 +1,90 @@
+# Archives Flathub (extra-data) — x86_64 et aarch64.
+#
+# Le manifeste Flathub (scripts/flatpak/app.rewamp.Rewamp.yml) télécharge une
+# archive PAR ARCHE, attachée à la release, avec son sha256 et sa taille. Elle
+# doit être bâtie DANS le SDK flatpak (org.gnome.Sdk//50), jamais sur l'hôte:
+# un bundle d'hôte lie les sonames de l'hôte (libavcodec.so.60, glibc 2.39) et
+# ne charge pas dans le runtime (en-tête de build_bundle_in_sdk.sh). Le runner
+# nu suffit donc — c'est le SDK qui fait le plancher, pas un conteneur.
+#
+# Ce fichier voyage dans le dépôt PUBLIC (allowlist de publish_public.sh).
+# Déclenchement manuel, ou APPELÉ par release.yml sur un tag `v*`.
+name: Flatpak
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.50.0'   # même épingle que appimage.yml
+  RUNTIME_VERSION: '50'       # org.gnome.Platform/Sdk du manifeste
+  FDO_VERSION: '25.08'        # base freedesktop de GNOME 50 (extension LLVM)
+
+jobs:
+  build:
+    name: ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Mêmes patchs que l'AppImage: les sous-modules pointent sur l'amont
+      # intact, nos changements s'appliquent en arbre de travail.
+      - name: Patchs des sous-modules
+        working-directory: packages/rewamp_audio
+        run: |
+          set -eux
+          ./scripts/sync_libopenmpt.sh
+          ./scripts/sync_vgmstream.sh
+          ./scripts/sync_libvgm.sh
+
+      - name: flatpak, SDK et extension LLVM
+        run: |
+          set -eux
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends flatpak dbus-x11 xz-utils
+          flatpak remote-add --user --if-not-exists flathub \
+            https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub \
+            "org.gnome.Sdk//${RUNTIME_VERSION}" \
+            "org.gnome.Platform//${RUNTIME_VERSION}" \
+            "org.freedesktop.Sdk.Extension.llvm20//${FDO_VERSION}"
+
+      # Sous $HOME: build_bundle_in_sdk.sh ne monte que le dossier personnel
+      # (--filesystem=home) dans le sandbox du SDK — le dépôt, Flutter et
+      # ~/.pub-cache doivent tous y être.
+      - name: Flutter ${{ env.FLUTTER_VERSION }}
+        run: |
+          set -eux
+          git clone --depth 1 --branch "$FLUTTER_VERSION" \
+            https://github.com/flutter/flutter.git "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+          "$HOME/flutter/bin/flutter" config --enable-linux-desktop
+          "$HOME/flutter/bin/flutter" precache --linux
+
+      # dbus-run-session: `flatpak run` veut un bus de session, qu'un runner
+      # de CI n'a pas.
+      - name: Bundle dans le SDK
+        run: dbus-run-session -- scripts/flatpak/build_bundle_in_sdk.sh
+
+      - name: Archive
+        run: scripts/flatpak/make_release_tarball.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rewamp-flatpak-${{ matrix.arch }}
+          path: app/build/flatpak/rewamp-*.tar.xz
+          if-no-files-found: error

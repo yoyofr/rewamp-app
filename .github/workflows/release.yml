@@ -1,5 +1,7 @@
-# Release d'un tag `v*`: les AppImage (x86_64 + aarch64) et le zip Windows,
-# attachés à UNE SEULE release BROUILLON.
+# Release d'un tag `v*`: les AppImage (x86_64 + aarch64), le zip Windows et
+# les archives Flathub (x86_64 + aarch64, flatpak.yml), attachés à UNE SEULE
+# release BROUILLON, avec un SHA256SUMS qui couvre tous les fichiers — c'est
+# aussi là que le manifeste Flathub prend le sha256 de ses archives.
 #
 # Pourquoi un workflow de plus: tant que appimage.yml et windows.yml se
 # déclenchaient chacun sur le tag, seul l'un des deux pouvait créer le
@@ -29,14 +31,24 @@ jobs:
   windows:
     uses: ./.github/workflows/windows.yml
 
+  flatpak:
+    uses: ./.github/workflows/flatpak.yml
+
   release:
-    needs: [appimage, windows]
+    needs: [appimage, windows, flatpak]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
+      - name: SHA256SUMS
+        working-directory: dist
+        run: |
+          sha256sum Rewamp-*.AppImage Rewamp-*-windows-x64.zip rewamp-*.tar.xz > SHA256SUMS
+          cat SHA256SUMS
+          # Taille en octets des archives Flathub: le manifeste la demande aussi.
+          stat -c '%s  %n' rewamp-*.tar.xz
       - run: ls -lh dist
       - uses: softprops/action-gh-release@v2
         with:
@@ -45,3 +57,5 @@ jobs:
           files: |
             dist/Rewamp-*.AppImage
             dist/Rewamp-*-windows-x64.zip
+            dist/rewamp-*.tar.xz
+            dist/SHA256SUMS
