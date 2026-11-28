@@ -1,0 +1,96 @@
+# Manifeste LOCAL — il empaquette un bundle DÉJÀ construit.
+#
+# Ce n'est pas le manifeste Flathub : celui-là téléchargera une archive publiée
+# (extra-data). Celui-ci sert à valider, sur cette machine, tout ce qui ne se
+# teste qu'une fois dans le bac à sable — le son, GL, le portail de fichiers, le
+# service de secrets, l'icône et le nom de fenêtre.
+#
+#   scripts/flatpak/build_bundle_in_sdk.sh      # le bundle, DANS le SDK
+#   scripts/flatpak/build_local.sh              # ce manifeste → install + run
+#
+# ⚠️ Le bundle doit être construit dans le SDK, pas sur l'hôte : voir l'en-tête
+# de build_bundle_in_sdk.sh (ffmpeg 6 vs 7, le binaire ne charge pas).
+app-id: app.rewamp.Rewamp
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+command: rewamp
+
+finish-args:
+  # Fenêtre et rendu. Les visualiseurs sont du GL natif (EGL/GLES), d'où --device=dri.
+  - --socket=wayland
+  # fallback-x11 et PAS x11: l'app tourne en Wayland (seul back-end où ses
+  # visualiseurs GL fonctionnent, voir app/linux/runner/main.cc); X11 ne sert
+  # que quand Wayland est absent. C'est aussi ce que la revue Flathub préfère.
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+
+  # miniaudio résout PulseAudio par dlopen à chaud.
+  - --socket=pulseaudio
+
+  # Catalogue en ligne, téléchargements, compte.
+  - --share=network
+
+  # flutter_secure_storage_linux = libsecret ⇒ le service de secrets D-Bus.
+  - --talk-name=org.freedesktop.secrets
+
+  # MPRIS (lecteur du menu du haut de GNOME, touches multimédia). ⚠️ Le nom
+  # n'est PAS dérivé de l'app id: audio_service_mpris le forme depuis
+  # androidNotificationChannelId, suivi du pid — d'où le joker.
+  - --own-name=org.mpris.MediaPlayer2.com.rewamp.app.audio.*
+
+  # Notifications de changement de piste (réglage, désactivé par défaut).
+  - --talk-name=org.freedesktop.Notifications
+
+  # Fichiers de l'utilisateur: le dossier personnel, et les disques externes
+  # en LECTURE SEULE. Même jeu que mpz (org.mpz_player.mpz, lecteur par
+  # dossiers sur Flathub); VLC va jusqu'à --filesystem=host. Le portail ne
+  # suffit pas à un lecteur de formats MULTI-FICHIERS: il ne donne que le
+  # fichier choisi, or le moteur va chercher les compagnons PAR NOM à côté du
+  # morceau (TFMX mdat/smpl, minipsf + .psflib, banques UADE, .pdx, M3U), et
+  # le glisser-déposer, « Ouvrir avec » et la ligne de commande livrent un
+  # chemin hôte brut que le portail n'a jamais vu. `home` en écriture parce
+  # que l'app range ses téléchargements et ses imports dans
+  # ~/Documents/Rewamp (storage_roots.dart).
+  - --filesystem=home
+  - --filesystem=/mnt:ro
+  - --filesystem=/media:ro
+  - --filesystem=/run/media:ro
+
+modules:
+  - name: rewamp
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/rewamp
+      - cp -a bundle/. /app/rewamp/
+      - install -Dm755 rewamp.sh /app/bin/rewamp
+      - install -Dm644 app.rewamp.Rewamp.desktop
+          /app/share/applications/app.rewamp.Rewamp.desktop
+      - install -Dm644 app.rewamp.Rewamp.metainfo.xml
+          /app/share/metainfo/app.rewamp.Rewamp.metainfo.xml
+      - |
+        set -e
+        for s in 48 64 128 256 512; do
+          install -Dm644 "icons/hicolor/${s}x${s}/apps/app.rewamp.Rewamp.png" \
+                  "/app/share/icons/hicolor/${s}x${s}/apps/app.rewamp.Rewamp.png"
+        done
+        install -Dm644 icons/hicolor/scalable/apps/app.rewamp.Rewamp.svg \
+                /app/share/icons/hicolor/scalable/apps/app.rewamp.Rewamp.svg
+    sources:
+      # Lien posé par build_bundle_in_sdk.sh : il pointe sur <arch>/release/bundle,
+      # ce qu'un manifeste ne sait pas écrire lui-même.
+      - type: dir
+        path: ../../app/build/linux/bundle
+        dest: bundle
+
+      - type: dir
+        path: ../../app/linux/packaging
+        dest: .
+
+      # Le binaire garde son RPATH $ORIGIN/lib : il doit rester À CÔTÉ de son
+      # lib/, donc il vit dans /app/rewamp/ et /app/bin/rewamp n'est qu'un relais.
+      - type: script
+        dest-filename: rewamp.sh
+        commands:
+          - exec /app/rewamp/rewamp "$@"

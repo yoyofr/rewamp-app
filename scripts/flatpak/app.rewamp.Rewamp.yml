@@ -1,0 +1,120 @@
+# Manifeste FLATHUB — il télécharge une archive publiée (extra-data).
+#
+# Ce fichier est destiné au dépôt `flathub/app.rewamp.Rewamp`; il vit ici pour
+# rester à côté des scripts qui produisent l'archive qu'il consomme.
+#
+# ⚠️ AVANT SOUMISSION, trois choses manquent et la revue les refusera sans:
+#   1. les `sha256`/`size`/`url` réels (scripts/flatpak/make_release_tarball.sh
+#      les imprime, une archive PAR ARCHE);
+#   2. au moins une capture d'écran dans le metainfo, sur une URL publique;
+#   3. la réponse à la question que la revue POSERA — « pourquoi extra-data
+#      alors que les sources sont publiques et sous GPL-3 ? » Flathub réserve
+#      extra-data à ce qui ne peut PAS être construit chez lui; ici le seul
+#      obstacle est le build hors-ligne de Flutter (SDK + `pub get`), que
+#      flatpak-flutter résout.
+#
+# ⚠️ Et une obligation qui ne vient pas de Flathub mais de la licence: le binaire
+# est GPL-3.0-or-later. Les sources CORRESPONDANTES — celles de
+# CETTE build, pas d'un instantané d'il y a un mois — doivent être publiées en
+# même temps sur yoyofr/rewamp-app, et taguées.
+app-id: app.rewamp.Rewamp
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+command: rewamp
+separate-locales: false
+
+finish-args:
+  - --socket=wayland
+  # fallback-x11 et PAS x11: l'app tourne en Wayland (seul back-end où ses
+  # visualiseurs GL fonctionnent, voir app/linux/runner/main.cc); X11 ne sert
+  # que quand Wayland est absent. C'est aussi ce que la revue Flathub préfère.
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  - --socket=pulseaudio
+  - --share=network
+  - --talk-name=org.freedesktop.secrets
+
+  # MPRIS (lecteur du menu du haut de GNOME, touches multimédia). ⚠️ Le nom
+  # n'est PAS dérivé de l'app id: audio_service_mpris le forme depuis
+  # androidNotificationChannelId, suivi du pid — d'où le joker.
+  - --own-name=org.mpris.MediaPlayer2.com.rewamp.app.audio.*
+
+  # Notifications de changement de piste (réglage, désactivé par défaut).
+  - --talk-name=org.freedesktop.Notifications
+
+  # Fichiers de l'utilisateur: le dossier personnel, et les disques externes
+  # en LECTURE SEULE. Même jeu que mpz (org.mpz_player.mpz, lecteur par
+  # dossiers sur Flathub); VLC va jusqu'à --filesystem=host. Le portail ne
+  # suffit pas à un lecteur de formats MULTI-FICHIERS: il ne donne que le
+  # fichier choisi, or le moteur va chercher les compagnons PAR NOM à côté du
+  # morceau (TFMX mdat/smpl, minipsf + .psflib, banques UADE, .pdx, M3U), et
+  # le glisser-déposer, « Ouvrir avec » et la ligne de commande livrent un
+  # chemin hôte brut que le portail n'a jamais vu. `home` en écriture parce
+  # que l'app range ses téléchargements et ses imports dans
+  # ~/Documents/Rewamp (storage_roots.dart).
+  - --filesystem=home
+  - --filesystem=/mnt:ro
+  - --filesystem=/media:ro
+  - --filesystem=/run/media:ro
+
+modules:
+  - name: rewamp
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra /app/bin/apply_extra
+      - install -Dm755 rewamp.sh /app/bin/rewamp
+      - install -Dm644 app.rewamp.Rewamp.desktop
+          /app/share/applications/app.rewamp.Rewamp.desktop
+      - install -Dm644 app.rewamp.Rewamp.metainfo.xml
+          /app/share/metainfo/app.rewamp.Rewamp.metainfo.xml
+      - |
+        set -e
+        for s in 48 64 128 256 512; do
+          install -Dm644 "icons/hicolor/${s}x${s}/apps/app.rewamp.Rewamp.png" \
+                  "/app/share/icons/hicolor/${s}x${s}/apps/app.rewamp.Rewamp.png"
+        done
+        install -Dm644 icons/hicolor/scalable/apps/app.rewamp.Rewamp.svg \
+                /app/share/icons/hicolor/scalable/apps/app.rewamp.Rewamp.svg
+    sources:
+      # ── L'archive, une par arche ───────────────────────────────────────────
+      # TODO: url/sha256/size réels — make_release_tarball.sh les imprime.
+      - type: extra-data
+        only-arches: [x86_64]
+        filename: rewamp.tar.xz
+        url: https://github.com/yoyofr/rewamp-app/releases/download/v0.6.1/rewamp-0.6.1-x86_64.tar.xz
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+        size: 0
+      - type: extra-data
+        only-arches: [aarch64]
+        filename: rewamp.tar.xz
+        url: https://github.com/yoyofr/rewamp-app/releases/download/v0.6.1/rewamp-0.6.1-aarch64.tar.xz
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+        size: 0
+
+      # `apply_extra` tourne À L'INSTALLATION, dans /app/extra, une fois
+      # l'archive téléchargée. C'est le seul endroit où on a le droit de la
+      # déplier: le build Flathub, lui, ne la voit jamais.
+      - type: script
+        dest-filename: apply_extra
+        commands:
+          - tar -xf rewamp.tar.xz
+          - rm rewamp.tar.xz
+
+      # Le binaire garde son RPATH $ORIGIN/lib: il doit rester À CÔTÉ de son
+      # lib/, d'où le relais plutôt qu'un lien dans /app/bin.
+      - type: script
+        dest-filename: rewamp.sh
+        commands:
+          - exec /app/extra/rewamp/rewamp "$@"
+
+      # ⚠️ Dans le dépôt `flathub/app.rewamp.Rewamp`, ce chemin relatif n'existe
+      # pas: le manifeste y est seul. Les quatre fichiers d'intégration
+      # (.desktop, .metainfo.xml, icons/) doivent donc être COPIÉS à côté du
+      # manifeste dans ce dépôt, et resynchronisés depuis `app/linux/packaging/`
+      # à chaque version — c'est le metainfo qui porte `<releases>`, donc c'est
+      # lui qui décide de la version que Flathub annonce.
+      - type: dir
+        path: ../../app/linux/packaging
+        dest: .
