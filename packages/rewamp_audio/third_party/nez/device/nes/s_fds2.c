@@ -233,7 +233,7 @@ static void __fastcall FDSSoundReset(void *pNezPlay)
 {
 	FDSSOUND *fdssound = ((NSFNSF*)((NEZ_PLAY*)pNezPlay)->nsf)->fdssound;
 	Uint32 i, cps, cpf;
-	XMEMSET(&fdssound, 0, sizeof(FDSSOUND));
+	XMEMSET(fdssound, 0, sizeof(FDSSOUND)); /* rewamp: was &fdssound — cleared the POINTER (and the stack past it), not the struct */
 	cps = DivFix(NES_BASECYCLES, 12 * NESAudioFrequencyGet(pNezPlay), CPS_BITS);
 	cpf = DivFix(NES_BASECYCLES, 12 * NESAudioFrequencyGet(pNezPlay), CPF_BITS);
 	fdssound->op[0].cps = fdssound->op[1].cps = cps;
