@@ -78,10 +78,10 @@ jobs:
       # dbus-run-session: `flatpak run` veut un bus de session, qu'un runner
       # de CI n'a pas.
       - name: Bundle dans le SDK
-        run: dbus-run-session -- scripts/flatpak/build_bundle_in_sdk.sh
+        run: dbus-run-session -- bash scripts/flatpak/build_bundle_in_sdk.sh
 
       - name: Archive
-        run: scripts/flatpak/make_release_tarball.sh
+        run: bash scripts/flatpak/make_release_tarball.sh
 
       - uses: actions/upload-artifact@v4
         with:
