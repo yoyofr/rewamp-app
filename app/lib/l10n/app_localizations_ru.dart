@@ -5495,84 +5495,48 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нет недавних прослушиваний для запуска';
 
   @override
-  String get releaseNotesV11Autoplay =>
-      'Автовоспроизведение (∞): когда очередь заканчивается, играют похожие треки (тот же исполнитель, группа, коллекция).';
+  String get releaseNotesV12BlindTest =>
+      'Блайнд-тест в приложении: викторина дня и ваши собственные блайнд-тесты из каталога.';
 
   @override
-  String get releaseNotesV11LinkedFolders =>
-      'Связанные папки: ваши файлы играют там, где лежат, без копирования — папки на компьютере, приложение «Файлы» и iCloud на iOS, любая папка на Android.';
+  String get releaseNotesV12VizLayout =>
+      'Несколько визуализаций сразу: вид из плиток, которые можно перемещать, добавлять и убирать жестами, с режимом соло.';
 
   @override
-  String get releaseNotesV11PlayWith =>
-      '«Воспроизвести с помощью…»: выберите движок файла или альбома, а также его SoundFont, модель MT-32 или FM-банк (можно импортировать свои банки WOPL/WOPN).';
+  String get releaseNotesV12Stats =>
+      'Расширенная статистика: ритм прослушивания, открытия, платформы, эпохи, призовые места, устройства и самые слушаемые группы демосцены в сравнении с прошлым периодом — каждое значение ведёт к поиску.';
 
   @override
-  String get releaseNotesV11NewEngines =>
-      'Новые движки: MIDI на OPL3 (libADLMIDI) и OPN2/OPNA (libOPNMIDI), Beatnik .rmf, кассеты ZX Spectrum .tap и дискеты Amstrad CPC .dsk на эмулируемых машинах, модули Amiga Mark II (mii.*).';
+  String get releaseNotesV12Live =>
+      'В эфире: кто слушает прямо сейчас, за этот час и сегодня; прослушивания с вашего аккаунта появляются в «Недавно прослушанном».';
 
   @override
-  String get releaseNotesV11EngineUpdates =>
-      'Обновлённые движки: собственный движок VGM (форк libvgm) с чипами Namco WSG, Furnace, AtariAudio 1.27 (теперь по умолчанию для .ym), libxmp на выбор для модулей Amiga, настраиваемое затухание в конце VGM.';
+  String get releaseNotesV12Resume =>
+      'Продолжайте на другом устройстве с того же места: сеанс следует за вашим аккаунтом.';
 
   @override
-  String get releaseNotesV11Sleep =>
-      'Таймер сна: выберите длительность, музыка затихает и останавливается, а пустая очередь заполняется сама.';
+  String get releaseNotesV12ModArchive =>
+      'The Mod Archive: его данные и чарты в приложении.';
 
   @override
-  String get releaseNotesV11Desktop =>
-      'Компьютер: сочетания клавиш (список по ?), вкладка «Справка» со ссылкой на онлайн-документацию, командная строка (rewamp --mini --play …) и только один экземпляр приложения.';
+  String get releaseNotesV12Artists =>
+      'Исполнители: страна полностью на вашем языке и фото на весь экран одним касанием.';
 
   @override
-  String get releaseNotesV11ArtistSync =>
-      'Исполнители из вашей библиотеки синхронизируются с аккаунтом, вместе с обложкой.';
+  String get releaseNotesV12Intro =>
+      'Девять новых эффектов заставки при запуске: плазма, туннель, неоновая сетка, огонь, муар, метаболы, glenz, сфера из точек и волны.';
 
   @override
-  String get releaseNotesV11PlayNext =>
-      'Долгое нажатие на трек: сыграть сейчас, следующим или в конце; меню «…» рядом с кнопками «Воспроизвести всё», «Радио» и «Сюрприз».';
+  String get releaseNotesV12LinkedFolders =>
+      'Связанные папки быстрее: незаметное сканирование в фоне, обновление при открытии папки, а на Android файлы читаются на месте, без копирования.';
 
   @override
-  String get releaseNotesV11Composers =>
-      'Композиторы кликабельны на всех экранах альбомов и подпесен; название и автор считываются из импортированных файлов.';
+  String get releaseNotesV12Transitions =>
+      'Переходы: плавное сведение и gapless теперь работают от трека к треку в очереди, где смешаны движки, альбомы и моно-треки.';
 
   @override
-  String get releaseNotesV11AlbumNotes =>
-      'Альбомы: заметки и видео (геймплей, суперплеи…) на экране альбома, а также в плеере рядом с материалами трека.';
-
-  @override
-  String get releaseNotesV11Hindi =>
-      'Приложение говорит на хинди (19 языков), а интерфейс готов к языкам с письмом справа налево.';
-
-  @override
-  String get releaseNotesV11Loops =>
-      'Бесконечный повтор, включённый во время воспроизведения: трек продолжается через собственную точку петли, а трек без петли начинается заново.';
-
-  @override
-  String get releaseNotesV11Visualizers =>
-      'Визуализации: до 64 голосов в осциллографах, свой цвет для каждого ударного инструмента MIDI, ноты для файлов 2SF, названия инструментов из FM-банков, быстро повторяющиеся ноты на Mega Drive.';
-
-  @override
-  String get releaseNotesV11AndroidTv =>
-      'Android TV: полноэкранный режим, управление пультом (стрелки и OK, удержание OK — меню) и версия для 32-битных ТВ-приставок.';
-
-  @override
-  String get releaseNotesV11CarPlay =>
-      'CarPlay и Siri (iPhone): очередь, библиотека и каталог на экране автомобиля, а Siri включает нужный трек — на основе исходного вклада Хейне Кастбьерга (bstrr).';
-
-  @override
-  String get releaseNotesV11Network =>
-      'Медленный или недоступный сервер: понятное сообщение вместо технической ошибки, баннер, пока это длится, а экраны сами перезагружаются, когда сервер вернётся.';
-
-  @override
-  String get releaseNotesV11ArtistFilter =>
-      'Страница исполнителя: фильтр, чтобы найти трек или альбом в длинном списке.';
-
-  @override
-  String get releaseNotesV11ChpPatterns =>
-      'Визуализация паттернов для композиций CHIPNSFX (.chp, Amstrad CPC) с названиями инструментов.';
-
-  @override
-  String get releaseNotesV11Fixes =>
-      'Исправлено: некоторые отклонённые файлы SSF, беззвучные рипы WonderSwan, неполные альбомы из нескольких архивов, ошибочные записи в некоторых альбомах (папка в списке как трек) и пресеты projectM после закрытия плеера.';
+  String get releaseNotesV12Fixes =>
+      'Исправлено: синхронизация аккаунта и создание плейлистов на Android 13 и старше, лишние повторные загрузки архивов, теги на экранах альбома и подпесен, пропуск беззвучных треков KSS.';
 
   @override
   String get settingsRenderBackend => 'Движок отрисовки';
@@ -5613,4 +5577,830 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsCarPlayCreditSubtitle =>
       'Исходный вклад: Heine Kastbjerg (bstrr)';
+
+  @override
+  String get liveTitle => 'В эфире';
+
+  @override
+  String livePill(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count онлайн',
+      many: '$count онлайн',
+      few: '$count онлайн',
+      one: '$count онлайн',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSubOnline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count человека сейчас в Rewamp',
+      many: '$count человек сейчас в Rewamp',
+      few: '$count человека сейчас в Rewamp',
+      one: '$count человек сейчас в Rewamp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSubListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count слушают',
+      many: '$count слушают',
+      few: '$count слушают',
+      one: '$count слушает',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveBucketNow => 'Сейчас звучит';
+
+  @override
+  String get liveBucketHour => 'В этот час';
+
+  @override
+  String get liveBucketToday => 'Ранее сегодня';
+
+  @override
+  String liveNListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count слушают',
+      many: '$count слушают',
+      few: '$count слушают',
+      one: '$count слушает',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveNPlays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count прослушивания',
+      many: '$count прослушиваний',
+      few: '$count прослушивания',
+      one: '$count прослушивание',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveEmpty => 'Пока показать нечего.';
+
+  @override
+  String get livePrivacy => 'Анонимно: только треки, никогда — кто слушает.';
+
+  @override
+  String get liveUnavailable => 'Пока недоступно.';
+
+  @override
+  String get settingsShareListeningTitle =>
+      'Показывать мои прослушивания в «В эфире»';
+
+  @override
+  String get settingsShareListeningSubtitle =>
+      'Ваши прослушивания по-прежнему учитываются в статистике и чартах; они просто никогда не показываются в «В эфире».';
+
+  @override
+  String get shortcutVizInfo => 'Показать название трека и пресета';
+
+  @override
+  String get handoffTitle => 'Продолжить с того же места';
+
+  @override
+  String get handoffResume => 'Продолжить здесь';
+
+  @override
+  String get handoffDismiss => 'Скрыть';
+
+  @override
+  String get handoffGone => 'Эти треки больше недоступны.';
+
+  @override
+  String get statsRhythm => 'Ритм прослушивания';
+
+  @override
+  String get statsFavHour => 'Любимый час';
+
+  @override
+  String get statsFavDay => 'Любимый день';
+
+  @override
+  String get statsRecordDay => 'Рекордный день';
+
+  @override
+  String get statsStreakCurrent => 'Текущая серия';
+
+  @override
+  String get statsStreakLongest => 'Самая длинная серия';
+
+  @override
+  String statsDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count дня',
+      many: '$count дней',
+      few: '$count дня',
+      one: '$count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsDiscovery => 'Открытия';
+
+  @override
+  String get statsNewTracks => 'Новые треки';
+
+  @override
+  String get statsNewArtists => 'Новые исполнители';
+
+  @override
+  String get statsNewAlbums => 'Новые альбомы';
+
+  @override
+  String get statsDiscoveryShare => 'Прослушивания новых треков';
+
+  @override
+  String get statsByPlatform => 'По платформам';
+
+  @override
+  String get statsVsPrevious => 'по сравнению с предыдущим периодом';
+
+  @override
+  String get statsHabits => 'Как вы слушаете';
+
+  @override
+  String get statsAvgPlay => 'Среднее прослушивание';
+
+  @override
+  String get statsCompleted => 'Дослушано до конца';
+
+  @override
+  String get statsOnRepeat => 'На повторе';
+
+  @override
+  String get statsTop10Share => 'Доля 10 самых прослушиваемых исполнителей';
+
+  @override
+  String get statsByEra => 'По эпохам';
+
+  @override
+  String get statsByDevice => 'По устройствам';
+
+  @override
+  String get statsPodiumPlays => 'Прослушивания призовых треков';
+
+  @override
+  String get liveOnlyYou => 'это вы';
+
+  @override
+  String get liveIncludingYou => 'включая вас';
+
+  @override
+  String get vizLayoutSolo => 'Показать только этот визуализатор';
+
+  @override
+  String get vizLayoutShowAll => 'Показать все визуализаторы';
+
+  @override
+  String get settingsVizLayoutReset => 'Сбросить расположение визуализаторов';
+
+  @override
+  String get settingsVizLayoutHint =>
+      'Объединяйте несколько визуализаторов: перетащите кнопку визуализатора на экран. Удерживайте визуализатор, чтобы переместить его, и перетащите за пределы экрана, чтобы убрать.';
+
+  @override
+  String get quizTitle => 'Угадай мелодию';
+
+  @override
+  String get quizPlay => 'Играть';
+
+  @override
+  String get quizStart => 'Начать';
+
+  @override
+  String get quizNext => 'Далее';
+
+  @override
+  String get quizSeeResult => 'Посмотреть результат';
+
+  @override
+  String quizRules(int count, int seconds) {
+    return '$count фрагментов. На каждый — $seconds с: чем быстрее ответ, тем больше очков. Клавиши 1–4 — ответ, Enter — дальше.';
+  }
+
+  @override
+  String quizIntroShort(int count, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count фрагментов по $seconds с, по четыре варианта ответа. Чем быстрее ответ, тем больше очков.',
+      many:
+          '$count фрагментов по $seconds с, по четыре варианта ответа. Чем быстрее ответ, тем больше очков.',
+      few:
+          '$count фрагмента по $seconds с, по четыре варианта ответа. Чем быстрее ответ, тем больше очков.',
+      one:
+          '$count фрагмент по $seconds с, по четыре варианта ответа. Чем быстрее ответ, тем больше очков.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizSeriesGames => 'Ретро-игры';
+
+  @override
+  String get quizSeriesScene => 'Демосцена и трекеры';
+
+  @override
+  String get quizSeriesMicro8 => '8-битные компьютеры';
+
+  @override
+  String get quizSeriesMicro16 => '16-битные компьютеры';
+
+  @override
+  String get quizSeriesHintGames => 'Консоли и аркады: угадайте игру';
+
+  @override
+  String get quizSeriesHintScene =>
+      'Призовые мелодии с демопати: угадайте мелодию, композитора или демо';
+
+  @override
+  String get quizSeriesHintMicro8 =>
+      'C64, Atari XL, ZX Spectrum: угадайте мелодию или композитора';
+
+  @override
+  String get quizSeriesHintMicro16 =>
+      'Atari ST и Amiga: угадайте игру, мелодию или композитора';
+
+  @override
+  String get quizNoStats =>
+      'Сыграйте ежедневную серию, чтобы начать собирать статистику.';
+
+  @override
+  String quizStGood(int correct, int total) {
+    return 'правильные ответы ($correct / $total)';
+  }
+
+  @override
+  String get quizStPoints => 'очки';
+
+  @override
+  String get quizStDone => 'сыграно ежедневных серий';
+
+  @override
+  String quizStStreak(int best) {
+    return 'дней подряд (рекорд: $best)';
+  }
+
+  @override
+  String get quizStPerfect => 'идеальные игры';
+
+  @override
+  String quizNGames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count игр',
+      many: '$count игр',
+      few: '$count игры',
+      one: '$count игра',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizPreparing => 'Подготовка фрагментов…';
+
+  @override
+  String quizPrepStep(int done, int total, String mb) {
+    return '$done / $total · $mb МБ';
+  }
+
+  @override
+  String get quizJudgeFail => 'Сервер не ответил.';
+
+  @override
+  String get quizRetry => 'Повторить';
+
+  @override
+  String get quizRankedNote => 'Эта игра идёт в таблицу лидеров.';
+
+  @override
+  String get quizUnranked => 'Без рейтинга: эту серию не оценивал сервер.';
+
+  @override
+  String get quizToday => 'Сегодня';
+
+  @override
+  String get quizBackToday => 'Сегодня';
+
+  @override
+  String quizNum(int number) {
+    return '№$number';
+  }
+
+  @override
+  String get quizPrevDay => 'Предыдущий день';
+
+  @override
+  String get quizNextDay => 'Следующий день';
+
+  @override
+  String quizDayDone(int done, int total) {
+    return 'сыграно $done / $total';
+  }
+
+  @override
+  String quizRankOf(int rank, int players) {
+    return 'место $rank из $players';
+  }
+
+  @override
+  String quizCrowd(int players, int pct) {
+    String _temp0 = intl.Intl.pluralLogic(
+      players,
+      locale: localeName,
+      other: '$players игроков · в среднем $pct %',
+      many: '$players игроков · в среднем $pct %',
+      few: '$players игрока · в среднем $pct %',
+      one: '$players игрок · в среднем $pct %',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizBoard => 'Таблица лидеров';
+
+  @override
+  String get quizTabToday => 'Сегодня';
+
+  @override
+  String get quizTabDay => 'Тот день';
+
+  @override
+  String get quizTabWeek => '7 дней';
+
+  @override
+  String get quizTabAll => 'За всё время';
+
+  @override
+  String get quizBoardSoon => 'Таблица лидеров скоро появится.';
+
+  @override
+  String get quizBoardEmpty => 'Ещё никто не играл. Будьте первым!';
+
+  @override
+  String quizBoardFoot(int players, int pct) {
+    String _temp0 = intl.Intl.pluralLogic(
+      players,
+      locale: localeName,
+      other: '$players игроков · в среднем $pct %',
+      many: '$players игроков · в среднем $pct %',
+      few: '$players игрока · в среднем $pct %',
+      one: '$players игрок · в среднем $pct %',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String quizBetterThan(int pct) {
+    return 'вы обошли $pct % игроков';
+  }
+
+  @override
+  String get quizAnonPlayer => 'Анонимный игрок';
+
+  @override
+  String get quizYou => '(вы)';
+
+  @override
+  String quizShadowRank(int rank) {
+    return 'Вы были бы на $rank-м месте. Войдите, чтобы попасть в таблицу лидеров.';
+  }
+
+  @override
+  String get quizSignInBoard => 'Войдите, чтобы попасть в таблицу лидеров.';
+
+  @override
+  String get quizMyStats => 'Мои результаты';
+
+  @override
+  String get quizTraining => 'Тренировка';
+
+  @override
+  String get quizTrainingHint =>
+      'Случайная выборка на выбранную тему. Ничего не записывается.';
+
+  @override
+  String quizDaily(int number) {
+    return 'Ежедневная серия №$number';
+  }
+
+  @override
+  String get quizFree => 'Свободная игра';
+
+  @override
+  String get quizAllSeries => 'Все серии';
+
+  @override
+  String get quizAskAlbum => 'Из какой это игры или альбома?';
+
+  @override
+  String get quizAskArtist => 'Кто это сочинил?';
+
+  @override
+  String get quizAskTitle => 'Что это за мелодия?';
+
+  @override
+  String get quizAskProduction => 'Саундтрек какого это демо?';
+
+  @override
+  String quizRight(int points) {
+    return 'Верно! +$points';
+  }
+
+  @override
+  String get quizWrong => 'Неверно';
+
+  @override
+  String get quizTimeUp => 'Время вышло';
+
+  @override
+  String get quizPts => 'очк.';
+
+  @override
+  String quizScore(int correct, int total) {
+    return '$correct / $total верно';
+  }
+
+  @override
+  String get quizAlreadyDone => 'Уже сыграно: засчитывается этот счёт.';
+
+  @override
+  String get quizPractice => 'Сыграть ещё раз (тренировка)';
+
+  @override
+  String get quizPracticeNote => 'Тренировка: сохраняется счёт первой попытки.';
+
+  @override
+  String get quizShare => 'Поделиться';
+
+  @override
+  String get quizCopied => 'Результат скопирован';
+
+  @override
+  String get quizSkipped => 'Фрагмент недоступен, пропущен';
+
+  @override
+  String get quizTooFew =>
+      'Сейчас для этой серии недостаточно воспроизводимых фрагментов.';
+
+  @override
+  String get quizSignInHint =>
+      'Войдите, чтобы хранить результаты в аккаунте на всех устройствах.';
+
+  @override
+  String quizNudge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Угадай мелодию сегодня: осталось сыграть $count серий',
+      many: 'Угадай мелодию сегодня: осталось сыграть $count серий',
+      few: 'Угадай мелодию сегодня: осталось сыграть $count серии',
+      one: 'Угадай мелодию сегодня: осталось сыграть $count серию',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizSetHome => 'Ежедневное напоминание на главной';
+
+  @override
+  String get quizSetHomeHelp =>
+      'Небольшая ссылка на главной, пока остаётся несыгранная ежедневная серия. Пункт «Угадай мелодию» остаётся в панели навигации.';
+
+  @override
+  String get quizPrevMonth => 'Предыдущий месяц';
+
+  @override
+  String get quizNextMonth => 'Следующий месяц';
+
+  @override
+  String get quizCalAllDone => 'В этом месяце всё сыграно';
+
+  @override
+  String quizCalTodo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'В этом месяце осталось сыграть: $count серий',
+      many: 'В этом месяце осталось сыграть: $count серий',
+      few: 'В этом месяце осталось сыграть: $count серии',
+      one: 'В этом месяце осталось сыграть: $count серия',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizLegendTodo => 'не сыграно';
+
+  @override
+  String get quizLegendDone => 'сыграно (счёт)';
+
+  @override
+  String get quizCustom => 'Свой квиз';
+
+  @override
+  String get quizCustomHint =>
+      'Выберите серию, платформу, годы и типы вопросов, затем поделитесь ссылкой: квиз будет одинаковым для всех.';
+
+  @override
+  String get quizCreate => 'Создать квиз';
+
+  @override
+  String get quizAnother => 'Другая выборка';
+
+  @override
+  String get quizEditCriteria => 'Изменить критерии';
+
+  @override
+  String get quizWholeCatalogue => 'Весь каталог';
+
+  @override
+  String get quizPodiumOnly => 'Только призовые мелодии';
+
+  @override
+  String get quizAnyPlatform => 'Ничего не отмечено = любая платформа.';
+
+  @override
+  String get quizFSeries => 'Серии';
+
+  @override
+  String get quizFSeriesHint => 'Ничего не отмечено = весь каталог.';
+
+  @override
+  String get quizFPlatform => 'Платформы';
+
+  @override
+  String get quizFYears => 'Годы';
+
+  @override
+  String get quizFPodium => 'Конкурсы';
+
+  @override
+  String get quizFKinds => 'Вопросы';
+
+  @override
+  String get quizFLength => 'Длина';
+
+  @override
+  String get quizKindNameAlbum => 'Игра или альбом';
+
+  @override
+  String get quizKindNameArtist => 'Композитор';
+
+  @override
+  String get quizKindNameTitle => 'Мелодия';
+
+  @override
+  String get quizKindNameProduction => 'Демо';
+
+  @override
+  String quizNClips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count фрагментов',
+      many: '$count фрагментов',
+      few: '$count фрагмента',
+      one: '$count фрагмент',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizFCollections => 'Или выберите коллекции по одной';
+
+  @override
+  String get quizPickArtists => 'Исполнители';
+
+  @override
+  String get quizPickAlbums => 'Игры / альбомы';
+
+  @override
+  String get quizPickGroups => 'Группы';
+
+  @override
+  String get quizPickParties => 'Party';
+
+  @override
+  String get quizPickChips => 'Звуковые чипы';
+
+  @override
+  String get quizPickPublishers => 'Издатели';
+
+  @override
+  String get quizPickGenres => 'Жанры игр';
+
+  @override
+  String get quizPickSearch => 'Поиск… (Enter — добавить все)';
+
+  @override
+  String quizPickAdded(int count) {
+    return 'Добавлено: $count';
+  }
+
+  @override
+  String quizPickCapped(int max) {
+    return 'достигнут предел $max на список';
+  }
+
+  @override
+  String get quizPickNone => 'Ничего не найдено';
+
+  @override
+  String get quizPickHint =>
+      'Внутри списка — любой из вариантов. Между списками — должны совпасть все. Выбранные альбомы добавляются как есть.';
+
+  @override
+  String get quizCounting => 'Подсчёт…';
+
+  @override
+  String quizPoolSize(int count) {
+    return 'Подходящих мелодий: $count — выбор богатый. Квиз берёт самые прослушиваемые.';
+  }
+
+  @override
+  String quizPoolThin(int count) {
+    return 'Подходящих мелодий всего: $count — выбор небольшой, одни и те же фрагменты будут часто повторяться.';
+  }
+
+  @override
+  String quizTooNarrow(int count) {
+    return 'Подходящих мелодий: $count — для квиза мало.';
+  }
+
+  @override
+  String get quizTooMany =>
+      'Слишком много комбинаций: сократите списки (не более 12 комбинаций).';
+
+  @override
+  String get quizSave => 'Сохранить';
+
+  @override
+  String get quizQuizName => 'Название квиза';
+
+  @override
+  String quizSavedAs(String name) {
+    return 'Сохранено как «$name»';
+  }
+
+  @override
+  String get quizSavedToast => 'Квиз сохранён';
+
+  @override
+  String get quizShareLink => 'Поделиться ссылкой';
+
+  @override
+  String get quizLinkCopied => 'Ссылка скопирована';
+
+  @override
+  String get quizMyQuizzes => 'Мои квизы';
+
+  @override
+  String get quizRemove => 'Удалить';
+
+  @override
+  String get quizFSize => 'Размер загрузки';
+
+  @override
+  String get quizFSizeHint =>
+      'Максимальная загрузка на фрагмент (файл или архив игры). Более тяжёлые треки исключаются.';
+
+  @override
+  String quizSizeMax(int size) {
+    return 'не более $size МБ на фрагмент';
+  }
+
+  @override
+  String get quizSizeNoLimit => 'Без ограничений';
+
+  @override
+  String quizSizeConfirm(int count, String mb) {
+    return 'Эта викторина загрузит $mb МБ (фрагментов: $count). Всё загружается до первого вопроса.';
+  }
+
+  @override
+  String quizSizeUnknown(int count) {
+    return 'Размер неизвестен (фрагментов: $count): он станет известен при загрузке.';
+  }
+
+  @override
+  String get quizMbUnit => 'МБ';
+
+  @override
+  String get quizMakeTitle => 'Создать квиз';
+
+  @override
+  String get searchCategoryMusicGenre => 'Музыкальные жанры';
+
+  @override
+  String get searchCategoryGameGenre => 'Жанры игр';
+
+  @override
+  String songGuessedArtists(String names) {
+    return 'Вероятный автор: $names';
+  }
+
+  @override
+  String get songGuessedArtistsNote =>
+      'Определено The Mod Archive по имени файла или текстам модуля.';
+
+  @override
+  String modarchiveChartRank(int rank) {
+    return '№ $rank на The Mod Archive';
+  }
+
+  @override
+  String modarchiveDownloads(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString загрузки',
+      many: '$countString загрузок',
+      few: '$countString загрузки',
+      one: '$countString загрузка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modarchiveFavoured(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString в избранном',
+      many: '$countString в избранном',
+      few: '$countString в избранном',
+      one: '$countString в избранном',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modarchiveMemberRating(String rating) {
+    return 'Участники: $rating/10';
+  }
+
+  @override
+  String modarchiveReviewerRating(String rating) {
+    return 'Критики: $rating/10';
+  }
+
+  @override
+  String modarchiveReviewCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString отзыва',
+      many: '$countString отзывов',
+      few: '$countString отзыва',
+      one: '$countString отзыв',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get modarchiveFeatured => 'Выбор команды сайта';
+
+  @override
+  String modarchiveLicense(String license) {
+    return 'Лицензия: $license';
+  }
 }

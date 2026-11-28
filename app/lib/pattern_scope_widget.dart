@@ -155,7 +155,11 @@ class PatternScopeWidget extends StatefulWidget {
   /// Changing this re-fetches the song (a new track loaded).
   final String? trackKey;
 
-  const PatternScopeWidget({super.key, required this.audio, this.trackKey});
+  /// Tuile d'une disposition (viz_gl_ownership.dart): l'hôte tient la texture
+  /// et le rendu, ce widget ne garde que réglages, gestes et habillages.
+  final bool hosted;
+
+  const PatternScopeWidget({super.key, required this.audio, this.trackKey, this.hosted = false});
 
   @override
   State<PatternScopeWidget> createState() => _PatternScopeWidgetState();
@@ -251,6 +255,13 @@ class _PatternScopeWidgetState extends State<PatternScopeWidget>
   }
 
   void _initGpu(Size size) {
+    if (widget.hosted) {
+      if (!mounted) return;
+      if (size != _gpuSize || _gpuTextureId < 0) {
+        setState(() { _gpuTextureId = kVizHostedTextureId; _gpuSize = size; });
+      }
+      return;
+    }
     if (size == _gpuSize && _gpuTextureId >= 0) return;
     if (_gpuTextureId >= 0) {
       widget.audio.vizResizeRegister(size.width.toInt(), size.height.toInt());
@@ -304,9 +315,9 @@ class _PatternScopeWidgetState extends State<PatternScopeWidget>
       if (want != _lookahead || (want && (wantSecs - _lookaheadSecs).abs() > 0.2)) {
         _lookahead = want;
         _lookaheadSecs = wantSecs;
-        widget.audio.setLookaheadSeconds(wantSecs);
+        vizSetLookahead(widget.audio, this, widget.hosted, wantSecs);
       }
-      if (_gpuTextureId >= 0 && widget.audio.vizFrameDue) {
+      if (_gpuTextureId >= 0 && (!widget.hosted && widget.audio.vizFrameDue)) {
         widget.audio.vizSetFrameTime(elapsed.inMicroseconds / 1e6);
         widget.audio.patternvizRenderAndNotify();
       }
@@ -345,6 +356,7 @@ class _PatternScopeWidgetState extends State<PatternScopeWidget>
 
   @override
   void dispose() {
+    if (widget.hosted) vizDropLookahead(widget.audio, this);
     // NB: do NOT clear the look-ahead here. Switching to another look-ahead
     // viz (notes) builds its widget and sets its own lead BEFORE this dispose
     // runs (Flutter disposes the outgoing child at frame end), so clearing here
@@ -355,7 +367,7 @@ class _PatternScopeWidgetState extends State<PatternScopeWidget>
     _ticker.dispose();
     // GL context is shared by all visualizers and owned by VizSelectorWidget
     // while on screen — same rule as the notes/scope widgets.
-    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector) {
+    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector && !widget.hosted) {
       widget.audio.vizUnregister();
     }
     super.dispose();
@@ -462,6 +474,7 @@ class _PatternScopeWidgetState extends State<PatternScopeWidget>
       // SurfaceFlinger layer, no Flutter stage in the display path.
       if (!kIsWeb &&
           Platform.isAndroid &&
+          !widget.hosted &&
           !kVizForceTextureOnAndroid) {
         // Physical-px surface: the native font is a fixed logical size × DPR.
         final dpr = MediaQuery.of(context).devicePixelRatio;
@@ -478,7 +491,13 @@ class _PatternScopeWidgetState extends State<PatternScopeWidget>
       // not scale up with the bigger buffer → a half-size grid, so fall back to
       // logical (correct size, just soft) on a stale binary.
       final dpr = MediaQuery.of(context).devicePixelRatio;
-      final scale = (widget.audio.hasPatternPixelScale && dpr > 1.0) ? dpr : 1.0;
+      // Hébergé dans une disposition: la surface est celle de l'HÔTE, en pixels
+      // logiques (les autres visualiseurs y tiennent leur épaisseur de trait).
+      final scale = (!widget.hosted &&
+              widget.audio.hasPatternPixelScale &&
+              dpr > 1.0)
+          ? dpr
+          : 1.0;
       widget.audio.setPatternVizPixelScale(scale);
       return LayoutBuilder(builder: (ctx, constraints) {
         final w = (constraints.maxWidth * scale).toInt();
@@ -491,7 +510,7 @@ class _PatternScopeWidgetState extends State<PatternScopeWidget>
           return _glGestures(
             SizedBox(
               width: double.infinity, height: double.infinity,
-              child: Texture(textureId: _gpuTextureId),
+              child: (widget.hosted ? kVizHostedFill : Texture(textureId: _gpuTextureId)),
             ),
             pixelScale: scale,
           );

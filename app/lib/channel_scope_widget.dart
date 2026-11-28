@@ -29,12 +29,17 @@ class ChannelScopeWidget extends StatefulWidget {
   /// derives row height from the actual canvas size instead of [rowHeight].
   final bool   fillHeight;
 
+  /// Tuile d'une disposition (viz_gl_ownership.dart): l'hôte tient la texture
+  /// et le rendu, ce widget ne garde que réglages, gestes et habillages.
+  final bool hosted;
+
   const ChannelScopeWidget({
     super.key,
     required this.audio,
     this.cols       = 4,
     this.rowHeight  = 44,
     this.fillHeight = false,
+      this.hosted = false,
   });
 
   @override
@@ -109,6 +114,13 @@ class _ChannelScopeWidgetState extends State<ChannelScopeWidget>
   }
 
   void _initGpu(Size physicalSize) {
+    if (widget.hosted) {
+      if (!mounted) return;
+      if (physicalSize != _gpuSize || _gpuTextureId < 0) {
+        setState(() { _gpuTextureId = kVizHostedTextureId; _gpuSize = physicalSize; });
+      }
+      return;
+    }
     if (!widget.audio.vizGpuAvailable) return;
     if (physicalSize == _gpuSize && _gpuTextureId >= 0) return;
     if (_gpuTextureId >= 0) {
@@ -130,7 +142,7 @@ class _ChannelScopeWidgetState extends State<ChannelScopeWidget>
     // tearing it down here made the next one rebuild it from scratch (context,
     // buffers, shaders, Metal pipeline) — the delay after tapping a viz button.
     // VizSelectorWidget owns the teardown while it is on screen.
-    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector) {
+    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector && !widget.hosted) {
       widget.audio.vizUnregister();
     }
     final p = _nativeBuf;
@@ -228,7 +240,7 @@ class _ChannelScopeWidgetState extends State<ChannelScopeWidget>
     // its own thread and leaves _gpuTextureId at -1): the C side draws the
     // waveforms, but the name overlay still needs the live voice count.
     if (widget.audio.vizGpuAvailable) {
-      if (_gpuTextureId >= 0 && widget.audio.vizFrameDue) {
+      if (_gpuTextureId >= 0 && (!widget.hosted && widget.audio.vizFrameDue)) {
         // Voir src/rewamp_viz_idle.h. Le comptage des voix et les noms, eux,
         // restent vivants: ils viennent du greffon, pas de l'image.
         widget.audio.scopeRenderAndNotify();
@@ -346,6 +358,7 @@ class _ChannelScopeWidgetState extends State<ChannelScopeWidget>
     // devices. iOS/macOS keep the Flutter Texture path.
     if (!kIsWeb &&
         Platform.isAndroid &&
+        !widget.hosted &&
         widget.audio.vizGpuAvailable &&
         !kVizForceTextureOnAndroid) {
       return _withNames(const RewampVizPlatformView(mode: 1), glGrid: true);
@@ -363,7 +376,7 @@ class _ChannelScopeWidgetState extends State<ChannelScopeWidget>
           return SizedBox(
             width: double.infinity,
             height: widget.fillHeight ? double.infinity : widget.rowHeight * widget.cols,
-            child: _withNames(Texture(textureId: _gpuTextureId), glGrid: true),
+            child: _withNames((widget.hosted ? kVizHostedFill : Texture(textureId: _gpuTextureId)), glGrid: true),
           );
         }
         return SizedBox(width: double.infinity, height: widget.rowHeight * widget.cols);

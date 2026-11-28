@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'download_manager.dart';
 import 'l10n.dart';
 import 'rewamp_db.dart' show DownloadInfo, RewampDb;
+import 'quiz_service.dart' show quizActive;
 
 /// Thin global banner above the mini player showing the live download state
 /// (RewampDb.downloadStatus): label + progress bar while fetching, error line
@@ -24,7 +25,8 @@ class DownloadBanner extends StatelessWidget {
     return ValueListenableBuilder<DownloadInfo?>(
       valueListenable: RewampDb.downloadStatus,
       builder: (context, info, _) {
-        if (info == null) return const SizedBox.shrink();
+        // Blind test: le nom du fichier téléchargé donnerait la réponse.
+        if (info == null || quizActive.value) return const SizedBox.shrink();
 
         if (info.error != null) {
           return Material(

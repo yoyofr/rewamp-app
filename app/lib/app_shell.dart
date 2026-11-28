@@ -31,6 +31,8 @@ import 'preset_manager.dart';
 import 'preset_screen.dart';
 import 'local_db.dart';
 import 'min_subsong.dart';
+import 'live_service.dart';
+import 'session_handoff.dart';
 import 'player_controller.dart' show PlayerController, QueueEntry;
 import 'queue_persistence.dart';
 import 'autoplay.dart';
@@ -81,6 +83,9 @@ import 'production_screen.dart';
 import 'rewamp_db.dart';
 import 'uade_info.dart';
 import 'shell_tabs.dart';
+import 'quiz_playback.dart' show quizEnterHook, quizExitHook;
+import 'quiz_nudge.dart' show quizOpenHook;
+import 'quiz_screen.dart';
 import 'user_settings.dart';
 import 'font_fallback.dart';
 
@@ -171,6 +176,114 @@ final class _LocalItem extends _QueueItem {
 class _AppShellState extends State<AppShell>
     with WidgetsBindingObserver, TickerProviderStateMixin {
   late final PlayerController _controller;
+
+  // ── Reprendre sur cet appareil (session_handoff.dart) ──────────────────────
+  Timer? _handoffBeat;
+  String _handoffKey = '';
+  bool _handoffWasPlaying = false;
+
+  /// Publie au changement de piste et à la pause (la position à jour).
+  void _onHandoffState() {
+    final playing = _controller.isPlaying;
+    final key = '${_controller.currentOnlineId}|${_controller.subsongIdx}';
+    if (playing && key != _handoffKey) {
+      _handoffKey = key;
+      SessionHandoff.instance.publishSoon();
+    } else if (_handoffWasPlaying && !playing && _controller.hasFile) {
+      _handoffPaused = true;
+      SessionHandoff.instance.publishSoon(const Duration(milliseconds: 1500));
+    }
+    _handoffWasPlaying = playing;
+  }
+
+  /// Vrai le temps d'UNE publication après une pause: hors de ce cas, seule
+  /// une file qui JOUE est publiée (la file restaurée au lancement ne l'est pas).
+  bool _handoffPaused = false;
+
+  /// La file en cours → session: une fenêtre autour de la piste, catalogue
+  /// seulement (un fichier local n'a pas d'uuid et ne voyage pas).
+  HandoffSession? _handoffSnapshot(String deviceId, String deviceName) {
+    final paused = _handoffPaused;
+    _handoffPaused = false;
+    if (!_controller.isPlaying && !paused) return null;
+    if (_queueIdx < 0 || _queueIdx >= _queue.length) return null;
+    HandoffItem? itemOf(_QueueItem q) => switch (q) {
+          _OnlineItem(:final result) => handoffItemFor(result.songId,
+              subsongIdx: result.subsongIdx,
+              resolvedSubsong: result.resolvedSubsong),
+          _LocalItem(:final track) => handoffItemFor(track.onlineId,
+              subsongIdx: track.subsongIdx, resolvedSubsong: true),
+        };
+    final from = (_queueIdx - 20)
+        .clamp(0, math.max<int>(0, _queue.length - kHandoffMaxItems));
+    final items = <HandoffItem>[];
+    var cur = -1;
+    for (var k = from;
+        k < _queue.length && items.length < kHandoffMaxItems;
+        k++) {
+      final it = itemOf(_queue[k]);
+      if (it == null) continue;
+      if (k == _queueIdx) cur = items.length;
+      items.add(it);
+    }
+    if (cur < 0) return null;
+    final now = _queue[_queueIdx];
+    return HandoffSession(
+      id: deviceId,
+      name: deviceName,
+      kind: 'app',
+      atMs: DateTime.now().millisecondsSinceEpoch,
+      cur: cur,
+      posS: _controller.position.floor(),
+      title: now.title,
+      artist: now.artist ?? '',
+      art: _controller.artworkUrl,
+      items: items,
+    );
+  }
+
+  /// Reconstruit ici la file d'un autre appareil, sur sa piste, à sa position.
+  Future<bool> _resumeHandoff(HandoffSession s) async {
+    final found = await RewampDb.getSongEntries([
+      for (var k = 0; k < s.items.length; k++)
+        (
+          songId: s.items[k].songId,
+          subsongIndex: s.items[k].subsong,
+          fileName: null,
+          // `e`: l'entrée en cours DANS l'élément (un fichier à plusieurs
+          // entrées est UN élément de la file du web).
+          entryRank: s.items[k].rank ??
+              (k == s.cur && s.items[k].subsong == null ? s.entry : null),
+        ),
+    ]);
+    final songs = <SearchResult>[];
+    var start = -1;
+    for (var k = 0; k < found.length; k++) {
+      final r = found[k];
+      if (r == null) continue; // retiré du catalogue depuis
+      if (k == s.cur) start = songs.length;
+      final it = s.items[k];
+      // Un élément SANS sous-chanson ni rang désigne le FICHIER: il se déplie
+      // ici comme un conteneur, il n'est pas épinglé sur sa première entrée.
+      final whole = it.subsong == null && it.rank == null &&
+          !(k == s.cur && s.entry != null);
+      songs.add(whole ? r.copyWith(resolvedSubsong: false) : r);
+    }
+    if (songs.isEmpty || !mounted) return false;
+    final onIt = start >= 0;
+    await _startAlbumQueue(context, songs, startIndex: onIt ? start : 0);
+    if (onIt && s.posS > 1) {
+      // La piste arrive chargée: le seek est ignoré tant qu'elle s'ouvre.
+      for (var i = 0; i < 40 && mounted; i++) {
+        if (_controller.hasFile && _controller.duration > 0) break;
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+      if (mounted && (_controller.duration <= 0 || s.posS < _controller.duration - 3)) {
+        _controller.seek(s.posS.toDouble());
+      }
+    }
+    return true;
+  }
   CarPlaySession? _carPlay;
   Future<void> _initCarPlayAndMedia() async {
     await initMediaSession(_controller,
@@ -279,15 +392,15 @@ class _AppShellState extends State<AppShell>
         }
       } else {
         track = (item as _LocalItem).track;
-        if (track.filePath.isNotEmpty && !await File(track.filePath).exists()) {
+        if (track.filePath.isNotEmpty && !await LocalRoots.instance.existsHere(track.filePath)) {
           await LocalRoots.instance.materialize([track.filePath]);
           cancel.throwIfCancelled();
         }
-        if (track.filePath.isNotEmpty && !await File(track.filePath).exists()) {
+        if (track.filePath.isNotEmpty && !await LocalRoots.instance.existsHere(track.filePath)) {
           await RewampDb.reExtractForMissingLocalPath(track.filePath);
         }
         cancel.throwIfCancelled();
-        if (!await File(track.filePath).exists()) {
+        if (!await LocalRoots.instance.existsHere(track.filePath)) {
           if (track.onlineId == null) throw StateError('File is unavailable');
           final song = await RewampDb.getSongEntry(track.onlineId!,
               fileName: track.filePath.isEmpty ? null : p.basename(track.filePath));
@@ -697,6 +810,22 @@ class _AppShellState extends State<AppShell>
     // caller's — the options sheet pops itself before invoking, and
     // _startAlbumQueue bails on an unmounted ctx.
     globalOnPlayNowSong   = (r) => _startAlbumQueue(context, [r]);
+    // Blind test (quiz_playback.dart): le lecteur se met de côté pendant une
+    // partie — arrêté et replié, rien de ce qu'il publie ne doit nommer
+    // l'extrait —, puis réaffiche la piste courante de la file, à l'arrêt.
+    quizOpenHook = () { if (mounted) _onTabSelected(ShellTab.quiz.index); };
+    quizEnterHook = () {
+      _controller.clearNextTrack();
+      _controller.stopAndTearDown();
+    };
+    // ⚠️ Différé: la sortie arrive aussi du `dispose` de l'écran de partie,
+    // où notifier le contrôleur lèverait (arbre verrouillé).
+    quizExitHook = () => Future<void>(() {
+          if (!mounted || _controller.hasFile) return;
+          if (_queueIdx >= 0 && _queueIdx < _queue.length) {
+            unawaited(_primeQueueEntry(_queue[_queueIdx]));
+          }
+        });
     globalOnPlayNowAlbum  = (songs) => _startAlbumQueue(context, songs);
     globalOnLocalQueueAdd = _onLocalQueueAdd;
     globalQueueHasContent = () => _queue.isNotEmpty || _controller.hasFile;
@@ -748,6 +877,8 @@ class _AppShellState extends State<AppShell>
     final audio = RewampAudio();
     final ok = audio.init();
     if (!ok) debugPrint('rewamp_audio: init failed');
+    // [crossfade] du producteur: builds DEBUG seulement.
+    audio.setDiagLogs(kDebugMode);
     // The buffer we ASKED for is only a request; on iOS audio_service owns the
     // AVAudioSession and reconfigures it right after this. Print what the device
     // actually negotiated — every "we have N ms of slack" conclusion rests on it.
@@ -760,6 +891,31 @@ class _AppShellState extends State<AppShell>
     }
 
     _controller = PlayerController(audio);
+    // Le parcours des dossiers liés cède tant qu'un morceau se charge.
+    LocalRoots.userBusy = () => _controller.loadInFlight;
+    // Android: un compagnon que le moteur n'a pas trouvé dans le cache de
+    // mise en scène est copié depuis le dossier lié, puis le morceau rechargé.
+    if (Platform.isAndroid) {
+      PlayerController.onMissedCompanions = LocalRoots.instance.stageMissed;
+      // … sauf si le moteur lit le dossier EN PLACE (local_roots.dart).
+      LocalRoots.vfsAvailable = () => RewampAudio().vfsAvailable;
+      LocalRoots.vfsSetRoot = RewampAudio().setVfsRoot;
+    }
+    // « En direct »: présence de cette instance + comptes pour la pastille de
+    // l'accueil (live_service.dart). Juste après la naissance du contrôleur:
+    // plus haut dans initState il n'existe pas encore (LateInitializationError).
+    LiveService.instance.start(_controller);
+    // « Reprendre sur cet appareil » (session_handoff.dart): la file qui JOUE
+    // est publiée sur le compte, celle d'un autre appareil est proposée.
+    SessionHandoff.instance
+      ..snapshot = _handoffSnapshot
+      ..resumer = _resumeHandoff;
+    _controller.stateChanges.addListener(_onHandoffState);
+    _handoffBeat = Timer.periodic(const Duration(seconds: 60), (_) {
+      if (_controller.isPlaying) SessionHandoff.instance.publish();
+    });
+    unawaited(Future<void>.delayed(const Duration(seconds: 3),
+        () => SessionHandoff.instance.check(force: true)));
     _controller.queueTrackIdsResolver = _queueTrackIds;
     _controller.onToggleShuffle = _toggleShuffle;
     // The shuffle flag is restored from the preferences; the controller only
@@ -933,8 +1089,13 @@ class _AppShellState extends State<AppShell>
         child: StatsScreen(onPlayLocalAlbum: _startLocalTrackQueue),
       ),
       _TabNavigator(
-        navKey: _navKeys[5],
-        observer: _navObservers[5],
+        navKey: _navKeys[ShellTab.quiz.index],
+        observer: _navObservers[ShellTab.quiz.index],
+        child: QuizScreen(controller: _controller),
+      ),
+      _TabNavigator(
+        navKey: _navKeys[ShellTab.settings.index],
+        observer: _navObservers[ShellTab.settings.index],
         child: SettingsScreen(
           onHistoryCleared:       () => _controller.loadHistory(),
           onDatabaseReset:        _onDatabaseReset,
@@ -942,13 +1103,13 @@ class _AppShellState extends State<AppShell>
         ),
       ),
       _TabNavigator(
-        navKey: _navKeys[6],
-        observer: _navObservers[6],
+        navKey: _navKeys[ShellTab.help.index],
+        observer: _navObservers[ShellTab.help.index],
         child: const HelpScreen(),
       ),
       _TabNavigator(
-        navKey: _navKeys[7],
-        observer: _navObservers[7],
+        navKey: _navKeys[ShellTab.about.index],
+        observer: _navObservers[ShellTab.about.index],
         child: const AboutScreen(),
       ),
     ];
@@ -1017,6 +1178,7 @@ class _AppShellState extends State<AppShell>
     // stale data is refetched. TTL-guarded inside HomeRefresh.
     if (state == AppLifecycleState.resumed) {
       HomeRefresh.instance.refresh();
+      SessionHandoff.instance.check();
       // Also the moment the network is most likely back (another app used it,
       // the device left a tunnel): drain whatever the queue still holds.
       SyncService.instance.kick();
@@ -1049,6 +1211,8 @@ class _AppShellState extends State<AppShell>
 
   @override
   void dispose() {
+    _handoffBeat?.cancel();
+    _controller.stateChanges.removeListener(_onHandoffState);
     AppShortcuts.uninstall();
     RewampDb.ambientCancelTick.removeListener(_onAmbientCancel);
     _unwireSleepTimer();
@@ -2283,7 +2447,7 @@ class _AppShellState extends State<AppShell>
     String? artworkUrl,
     int subsongIdx = 0,
   }) {
-    if (File(path).existsSync()) {
+    if (LocalRoots.instance.existsHereSync(path)) {
       _recoveringPath = null;
       return false;
     }
@@ -3696,17 +3860,28 @@ class _AppShellState extends State<AppShell>
   }
 
   Future<void> _armNext() async {
-    if (!_controller.audio.supportsGapless) return;
+    if (!_controller.audio.supportsGapless) {
+      if (kDebugMode) debugPrint('[gapless] pas d\'armement: moteur sans relais');
+      return;
+    }
     // Same next-track rules as onTrackEnded, decided AHEAD of time.
     final mode = _controller.loopMode;
-    if (mode == 2) { _disarmNext(); return; }       // repeat-track: no end
+    if (mode == 2) {                                 // repeat-track: no end
+      if (kDebugMode) debugPrint('[gapless] pas d\'armement: repeat-morceau');
+      _disarmNext();
+      return;
+    }
     int next = -1;
     if (_queueIdx >= 0 && _queueIdx + 1 < _queue.length) {
       next = _queueIdx + 1;
     } else if (mode == 1 && _queue.length > 1) {
       next = 0;                                      // loop queue: wrap
     }
-    if (next < 0) { _disarmNext(); return; }
+    if (next < 0) {
+      if (kDebugMode) debugPrint('[gapless] pas d\'armement: fin de file');
+      _disarmNext();
+      return;
+    }
     final item = _queue[next];
 
     String path;
@@ -3717,34 +3892,64 @@ class _AppShellState extends State<AppShell>
       case _OnlineItem(:final result):
         // Deferred-expansion rows re-shape the queue when reached — that
         // cannot happen from a background handoff.
-        if (item.deferExpand) { _disarmNext(); return; }
+        if (item.deferExpand) {
+          if (kDebugMode) debugPrint('[gapless] pas d\'armement: ${result.displayTitle} à déplier');
+          _disarmNext();
+          return;
+        }
         // Already-downloaded only, resolved purely locally: the arming path
         // must never touch the network (that is _prefetchNextDownload's job —
         // once its download lands, the next _armNext call picks it up).
         final row = await LocalDb.instance
             .getTrackByOnlineId(result.songId, filename: result.filename);
-        final fp = row?.filePath;
-        if (fp == null || !await File(fp).exists()) { _disarmNext(); return; }
+        var fp = row?.filePath;
+        if (fp == null || !await File(fp).exists()) {
+          // Le MÊME test que le pré-téléchargement (_prefetchNextDownload):
+          // le chemin où le fichier se range. Un fichier déjà là (album
+          // téléchargé par un autre geste) n'a pas forcément de ligne
+          // `tracks` — l'armement le croyait absent, le pré-téléchargement
+          // le savait présent et ne réarmait donc jamais: pas de crossfade
+          // vers lui (constaté dans une playlist, flac après un .it).
+          final lp = result.localPath ?? await RewampDb.localPath(result);
+          fp = await File(lp).exists() ? lp : null;
+        }
+        if (fp == null) {
+          // Entrée d'ARCHIVE: le chemin attendu est le `.zip`, parti après
+          // l'extraction — seul le téléchargement sait où le morceau a
+          // atterri (« servie hors du chemin attendu »).
+          final got = _prefetchedPaths[result.songId];
+          if (got != null && await File(got).exists()) fp = got;
+        }
+        if (fp == null) {
+          if (kDebugMode) debugPrint('[gapless] pas d\'armement: ${result.displayTitle} pas encore '
+              'téléchargé (réarmé à son arrivée)');
+          _disarmNext();
+          return;
+        }
+        final file = fp;
         // The queue may have changed during the awaits.
         if (next >= _queue.length || !identical(_queue[next], item)) return;
         final sub = await RewampDb.archiveSubsongIndex(
-            path: fp, songId: result.songId, fallback: result.subsongIdx);
+            path: file, songId: result.songId, fallback: result.subsongIdx);
         final artworkDir = await RewampDb.artworkDirForResult(result);
-        path = fp;
+        path = file;
         subsongIdx = sub;
         durationS =
             result.durationMs != null ? result.durationMs! / 1000.0 : null;
         adopt = () async =>
-            _playResolvedOnline(result, fp, sub, artworkDir, adopt: true);
+            _playResolvedOnline(result, file, sub, artworkDir, adopt: true);
       case _LocalItem(:final track):
-        if (!await File(track.filePath).exists()) {
+        if (!await LocalRoots.instance.existsHere(track.filePath)) {
+          if (kDebugMode) debugPrint('[gapless] pas d\'armement: ${p.basename(track.filePath)} absent');
           _disarmNext();
           // Dossier lié pas encore en cache: le mettre en scène PENDANT que
           // le morceau courant joue, puis réarmer — c'est le pré-téléchargement
           // du pauvre, et ce qui garde le gapless sur Android.
           if (LocalRoots.instance.isVirtuallyPresent(track.filePath)) {
+            // Lot GÉNÉREUX: personne n'attend, et un relais gapless ne
+            // repasse pas par le rattrapage des compagnons manquants.
             unawaited(LocalRoots.instance
-                .materialize([track.filePath])
+                .materialize([track.filePath], generous: true)
                 .then((ok) { if (ok.isNotEmpty && mounted) _armNext(); }));
           }
           return;
@@ -3759,6 +3964,7 @@ class _AppShellState extends State<AppShell>
     _armedIdx = next;
     _armedItem = item;
     _armedAdopt = adopt;
+    if (kDebugMode) debugPrint('[gapless] armé: ${p.basename(path)} (durée ${durationS ?? '?'} s)');
     _controller.armNextTrack(
         path: path, subsongIdx: subsongIdx, durationS: durationS);
   }
@@ -3985,18 +4191,18 @@ class _AppShellState extends State<AppShell>
       case _LocalItem(:final track):
         // Dossier LIÉ: un fichier pas encore mis en scène (Android, cache SAF)
         // ou pas encore descendu (iOS, iCloud) le devient ICI. No-op sinon.
-        if (!await File(track.filePath).exists()) {
+        if (!await LocalRoots.instance.existsHere(track.filePath)) {
           await LocalRoots.instance.materialize([track.filePath]);
         }
         // Cache d'archive purgé par l'OS (Caches/local_archives): ré-extraire
         // depuis l'archive d'origine (opened/) AVANT toute autre récupération
         // — le chemin demandé redevient valide tel quel. Un stat quand le
         // fichier est là, rien de plus.
-        if (!await File(track.filePath).exists()) {
+        if (!await LocalRoots.instance.existsHere(track.filePath)) {
           await RewampDb.reExtractForMissingLocalPath(track.filePath);
         }
         if (track.onlineId != null &&
-            !await File(track.filePath).exists()) {
+            !await LocalRoots.instance.existsHere(track.filePath)) {
           // The collection is derivable from where the file lives/lived
           // ('…/online/<collection>/…'), and it MATTERS: without it the album
           // re-resolution below falls back to a bare name, which matches
@@ -4277,6 +4483,22 @@ class _AppShellState extends State<AppShell>
   /// infinie: une entrée peut être SERVIE sans jamais apparaître au chemin
   /// sondé (ligne de catalogue nommant l'archive), donc « sur le disque » et
   /// « en échec » ne partitionnent pas les issues.
+  /// Un fichier vient d'arriver: si rien n'est armé pour le gapless, le
+  /// suivant peut l'être MAINTENANT. `_armNext` n'arme que ce qui est déjà
+  /// sur le disque, et le suivant d'un AUTRE album ne l'est presque jamais au
+  /// début du morceau courant — sans ce réarmement il ne l'était jamais avant
+  /// la fin, qui se faisait donc par rechargement: ni gapless ni crossfade
+  /// (constaté SID → openmpt, openmpt → vgmstream; même album = déjà là).
+  /// Où le pré-téléchargement a RÉELLEMENT posé chaque morceau (songId →
+  /// chemin): pour une entrée d'archive ce n'est pas le chemin que l'on
+  /// devine depuis la ligne, et l'armement gapless en a besoin.
+  final Map<String, String> _prefetchedPaths = {};
+
+  void _rearmAfterPrefetch() {
+    if (!mounted || _armedItem != null) return;
+    unawaited(_armNext());
+  }
+
   void _chainPrefetch() {
     if (!mounted) return;
     if (!UserSettings.instance.queuePrefetchAll) return;
@@ -4348,6 +4570,7 @@ class _AppShellState extends State<AppShell>
           if (e is! DownloadCancelledException) _prefetchFailed.add(id);
         }).whenComplete(() {
           if (_prefetchingPath == id) _prefetchingPath = null;
+          _rearmAfterPrefetch();
           _chainPrefetch();
         }));
         return;   // one download ahead, same rule as below
@@ -4369,6 +4592,7 @@ class _AppShellState extends State<AppShell>
       unawaited(RewampDb.downloadToLibrary(r).then(
         (path) {
           _prefetchDone.add(lp);
+          _prefetchedPaths[r.songId] = path;
           // Une réussite qui ne se pose pas au chemin sondé est une anomalie
           // de DONNÉE (la ligne nomme l'archive, ou l'archive et le catalogue
           // ne s'accordent pas sur l'extension), pas une erreur: on la nomme
@@ -4385,6 +4609,7 @@ class _AppShellState extends State<AppShell>
         onError: (e) { if (e is! DownloadCancelledException) _prefetchFailed.add(lp); },
       ).whenComplete(() {
         if (_prefetchingPath == lp) _prefetchingPath = null;
+        _rearmAfterPrefetch();
         _chainPrefetch();
       }));
       return; // one at a time; _chainPrefetch decides whether to continue
@@ -4510,7 +4735,10 @@ class _AppShellState extends State<AppShell>
     // alors que le même fichier importé localement jouait ses 43 morceaux.
     //
     // ⚠️ La liste est CREUSE: on garde les index RENDUS, jamais 0..count-1.
-    final nativeCounted = RewampDb.isNativeCounted(s);
+    // Et une tracklist serveur qui ne fait que NOMMER le fichier
+    // (RewampDb.isFileOnlyTracklist): le décodeur seul connaît la liste.
+    final nativeCounted =
+        RewampDb.isNativeCounted(s) || RewampDb.isFileOnlyTracklist(s);
     if (nativeCounted && !eager) return [s];   // même report que UADE
     if (nativeCounted) {
       try {
@@ -4624,6 +4852,14 @@ class _AppShellState extends State<AppShell>
     // (pre-download) play. Idempotent — skipped once files are on disk (that's
     // why a re-launch already worked). One helper dispatches PSF vs zip.
     songs = await RewampDb.ensureAlbumExtracted(songs);
+    // L'extraction peut DÉPLIER: une ligne conteneur seule (album d'UN
+    // fichier — Ikari (MSX), un .kss) entre ici à une ligne, que le filtre du
+    // haut ne regarde pas, et en ressort à 42 sous-chansons dont 31 bruitages.
+    // Même filtre, repassé sur la liste RÉELLE (sans effet s'il a déjà agi).
+    (songs, startIndex) = filterQueueSubsongs(songs, startIndex,
+        minMs: minSubsongMs,
+        fileKey: (r) => '${r.songId.split('#').first}|${r.localPath ?? ''}',
+        durationMs: (r) => r.durationMs);
 
     // Plafond de file. La fenêtre gardée CONTIENT la piste demandée — couper
     // bêtement aux N premières casserait « lire l'album à partir de la piste
@@ -4721,10 +4957,25 @@ class _AppShellState extends State<AppShell>
       // same identity-less replay.
       final albumName = songs[idx].album;
       if (albumName != null && albumName.isNotEmpty) {
+        // ⚠️ Seulement les lignes de CET album. `songs` peut être une liste
+        // MÊLÉE (reprise de session, rangée « tout lire », playlist): tout
+        // matérialiser sous l'album de la piste lancée étiquetait Donkey
+        // Kong 64 « Ikari (MSX) », et rejouer l'album depuis les récents
+        // enfilait 633 morceaux (mig locale 82 = réparation).
+        final cur = songs[idx];
+        final own = [
+          for (final r in songs)
+            if ((cur.albumId?.isNotEmpty ?? false)
+                ? r.albumId == cur.albumId
+                : (r.albumId?.isEmpty ?? true) &&
+                    r.album == albumName &&
+                    r.collection == cur.collection)
+              r,
+        ];
         unawaited(RewampDb.materializeAlbumTracks(
           albumName,
-          songs,
-          albumId: songs[idx].albumId,
+          own,
+          albumId: cur.albumId,
         ).catchError((_) {}));
       }
     } catch (_) {}

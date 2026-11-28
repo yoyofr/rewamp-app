@@ -1,5 +1,5 @@
 -- ============================================================
--- Rewamp — schéma SQLite local (sur l'appareil) — version 79
+-- Rewamp — schéma SQLite local (sur l'appareil) — version 82
 -- ============================================================
 --
 -- ⚠️ CE FICHIER EST UNE DOCUMENTATION, généré depuis `_kSchemaStatements`
@@ -112,6 +112,7 @@ CREATE TABLE IF NOT EXISTS account_play_events (
     played_at   INTEGER NOT NULL,
     played_ms   INTEGER,
     backend     TEXT,           -- (mig 46) moteur, slug tel qu'envoyé
+    client      TEXT,           -- (mig 80) appareil de l'écoute: ios, macos, web…
     PRIMARY KEY (song_id, subsong_idx, ext_key, played_at)
   );
 
@@ -138,6 +139,10 @@ CREATE TABLE IF NOT EXISTS account_track_meta (
     platform    TEXT,
     format_ext  TEXT,
     duration_s  REAL,
+    year        INTEGER,        -- (mig 80) année de sortie
+    podium      INTEGER,        -- (mig 80) meilleur rang de podium (1-3)
+    enriched    INTEGER NOT NULL DEFAULT 0,  -- (mig 80) fiche catalogue demandée
+    groups      TEXT,           -- (mig 81) groupes demoscene, JSON ['Razor 1911']
     PRIMARY KEY (song_id, subsong_idx, ext_key)
   );
 

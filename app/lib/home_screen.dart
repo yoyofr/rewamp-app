@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'app_snack.dart';
 
@@ -19,11 +20,15 @@ import 'track_options_sheet.dart'
 import 'charts_screen.dart' show ChartMode, ChartResultsScreen;
 import 'competition_screen.dart';
 import 'l10n.dart';
+import 'session_handoff.dart';
+import 'live_screen.dart';
 import 'local_open.dart';
 import 'uade_info.dart';
 import 'local_db.dart' show LocalDb, TrackRecord, RecentEntry, TrackStat;
 import 'note_markdown.dart';
 import 'play_start.dart';
+import 'quiz_nudge.dart';
+import 'title_trailing_layout.dart';
 import 'player_controller.dart';
 import 'search_screen.dart'   show OnFileReady, downloadAndPlay;
 import 'artwork_image.dart';
@@ -32,7 +37,7 @@ import 'rewamp_db.dart'
     show FeaturedSlot, OnPlayAlbum, OnPlayLocalAlbum, Playlist, RewampDb,
          SearchResult;
 import 'formats.dart' show kAllDecoderExts;
-import 'stats_screen.dart' show LocalTopTracksScreen;
+import 'stats_screen.dart' show LocalTopTracksScreen, playStatTrack;
 import 'user_settings.dart';
 import 'shell_insets.dart';
 
@@ -308,6 +313,38 @@ class HomeScreen extends StatelessWidget {
   }
 
 
+  /// La pastille « ● 12 en ligne » (live_screen.dart) se pose SUR la ligne
+  /// de titre de la première section, côté fin, plutôt que sur une ligne à
+  /// elle: une ligne de plus décalait tout l'accueil vers le bas. Toutes les
+  /// sections commencent par un `SliverToBoxAdapter` de titre; si ce n'était
+  /// plus le cas, la pastille disparaît plutôt que de casser l'accueil.
+  List<Widget> _withLivePill(BuildContext context, List<Widget> slivers) {
+    if (slivers.isEmpty) return slivers;
+    final first = slivers.first;
+    if (first is! SliverToBoxAdapter || first.child == null) return slivers;
+    return [
+      SliverToBoxAdapter(
+        // Les pastilles reçoivent la place que le titre laisse LIBRE: le blind
+        // test s'y replie en icône + badge plutôt que de recouvrir le titre.
+        child: TitleTrailingLayout(
+          title: first.child!,
+          // Le blind test du jour à côté (réglage `quizHome`): même ligne,
+          // aucune hauteur ajoutée. Flexible: la pastille « en ligne » est
+          // mise en page d'abord, le blind test prend ce qui reste.
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Flexible(child: QuizHomeNudge()),
+            LivePill(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => LiveScreen(onTap: _playOnlineSong),
+              )),
+            ),
+          ]),
+        ),
+      ),
+      ...slivers.skip(1),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n       = context.l10n;
@@ -395,6 +432,15 @@ class HomeScreen extends StatelessWidget {
                       // entrée d'album n'a pas de `subsongCount` (la moitié
                       // ALBUM de la requête rend NULL), donc la tuile des
                       // sous-chansons ne s'affiche pas d'elle-même.
+                      // Écoute venue du COMPTE (autre appareil, web): pas de
+                      // fichier ici. Même chemin que le top des Stats, qui a
+                      // le même genre de ligne (uuid + sous-chanson, sans
+                      // chemin): feuille de choix puis lecture catalogue.
+                      if (entry.isAccountOnly) {
+                        await playStatTrack(
+                            ctx, [TrackStat(entry.asTrackRecord(), 0)], 0, null);
+                        return;
+                      }
                       final choice = await showPlayChoiceSheet(ctx,
                           title: entry.label,
                           subtitle: entry.artist,
@@ -1016,11 +1062,15 @@ class HomeScreen extends StatelessWidget {
                   // Pushes first item below the status bar at rest; scrolls
                   // away freely so content passes behind the bar.
                   SliverToBoxAdapter(child: SizedBox(height: statusBarH)),
+                  // « Reprendre où vous en étiez »: rien sans proposition.
+                  const SliverToBoxAdapter(child: _HandoffCard()),
                   // L'ordre choisi. `?[]` et non `[]!`: une section qu'une
                   // version future retirerait ne doit pas faire planter
                   // l'accueil de qui l'a encore dans ses préférences.
-                  for (final s in UserSettings.instance.homeSectionOrder)
-                    ...?sections[s],
+                  ..._withLivePill(context, [
+                    for (final s in UserSettings.instance.homeSectionOrder)
+                      ...?sections[s],
+                  ]),
 
                   // Pas de bouton « ordre des sections » ICI: il vit dans
                   // Réglages → Général. L'accueil est une pile de rails, et un
@@ -1305,7 +1355,8 @@ class _RecentCard extends StatelessWidget {
                   // Local tracks have no artwork_url: let ArtworkImage fall back
                   // to a sibling image / the extracted embedded cover. Albums
                   // key on artist+album, so only pass it for track entries.
-                  localFilePath: entry.isAlbum ? null : entry.filePath,
+                  localFilePath: entry.isAlbum || entry.filePath.isEmpty
+                      ? null : entry.filePath,
                   // Themed per-platform placeholder, from what the CATALOGUE
                   // says (migration 52) rather than from the file name: an
                   // archive extension carries no origin at all, and an Amiga
@@ -2451,5 +2502,86 @@ class _RailCard extends StatelessWidget {
         ),
       ),
     )));
+  }
+}
+
+/// « Reprendre sur cet appareil » (session_handoff.dart): la file d'un AUTRE
+/// appareil du compte, plus récente que ce qu'on a fait ici. Vide sans
+/// proposition — l'accueil ne bouge pas.
+class _HandoffCard extends StatelessWidget {
+  const _HandoffCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: SessionHandoff.instance,
+      builder: (context, _) {
+        final o = SessionHandoff.instance.offer;
+        if (o == null) return const SizedBox.shrink();
+        final l10n = context.l10n;
+        final cs = Theme.of(context).colorScheme;
+        final tt = Theme.of(context).textTheme;
+        final at = DateTime.fromMillisecondsSinceEpoch(o.atMs);
+        final now = DateTime.now();
+        final sameDay =
+            at.year == now.year && at.month == now.month && at.day == now.day;
+        final locale = Localizations.localeOf(context).toLanguageTag();
+        // L'HEURE plutôt qu'un « il y a N minutes »: `intl` la décline déjà.
+        final when = sameDay
+            ? DateFormat.jm(locale).format(at)
+            : DateFormat.MMMd(locale).add_jm().format(at);
+        final line = [o.title, if (o.artist.isNotEmpty) o.artist].join(' — ');
+        return Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 0),
+          child: Material(
+            color: cs.surfaceContainerHighest.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 4, 8),
+              child: Row(children: [
+                RailArtwork(url: o.art, album: o.title, size: 44),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(l10n.handoffTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.labelSmall?.copyWith(color: cs.outline)),
+                      Text(line,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w600)),
+                      Text('${o.name} · $when',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.bodySmall?.copyWith(color: cs.outline)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.tonal(
+                  onPressed: () async {
+                    final ok = await SessionHandoff.instance.resume();
+                    if (!ok && context.mounted) {
+                      AppSnack.show(context, l10n.handoffGone);
+                    }
+                  },
+                  child: Text(l10n.handoffResume),
+                ),
+                IconButton(
+                  tooltip: l10n.handoffDismiss,
+                  icon: const Icon(Icons.close, size: 18),
+                  onPressed: SessionHandoff.instance.dismiss,
+                ),
+              ]),
+            ),
+          ),
+        );
+      },
+    );
   }
 }

@@ -171,8 +171,8 @@ REWAMP_EXPORT void rewamp_scope_render(void) {
     if (n < 1) n = 1;
     if (n > MAX_VOICES) n = MAX_VOICES;
 
-    float W = (float)rewamp_gl_width();
-    float H = (float)rewamp_gl_height();
+    float W = (float)rewamp_gl_view_width();
+    float H = (float)rewamp_gl_view_height();
 
     int cols = best_cols(n, W, H);
     int rows = (n + cols - 1) / cols;
@@ -184,8 +184,7 @@ REWAMP_EXPORT void rewamp_scope_render(void) {
     const int speedLvl = REWAMP_CRT_SPEED_LEVEL(rewamp_get_crt_flags());
     const float thick = rewamp_get_viz_line_width();
 
-    glBindFramebuffer(GL_FRAMEBUFFER, rewamp_gl_get_fbo());
-    glViewport(0, 0, (GLsizei)W, (GLsizei)H);
+    rewamp_gl_bind_target();
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     glEnable(GL_BLEND);
@@ -269,7 +268,7 @@ REWAMP_EXPORT void rewamp_scope_render(void) {
 #ifdef __ANDROID__
     rewamp_gl_force_opaque();   // opaque SurfaceView: force alpha=1 before the single swap
 #endif
-    rewamp_gl_flush();
+    rewamp_gl_present();
 }
 
 REWAMP_EXPORT void rewamp_scope_uninit(void) {

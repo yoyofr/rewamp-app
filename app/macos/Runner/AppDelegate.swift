@@ -407,6 +407,22 @@ class AppDelegate: FlutterAppDelegate {
   // own terms, we only ask that the panel stay lit.
   private var sleepAssertion: IOPMAssertionID = 0
 
+  // Noms de pays dans la langue de l'app (lib/country_names.dart): Dart n'a
+  // pas de table localisée, le système si. `all` → {code ISO: nom}.
+  func attachCountryNames(messenger: FlutterBinaryMessenger) {
+    let ch = FlutterMethodChannel(name: "rewamp/country_names", binaryMessenger: messenger)
+    ch.setMethodCallHandler { call, result in
+      guard call.method == "all" else { result(FlutterMethodNotImplemented); return }
+      let lang = (call.arguments as? [String: Any])?["lang"] as? String ?? "en"
+      let loc = Locale(identifier: lang)
+      var out = [String: String]()
+      for code in Locale.isoRegionCodes {
+        if let n = loc.localizedString(forRegionCode: code) { out[code] = n }
+      }
+      result(out)
+    }
+  }
+
   func attachWakelock(messenger: FlutterBinaryMessenger) {
     let ch = FlutterMethodChannel(name: "rewamp/wakelock", binaryMessenger: messenger)
     ch.setMethodCallHandler { [weak self] call, result in

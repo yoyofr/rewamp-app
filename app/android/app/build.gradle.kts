@@ -93,17 +93,25 @@ android {
                 signingConfigs.getByName("release")
             else
                 signingConfigs.getByName("debug")
-            // R8/resource-shrinking OFF. It stripped audio_service's bundled
-            // notification-control drawables (audio_service_play_arrow, …), so in
-            // release every media notification build threw
-            // "IllegalArgumentException: You must specify an icon resource id to
-            // build a CustomAction" (250ms loop) → NO lock-screen / shade media
-            // controls (worked in debug, which isn't minified). This app is
-            // overwhelmingly native (audio decoders + FFI), where R8 would be a
-            // keep-rule minefield and its Dart-code savings are negligible, so
-            // disabling it is both the fix and the safer default.
-            isMinifyEnabled = false
+            // R8 CODE shrinking + obfuscation ON (since 2026-11-27): Play rates
+            // a DEX with < 25 % obfuscation as hurting visibility and
+            // publishing (deadline Feb 2027). RESOURCE shrinking stays OFF —
+            // that, not code shrinking, is what broke release in 2026: it
+            // stripped audio_service's notification drawables, looked up BY
+            // NAME (audio_service_play_arrow, …), so every media notification
+            // threw "You must specify an icon resource id to build a
+            // CustomAction" → no lock-screen controls.
+            // Names that must survive: Kotlin called from C++ by JNI name is
+            // kept by the rewamp_audio plugin's consumer-rules.pro (the plugin
+            // class + companion); pigeon/jnigen plugins ship their own rules.
+            // App-level rules: proguard-rules.pro. The mapping file rides in
+            // the AAB, so Play de-obfuscates crash stack traces itself.
+            isMinifyEnabled = true
             isShrinkResources = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }

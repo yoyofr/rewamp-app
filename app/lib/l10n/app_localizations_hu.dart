@@ -5364,84 +5364,48 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nincs legutóbbi hallgatás, amivel kezdeni lehetne';
 
   @override
-  String get releaseNotesV11Autoplay =>
-      'Automatikus lejátszás (∞): ha a sor véget ér, a lejátszás rokon számokkal folytatódik (ugyanaz az előadó, csoport, gyűjtemény).';
+  String get releaseNotesV12BlindTest =>
+      'Vakteszt az appban: a napi kvíz és a saját vaktesztjeid, a katalógusból összeállítva.';
 
   @override
-  String get releaseNotesV11LinkedFolders =>
-      'Csatolt mappák: a fájljaid ott szólnak, ahol vannak, másolás nélkül — mappák a gépen, a Fájlok app és az iCloud iOS-en, bármely mappa Androidon.';
+  String get releaseNotesV12VizLayout =>
+      'Több vizualizáció egyszerre: csempékből álló nézet, amelyeket mozdulattal mozgatsz, adsz hozzá vagy veszel el, szóló módban is.';
 
   @override
-  String get releaseNotesV11PlayWith =>
-      '„Lejátszás ezzel…”: válaszd ki egy fájl vagy album motorját, valamint a SoundFontját, MT-32 modelljét vagy FM-bankját (saját WOPL/WOPN bankokat is importálhatsz).';
+  String get releaseNotesV12Stats =>
+      'Gazdagabb statisztikák: hallgatási ritmus, felfedezések, platformok, korszakok, dobogós helyezések, eszközök és a legtöbbet hallgatott demoscene-csoportok az előző időszakhoz képest — minden érték keresésre visz.';
 
   @override
-  String get releaseNotesV11NewEngines =>
-      'Új motorok: MIDI OPL3-on (libADLMIDI) és OPN2/OPNA-n (libOPNMIDI), Beatnik .rmf, ZX Spectrum .tap kazetták és Amstrad CPC .dsk lemezek emulált gépeken, Amiga Mark II modulok (mii.*).';
+  String get releaseNotesV12Live =>
+      'Élőben: ki hallgat éppen most, ebben az órában és ma; a fiókod lejátszásai megjelennek a „Nemrég hallgatott” listában.';
 
   @override
-  String get releaseNotesV11EngineUpdates =>
-      'Frissített motorok: saját VGM-motor (libvgm-fork) Namco WSG chipekkel, Furnace, AtariAudio 1.27 (mostantól alapértelmezett a .ym fájlokhoz), választható libxmp az Amiga modulokhoz, állítható lekeverés a VGM-ek végén.';
+  String get releaseNotesV12Resume =>
+      'Folytasd egy másik eszközön ott, ahol abbahagytad: a munkamenet követi a fiókodat.';
 
   @override
-  String get releaseNotesV11Sleep =>
-      'Elalvási időzítő: válassz időtartamot, a zene elhalkul és leáll — az üres sor pedig magától megtelik.';
+  String get releaseNotesV12ModArchive =>
+      'The Mod Archive: az adatai és toplistái az appban.';
 
   @override
-  String get releaseNotesV11Desktop =>
-      'Asztali gép: billentyűparancsok (lista a ? gombbal), Súgó lap az online dokumentációval, parancssor (rewamp --mini --play …) és egyetlen alkalmazáspéldány.';
+  String get releaseNotesV12Artists =>
+      'Előadók: az ország kiírva a saját nyelveden, és a kép egy koppintással teljes képernyőn.';
 
   @override
-  String get releaseNotesV11ArtistSync =>
-      'A könyvtáradban lévő előadók szinkronizálódnak a fiókoddal, borítóval együtt.';
+  String get releaseNotesV12Intro =>
+      'Kilenc új intróeffektus induláskor: plazma, alagút, neonrács, tűz, moaré, metaballs, glenz, pontgömb és hullámzás.';
 
   @override
-  String get releaseNotesV11PlayNext =>
-      'Hosszú nyomás egy számon: lejátszás most, következőként vagy a végén; „…” menü az Összes lejátszása, a Rádió és a Meglepetés mellett.';
+  String get releaseNotesV12LinkedFolders =>
+      'Gyorsabb csatolt mappák: észrevétlen háttérbeli bejárás, frissítés egy mappa megnyitásakor, Androidon pedig a fájlok helyben olvashatók, másolás nélkül.';
 
   @override
-  String get releaseNotesV11Composers =>
-      'A zeneszerzők minden album- és alszám-képernyőn koppinthatók; a cím és a szerző az importált fájlokból olvasódik be.';
+  String get releaseNotesV12Transitions =>
+      'Átmenetek: az átúsztatás és a szünetmentes lejátszás most számról számra működik egy olyan sorban is, amely motorokat, albumokat és mono számokat kever.';
 
   @override
-  String get releaseNotesV11AlbumNotes =>
-      'Albumok: jegyzetek és videók (játékmenet, superplay…) az album képernyőjén, a lejátszóban is a szám sajátjai mellett.';
-
-  @override
-  String get releaseNotesV11Hindi =>
-      'Az app beszél hindiül (19 nyelv), és a felület kész a jobbról balra írt nyelvekre.';
-
-  @override
-  String get releaseNotesV11Loops =>
-      'Lejátszás közben bekapcsolt végtelen ismétlés: a szám a saját ismétlési pontján folytatódik, az ismétlés nélküli pedig elölről kezdődik.';
-
-  @override
-  String get releaseNotesV11Visualizers =>
-      'Vizualizációk: akár 64 szólam az oszcilloszkópokon, saját szín minden MIDI ütőhangszernek, hangjegyek 2SF fájlokhoz, hangszernevek az FM-bankokból, gyorsan ismételt hangjegyek a Mega Drive-on.';
-
-  @override
-  String get releaseNotesV11AndroidTv =>
-      'Android TV: teljes képernyős nézet, távirányítós navigáció (nyilak és OK, az OK nyomva tartásával a menü) és egy változat a 32 bites TV-boxokhoz.';
-
-  @override
-  String get releaseNotesV11CarPlay =>
-      'CarPlay és Siri (iPhone): a lejátszási sor, a könyvtár és a katalógus az autó kijelzőjén, és Siri lejátssza a kért számot — Heine Kastbjerg (bstrr) eredeti hozzájárulása alapján.';
-
-  @override
-  String get releaseNotesV11Network =>
-      'Lassú vagy elérhetetlen szerver: érthető üzenet technikai hiba helyett, sáv, amíg tart, és a képernyők maguktól újratöltődnek, amikor visszatér.';
-
-  @override
-  String get releaseNotesV11ArtistFilter =>
-      'Előadói oldal: szűrő egy szám vagy album megtalálásához egy hosszú listában.';
-
-  @override
-  String get releaseNotesV11ChpPatterns =>
-      'Patternmegjelenítő a CHIPNSFX-dalokhoz (.chp, Amstrad CPC), hangszernevekkel.';
-
-  @override
-  String get releaseNotesV11Fixes =>
-      'Javítva: egyes elutasított SSF fájlok, néma WonderSwan ripek, több archívumra bontott hiányos albumok, hibás bejegyzések egyes albumokban (számként listázott mappa) és a projectM presetek a lejátszó bezárása után.';
+  String get releaseNotesV12Fixes =>
+      'Javítva: fiókszinkron és lejátszási listák létrehozása Android 13-on és régebbin, feleslegesen újra letöltött archívumok, címkék az album- és alszám-képernyőkön, a néma KSS-számok kihagyása.';
 
   @override
   String get settingsRenderBackend => 'Renderelőmotor';
@@ -5482,4 +5446,756 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settingsCarPlayCreditSubtitle =>
       'Eredeti hozzájárulás: Heine Kastbjerg (bstrr)';
+
+  @override
+  String get liveTitle => 'Élő';
+
+  @override
+  String livePill(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count online',
+      one: '$count online',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSubOnline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ember van most a Rewampon',
+      one: '$count ember van most a Rewampon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSubListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hallgat',
+      one: '$count hallgat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveBucketNow => 'Most szól';
+
+  @override
+  String get liveBucketHour => 'Ebben az órában';
+
+  @override
+  String get liveBucketToday => 'Korábban ma';
+
+  @override
+  String liveNListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hallgat',
+      one: '$count hallgat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveNPlays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lejátszás',
+      one: '$count lejátszás',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveEmpty => 'Még nincs mit mutatni.';
+
+  @override
+  String get livePrivacy =>
+      'Névtelen: csak számok, soha nem az, hogy ki hallgatja.';
+
+  @override
+  String get liveUnavailable => 'Még nem érhető el.';
+
+  @override
+  String get settingsShareListeningTitle =>
+      'Lejátszásaim megjelenítése az Élő nézetben';
+
+  @override
+  String get settingsShareListeningSubtitle =>
+      'A lejátszásaid továbbra is beszámítanak a statisztikádba és a listákba; csak sosem jelennek meg az Élő nézetben.';
+
+  @override
+  String get shortcutVizInfo => 'A szám és a preset nevének megjelenítése';
+
+  @override
+  String get handoffTitle => 'Folytatás onnan, ahol abbahagytad';
+
+  @override
+  String get handoffResume => 'Folytatás itt';
+
+  @override
+  String get handoffDismiss => 'Elvetés';
+
+  @override
+  String get handoffGone => 'Ezek a számok már nem érhetők el.';
+
+  @override
+  String get statsRhythm => 'Hallgatási ritmus';
+
+  @override
+  String get statsFavHour => 'Kedvenc óra';
+
+  @override
+  String get statsFavDay => 'Kedvenc nap';
+
+  @override
+  String get statsRecordDay => 'Rekordnap';
+
+  @override
+  String get statsStreakCurrent => 'Jelenlegi sorozat';
+
+  @override
+  String get statsStreakLongest => 'Leghosszabb sorozat';
+
+  @override
+  String statsDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nap',
+      one: '$count nap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsDiscovery => 'Felfedezések';
+
+  @override
+  String get statsNewTracks => 'Új számok';
+
+  @override
+  String get statsNewArtists => 'Új előadók';
+
+  @override
+  String get statsNewAlbums => 'Új albumok';
+
+  @override
+  String get statsDiscoveryShare => 'Új számok lejátszásai';
+
+  @override
+  String get statsByPlatform => 'Platform szerint';
+
+  @override
+  String get statsVsPrevious => 'az előző időszakhoz képest';
+
+  @override
+  String get statsHabits => 'Így hallgatsz';
+
+  @override
+  String get statsAvgPlay => 'Átlagos lejátszás';
+
+  @override
+  String get statsCompleted => 'Végighallgatva';
+
+  @override
+  String get statsOnRepeat => 'Ismétlésben';
+
+  @override
+  String get statsTop10Share => 'A 10 leghallgatottabb előadód részesedése';
+
+  @override
+  String get statsByEra => 'Korszak szerint';
+
+  @override
+  String get statsByDevice => 'Eszköz szerint';
+
+  @override
+  String get statsPodiumPlays => 'Díjazott számok lejátszásai';
+
+  @override
+  String get liveOnlyYou => 'ez te vagy';
+
+  @override
+  String get liveIncludingYou => 'veled együtt';
+
+  @override
+  String get vizLayoutSolo => 'Csak ez a vizualizáció';
+
+  @override
+  String get vizLayoutShowAll => 'Minden vizualizáció megjelenítése';
+
+  @override
+  String get settingsVizLayoutReset =>
+      'Vizualizációk elrendezésének visszaállítása';
+
+  @override
+  String get settingsVizLayoutHint =>
+      'Több vizualizáció kombinálása: húzz egy vizualizációgombot a nézetre. Az áthelyezéshez tartsd lenyomva a vizualizációt, az eltávolításhoz húzd ki a nézetből.';
+
+  @override
+  String get quizTitle => 'Vakteszt';
+
+  @override
+  String get quizPlay => 'Játék';
+
+  @override
+  String get quizStart => 'Indítás';
+
+  @override
+  String get quizNext => 'Következő';
+
+  @override
+  String get quizSeeResult => 'Eredmény megtekintése';
+
+  @override
+  String quizRules(int count, int seconds) {
+    return '$count részlet. Részletenként $seconds mp-ed van: minél gyorsabban válaszolsz, annál több a pont. Az 1–4 billentyűkkel válaszolhatsz, az Enterrel léphetsz tovább.';
+  }
+
+  @override
+  String quizIntroShort(int count, int seconds) {
+    return '$count részlet, egyenként $seconds mp, mindegyikhez négy válasz. Minél gyorsabban válaszolsz, annál több a pont.';
+  }
+
+  @override
+  String get quizSeriesGames => 'Retro játékok';
+
+  @override
+  String get quizSeriesScene => 'Demoscene és trackerek';
+
+  @override
+  String get quizSeriesMicro8 => '8 bites számítógépek';
+
+  @override
+  String get quizSeriesMicro16 => '16 bites számítógépek';
+
+  @override
+  String get quizSeriesHintGames => 'Konzolok és arcade: találd ki a játékot';
+
+  @override
+  String get quizSeriesHintScene =>
+      'Demopartikon díjat nyert zenék: találd ki a dallamot, a zeneszerzőt vagy a demót';
+
+  @override
+  String get quizSeriesHintMicro8 =>
+      'C64, Atari XL, ZX Spectrum: találd ki a dallamot vagy a zeneszerzőt';
+
+  @override
+  String get quizSeriesHintMicro16 =>
+      'Atari ST és Amiga: találd ki a játékot, a dallamot vagy a zeneszerzőt';
+
+  @override
+  String get quizNoStats =>
+      'Játssz egy napi sorozatot, hogy elinduljon a statisztikád.';
+
+  @override
+  String quizStGood(int correct, int total) {
+    return 'helyes válasz ($correct / $total)';
+  }
+
+  @override
+  String get quizStPoints => 'pont';
+
+  @override
+  String get quizStDone => 'lejátszott napi sorozat';
+
+  @override
+  String quizStStreak(int best) {
+    return 'napos sorozat (legjobb: $best)';
+  }
+
+  @override
+  String get quizStPerfect => 'hibátlan játék';
+
+  @override
+  String quizNGames(int count) {
+    return '$count játék';
+  }
+
+  @override
+  String get quizPreparing => 'Részletek előkészítése…';
+
+  @override
+  String quizPrepStep(int done, int total, String mb) {
+    return '$done / $total · $mb MB';
+  }
+
+  @override
+  String get quizJudgeFail => 'A szerver nem válaszolt.';
+
+  @override
+  String get quizRetry => 'Újra';
+
+  @override
+  String get quizRankedNote => 'Ez a játék beleszámít a ranglistába.';
+
+  @override
+  String get quizUnranked =>
+      'Nem rangsorolt: ezt a sorozatot nem a szerver értékelte.';
+
+  @override
+  String get quizToday => 'Ma';
+
+  @override
+  String get quizBackToday => 'Ma';
+
+  @override
+  String quizNum(int number) {
+    return '#$number';
+  }
+
+  @override
+  String get quizPrevDay => 'Előző nap';
+
+  @override
+  String get quizNextDay => 'Következő nap';
+
+  @override
+  String quizDayDone(int done, int total) {
+    return '$done / $total lejátszva';
+  }
+
+  @override
+  String quizRankOf(int rank, int players) {
+    return '$rank. hely $players közül';
+  }
+
+  @override
+  String quizCrowd(int players, int pct) {
+    return '$players játékos · átlag $pct %';
+  }
+
+  @override
+  String get quizBoard => 'Ranglista';
+
+  @override
+  String get quizTabToday => 'Ma';
+
+  @override
+  String get quizTabDay => 'Aznap';
+
+  @override
+  String get quizTabWeek => '7 nap';
+
+  @override
+  String get quizTabAll => 'Minden idők';
+
+  @override
+  String get quizBoardSoon => 'A ranglista hamarosan érkezik.';
+
+  @override
+  String get quizBoardEmpty => 'Még senki sem játszott. Légy te az első!';
+
+  @override
+  String quizBoardFoot(int players, int pct) {
+    return '$players játékos · átlag $pct %';
+  }
+
+  @override
+  String quizBetterThan(int pct) {
+    return 'a játékosok $pct %-át megelőzted';
+  }
+
+  @override
+  String get quizAnonPlayer => 'Névtelen játékos';
+
+  @override
+  String get quizYou => '(te)';
+
+  @override
+  String quizShadowRank(int rank) {
+    return 'A(z) $rank. helyen állnál. Jelentkezz be, hogy felkerülj a ranglistára.';
+  }
+
+  @override
+  String get quizSignInBoard => 'Jelentkezz be, hogy megjelenj a ranglistán.';
+
+  @override
+  String get quizMyStats => 'Eredményeim';
+
+  @override
+  String get quizTraining => 'Gyakorlás';
+
+  @override
+  String get quizTrainingHint =>
+      'Véletlen sorsolás a választott témában. Semmi sem kerül rögzítésre.';
+
+  @override
+  String quizDaily(int number) {
+    return '#$number napi sorozat';
+  }
+
+  @override
+  String get quizFree => 'Szabad játék';
+
+  @override
+  String get quizAllSeries => 'Összes sorozat';
+
+  @override
+  String get quizAskAlbum => 'Melyik játékból vagy albumból való?';
+
+  @override
+  String get quizAskArtist => 'Ki szerezte?';
+
+  @override
+  String get quizAskTitle => 'Mi ez a dallam?';
+
+  @override
+  String get quizAskProduction => 'Melyik demó zenéje ez?';
+
+  @override
+  String quizRight(int points) {
+    return 'Helyes! +$points';
+  }
+
+  @override
+  String get quizWrong => 'Rossz';
+
+  @override
+  String get quizTimeUp => 'Lejárt az idő';
+
+  @override
+  String get quizPts => 'pont';
+
+  @override
+  String quizScore(int correct, int total) {
+    return '$correct / $total helyes';
+  }
+
+  @override
+  String get quizAlreadyDone => 'Már lejátszottad: ez a pontszám számít.';
+
+  @override
+  String get quizPractice => 'Újra (gyakorlás)';
+
+  @override
+  String get quizPracticeNote =>
+      'Gyakorlókör: az első próbálkozásod pontszáma marad meg.';
+
+  @override
+  String get quizShare => 'Megosztás';
+
+  @override
+  String get quizCopied => 'Eredmény másolva';
+
+  @override
+  String get quizSkipped => 'A részlet nem elérhető, kihagyva';
+
+  @override
+  String get quizTooFew =>
+      'Ehhez a sorozathoz most nincs elég lejátszható részlet.';
+
+  @override
+  String get quizSignInHint =>
+      'Jelentkezz be, hogy a pontszámaid a fiókodon maradjanak, minden eszközön.';
+
+  @override
+  String quizNudge(int count) {
+    return 'A mai vakteszt: még $count sorozat vár rád';
+  }
+
+  @override
+  String get quizSetHome => 'Napi emlékeztető a Kezdőlapon';
+
+  @override
+  String get quizSetHomeHelp =>
+      'Egy kis link a Kezdőlapon, amíg van még lejátszandó napi sorozat. A Vakteszt menüpont a navigációs sávban marad.';
+
+  @override
+  String get quizPrevMonth => 'Előző hónap';
+
+  @override
+  String get quizNextMonth => 'Következő hónap';
+
+  @override
+  String get quizCalAllDone => 'Ebben a hónapban mindent lejátszottál';
+
+  @override
+  String quizCalTodo(int count) {
+    return 'Ebben a hónapban még $count sorozat vár rád';
+  }
+
+  @override
+  String get quizLegendTodo => 'lejátszandó';
+
+  @override
+  String get quizLegendDone => 'lejátszva (pontszám)';
+
+  @override
+  String get quizCustom => 'Egyéni kvíz';
+
+  @override
+  String get quizCustomHint =>
+      'Válaszd ki a sorozatot, a platformot, az éveket és a kérdéstípusokat, majd oszd meg a linket: mindenkinek ugyanaz a kvíz.';
+
+  @override
+  String get quizCreate => 'Kvíz létrehozása';
+
+  @override
+  String get quizAnother => 'Új sorsolás';
+
+  @override
+  String get quizEditCriteria => 'Feltételek módosítása';
+
+  @override
+  String get quizWholeCatalogue => 'Teljes katalógus';
+
+  @override
+  String get quizPodiumOnly => 'Csak díjnyertes zenék';
+
+  @override
+  String get quizAnyPlatform => 'Ha egy sincs bejelölve: bármely platform.';
+
+  @override
+  String get quizFSeries => 'Sorozat';
+
+  @override
+  String get quizFSeriesHint => 'Ha semmi nincs bejelölve: a teljes katalógus.';
+
+  @override
+  String get quizFPlatform => 'Platformok';
+
+  @override
+  String get quizFYears => 'Évek';
+
+  @override
+  String get quizFPodium => 'Versenyek';
+
+  @override
+  String get quizFKinds => 'Kérdések';
+
+  @override
+  String get quizFLength => 'Hossz';
+
+  @override
+  String get quizKindNameAlbum => 'Játék vagy album';
+
+  @override
+  String get quizKindNameArtist => 'Zeneszerző';
+
+  @override
+  String get quizKindNameTitle => 'Dallam';
+
+  @override
+  String get quizKindNameProduction => 'Demó';
+
+  @override
+  String quizNClips(int count) {
+    return '$count részlet';
+  }
+
+  @override
+  String get quizFCollections => 'Vagy válassz gyűjteményeket egyenként';
+
+  @override
+  String get quizPickArtists => 'Előadók';
+
+  @override
+  String get quizPickAlbums => 'Játékok / albumok';
+
+  @override
+  String get quizPickGroups => 'Csoportok';
+
+  @override
+  String get quizPickParties => 'Partik';
+
+  @override
+  String get quizPickChips => 'Hangchipek';
+
+  @override
+  String get quizPickPublishers => 'Kiadók';
+
+  @override
+  String get quizPickGenres => 'Játékműfajok';
+
+  @override
+  String get quizPickSearch => 'Keresés… (Enter: összes hozzáadása)';
+
+  @override
+  String quizPickAdded(int count) {
+    return 'Hozzáadva: $count';
+  }
+
+  @override
+  String quizPickCapped(int max) {
+    return 'elérted a listánkénti $max korlátot';
+  }
+
+  @override
+  String get quizPickNone => 'Nincs találat';
+
+  @override
+  String get quizPickHint =>
+      'Egy listán belül: bármelyik. Listák között: mindnek egyeznie kell. A kiválasztott albumok úgy kerülnek be, ahogy vannak.';
+
+  @override
+  String get quizCounting => 'Számolás…';
+
+  @override
+  String quizPoolSize(int count) {
+    return '$count dallam felel meg: bőven van miből. A kvíz a legtöbbet hallgatottakból sorsol.';
+  }
+
+  @override
+  String quizPoolThin(int count) {
+    return 'Csak $count dallam felel meg: kevés a választék, ugyanazok a részletek gyakran visszatérnek.';
+  }
+
+  @override
+  String quizTooNarrow(int count) {
+    return '$count dallam felel meg: ez nem elég egy kvízhez.';
+  }
+
+  @override
+  String get quizTooMany =>
+      'Túl sok kombináció: rövidítsd a listákat (legfeljebb 12 kombináció).';
+
+  @override
+  String get quizSave => 'Mentés';
+
+  @override
+  String get quizQuizName => 'A kvíz neve';
+
+  @override
+  String quizSavedAs(String name) {
+    return 'Mentve ezen a néven: „$name”';
+  }
+
+  @override
+  String get quizSavedToast => 'Kvíz mentve';
+
+  @override
+  String get quizShareLink => 'Link megosztása';
+
+  @override
+  String get quizLinkCopied => 'Link másolva';
+
+  @override
+  String get quizMyQuizzes => 'Saját kvízeim';
+
+  @override
+  String get quizRemove => 'Eltávolítás';
+
+  @override
+  String get quizFSize => 'Letöltési méret';
+
+  @override
+  String get quizFSizeHint =>
+      'Részletenként engedélyezett legnagyobb letöltés (fájl vagy a játék archívuma). A nehezebb számok kimaradnak.';
+
+  @override
+  String quizSizeMax(int size) {
+    return 'legfeljebb $size MB részletenként';
+  }
+
+  @override
+  String get quizSizeNoLimit => 'Nincs korlát';
+
+  @override
+  String quizSizeConfirm(int count, String mb) {
+    return 'Ez a kvíz $mb MB-ot tölt le $count részlethez. Minden betöltődik az első kérdés előtt.';
+  }
+
+  @override
+  String quizSizeUnknown(int count) {
+    return '$count részlet mérete ismeretlen: betöltéskor derül ki.';
+  }
+
+  @override
+  String get quizMbUnit => 'MB';
+
+  @override
+  String get quizMakeTitle => 'Vakteszt létrehozása';
+
+  @override
+  String get searchCategoryMusicGenre => 'Zenei műfajok';
+
+  @override
+  String get searchCategoryGameGenre => 'Játékműfajok';
+
+  @override
+  String songGuessedArtists(String names) {
+    return 'Valószínű szerző: $names';
+  }
+
+  @override
+  String get songGuessedArtistsNote =>
+      'A The Mod Archive következtetése a fájlnévből vagy a modul szövegeiből.';
+
+  @override
+  String modarchiveChartRank(int rank) {
+    return '$rank. hely a The Mod Archive-on';
+  }
+
+  @override
+  String modarchiveDownloads(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString letöltés',
+      one: '$countString letöltés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modarchiveFavoured(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString kedvenc',
+      one: '$countString kedvenc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modarchiveMemberRating(String rating) {
+    return 'Tagok: $rating/10';
+  }
+
+  @override
+  String modarchiveReviewerRating(String rating) {
+    return 'Kritikusok: $rating/10';
+  }
+
+  @override
+  String modarchiveReviewCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString értékelés',
+      one: '$countString értékelés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get modarchiveFeatured => 'A webhely csapatának válogatása';
+
+  @override
+  String modarchiveLicense(String license) {
+    return 'Licenc: $license';
+  }
 }

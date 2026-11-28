@@ -29,6 +29,8 @@ enum ShellTab {
   local('local', Icons.devices_outlined, Icons.devices),
   library('library', Icons.library_music_outlined, Icons.library_music),
   stats('stats', Icons.bar_chart_outlined, Icons.bar_chart),
+  // Blind test (quiz_screen.dart): séries du jour, classement, entraînement.
+  quiz('quiz', Icons.quiz_outlined, Icons.quiz),
   settings('settings', Icons.settings_outlined, Icons.settings),
   // Guide des fonctions principales + raccourcis clavier (help_screen.dart).
   help('help', Icons.help_outline, Icons.help),
@@ -54,6 +56,7 @@ enum ShellTab {
         ShellTab.local    => l10n.navLocal,
         ShellTab.library  => l10n.navLibrary,
         ShellTab.stats    => l10n.navStats,
+        ShellTab.quiz     => l10n.quizTitle,
         ShellTab.settings => l10n.navSettings,
         ShellTab.help     => l10n.navHelp,
         ShellTab.about    => l10n.navAbout,
@@ -79,6 +82,7 @@ const List<ShellTab> kPhoneTabsDefault = [
   ShellTab.library,
   ShellTab.stats,
   ShellTab.local,
+  ShellTab.quiz,
   ShellTab.settings,
   ShellTab.help,
   ShellTab.about,

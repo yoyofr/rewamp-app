@@ -46,6 +46,31 @@ unsigned int rewamp_gl_get_texture(void);
 int  rewamp_gl_width(void);
 int  rewamp_gl_height(void);
 
+// ── Tile: several visualizers composed in ONE surface ───────────────────────
+// (docs/viz_layout_plan.md) A renderer never asks for the SURFACE: it draws
+// into the current TARGET, which is the whole surface by default and one
+// rectangle of it while a layout is being composed. Defined once, in
+// rewamp_viz_render.cpp, for every platform back-end.
+//
+//   rewamp_gl_view_width/height()  size to lay the picture out in
+//   rewamp_gl_bind_target()        FBO + viewport (+ scissor when in a tile)
+//   rewamp_gl_present()            end of a renderer's frame: publishes it,
+//                                  EXCEPT inside a composition, where the
+//                                  compositor publishes once for all tiles
+//
+// ⚠️ glClear IGNORES the viewport: the scissor is what keeps a renderer's
+// clear from wiping its neighbours. A renderer that uses its own scissor must
+// intersect with rewamp_gl_tile_rect() and restore it, never glDisable it.
+// Rectangle in GL window coordinates (origin bottom-left of the surface).
+void rewamp_gl_set_tile(int x, int y, int w, int h);
+void rewamp_gl_clear_tile(void);
+// 1 while a tile is set; fills x/y/w/h (surface rectangle when none is set).
+int  rewamp_gl_tile_rect(int* x, int* y, int* w, int* h);
+int  rewamp_gl_view_width(void);
+int  rewamp_gl_view_height(void);
+void rewamp_gl_bind_target(void);
+void rewamp_gl_present(void);
+
 // ── Preload context — background shader compilation (projectM) ──────────────
 // A SECOND EGL context in the same share group as the render context, made
 // current on a dedicated worker thread. Shaders/programs are share-group

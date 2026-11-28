@@ -3376,85 +3376,49 @@
   "sleepTimerOff": "Turn off",
   "sleepTimerEnded": "Sleep timer ended — playback paused",
   "sleepTimerNothingToPlay": "No recent listens to start from",
-  "releaseNotesV11Autoplay": "Autoplay (∞): when the queue ends, playback goes on with related tracks (same artist, group, collection).",
-  "@releaseNotesV11Autoplay": {
-    "description": "Release note: autoplay (\u221e) keeps playing related tracks after the queue ends"
+  "releaseNotesV12BlindTest": "Blind test in the app: the daily quiz and your own blind tests, built from the catalogue.",
+  "@releaseNotesV12BlindTest": {
+    "description": "Release note: blind test tab in the app (daily quiz, custom blind tests)"
   },
-  "releaseNotesV11LinkedFolders": "Linked folders: your files play where they are, without copying — desktop folders, the Files app and iCloud on iOS, any folder on Android.",
-  "@releaseNotesV11LinkedFolders": {
-    "description": "Release note: linked folders \u2014 play user files in place (desktop, iOS Files/iCloud, Android)"
+  "releaseNotesV12VizLayout": "Several visualizers at once: a view made of tiles you move, add or remove by gesture, with a solo mode.",
+  "@releaseNotesV12VizLayout": {
+    "description": "Release note: several visualizers at once in a tiled layout"
   },
-  "releaseNotesV11PlayWith": "“Play with…”: choose the engine of a file or album, as well as its SoundFont, MT-32 model or FM bank (you can import your own WOPL/WOPN banks).",
-  "@releaseNotesV11PlayWith": {
-    "description": "Release note: \"Play with\u2026\" picks the engine, SoundFont, MT-32 model or FM bank of a file/album; import WOPL/WOPN banks"
+  "releaseNotesV12Stats": "Richer statistics: listening rhythm, discoveries, platforms, eras, podiums, devices and most-played demoscene groups, compared with the previous period — each value leads to a search.",
+  "@releaseNotesV12Stats": {
+    "description": "Release note: richer listening statistics"
   },
-  "releaseNotesV11NewEngines": "New engines: MIDI on OPL3 (libADLMIDI) and OPN2/OPNA (libOPNMIDI), Beatnik .rmf, ZX Spectrum .tap tapes and Amstrad CPC .dsk disks on emulated machines, Amiga Mark II modules (mii.*).",
-  "@releaseNotesV11NewEngines": {
-    "description": "Release note: new engines (libADLMIDI, libOPNMIDI, Beatnik .rmf, ZX Spectrum .tap, Amstrad CPC .dsk, Amiga Mark II modules (mii.*))"
+  "releaseNotesV12Live": "Live: who is listening right now, this hour and today; your account's plays appear in Recently played.",
+  "@releaseNotesV12Live": {
+    "description": "Release note: Live \u2014 who is listening now, and account plays in Recently played"
   },
-  "releaseNotesV11EngineUpdates": "Engines up to date: custom VGM engine (Rewamp's own libvgm fork) with Namco WSG chips, Furnace, AtariAudio 1.27 (now the default for .ym), libxmp as an option for Amiga modules, adjustable end fade on VGM.",
-  "@releaseNotesV11EngineUpdates": {
-    "description": "Release note: engine updates (custom libvgm fork + Namco WSG, Furnace, AtariAudio 1.27 default for .ym, libxmp for Amiga, VGM end fade)"
+  "releaseNotesV12Resume": "Pick up where you left off on another device: the session follows your account.",
+  "@releaseNotesV12Resume": {
+    "description": "Release note: resume a listening session on another device"
   },
-  "releaseNotesV11Sleep": "Sleep timer: pick a duration, the music fades out and stops — and an empty queue fills itself.",
-  "@releaseNotesV11Sleep": {
-    "description": "Release note: sleep timer"
+  "releaseNotesV12ModArchive": "The Mod Archive: its data and charts in the app.",
+  "@releaseNotesV12ModArchive": {
+    "description": "Release note: The Mod Archive data in the app"
   },
-  "releaseNotesV11Desktop": "Desktop: keyboard shortcuts (list with ?), a Help tab linking to the online documentation, a command line (rewamp --mini --play …) and a single app instance.",
-  "@releaseNotesV11Desktop": {
-    "description": "Release note: desktop keyboard shortcuts, Help tab with online docs, command line, single instance"
+  "releaseNotesV12Artists": "Artists: the country spelled out in your language, and the picture full screen with a tap.",
+  "@releaseNotesV12Artists": {
+    "description": "Release note: artist country names and full-screen artist picture"
   },
-  "releaseNotesV11ArtistSync": "The artists in your library sync with your account, with their artwork.",
-  "@releaseNotesV11ArtistSync": {
-    "description": "Release note: library artists synced with the account, with artwork"
+  "releaseNotesV12Intro": "Nine new launch intro effects: plasma, tunnel, neon grid, fire, moiré, metaballs, glenz, dot sphere and wobble.",
+  "@releaseNotesV12Intro": {
+    "description": "Release note: nine new launch intro effects"
   },
-  "releaseNotesV11PlayNext": "Long press on a track: play it now, next or last; a “…” menu next to Play all, Radio and Surprise.",
-  "@releaseNotesV11PlayNext": {
-    "description": "Release note: long press on a track = play now / next / last; \"\u2026\" menu next to Play all, Radio, Surprise"
+  "releaseNotesV12LinkedFolders": "Faster linked folders: a quiet background scan, a refresh when you open a folder, and on Android files are read in place, without copying.",
+  "@releaseNotesV12LinkedFolders": {
+    "description": "Release note: faster linked folders, Android reads in place"
   },
-  "releaseNotesV11Composers": "Composers are tappable on every album and subsong screen; title and author are read from imported files.",
-  "@releaseNotesV11Composers": {
-    "description": "Release note: composers tappable everywhere; title/author read from imported files"
+  "releaseNotesV12Transitions": "Transitions: crossfade and gapless now work from one track to the next in a queue mixing engines, albums and mono tracks.",
+  "@releaseNotesV12Transitions": {
+    "description": "Release note: reliable crossfade/gapless across engines, albums and mono tracks"
   },
-  "releaseNotesV11AlbumNotes": "Albums: notes and videos (gameplay, superplays…) on the album screen, also shown in the player alongside the track's own.",
-  "@releaseNotesV11AlbumNotes": {
-    "description": "Release note: album notes and videos on the album screen and in the player"
-  },
-  "releaseNotesV11Hindi": "The app speaks Hindi (19 languages), and the interface is ready for right-to-left languages.",
-  "@releaseNotesV11Hindi": {
-    "description": "Release note: Hindi added (19 languages), UI ready for right-to-left languages"
-  },
-  "releaseNotesV11Loops": "Infinite loop turned on mid-track: the tune carries on through its own loop point, and a tune without one starts over.",
-  "@releaseNotesV11Loops": {
-    "description": "Release note: infinite loop armed mid-track continues through the tune loop point"
-  },
-  "releaseNotesV11Visualizers": "Visualizers: up to 64 voices in the oscilloscopes, one colour per MIDI drum instrument, notes for 2SF files, instrument names from FM banks, fast repeated notes on Mega Drive.",
-  "@releaseNotesV11Visualizers": {
-    "description": "Release note: visualizers \u2014 64 voices, MIDI drum colours per instrument, 2SF notes, FM bank instrument names, fast repeated Mega Drive notes"
-  },
-  "releaseNotesV11AndroidTv": "Android TV: full-screen layout, remote navigation (arrows and OK, hold OK for the menu) and a build for 32-bit TV boxes.",
-  "@releaseNotesV11AndroidTv": {
-    "description": "Release note: Android TV \u2014 full-screen layout, remote (D-pad) navigation, 32-bit build"
-  },
-  "releaseNotesV11CarPlay": "CarPlay and Siri (iPhone): your queue, your library and the catalogue on the car screen, and Siri plays the track you ask for — based on the original contribution by Heine Kastbjerg (bstrr).",
-  "@releaseNotesV11CarPlay": {
-    "description": "Release note: CarPlay audio + Siri, crediting the original contributor Heine Kastbjerg (bstrr) — keep the name as is"
-  },
-  "releaseNotesV11Network": "Slow or unreachable server: a clear message instead of a technical error, a banner while it lasts, and screens reload on their own when it is back.",
-  "@releaseNotesV11Network": {
-    "description": "Release note: clear messages and banner when the server is slow or unreachable, auto reload"
-  },
-  "releaseNotesV11ArtistFilter": "Artist page: a filter to find a track or an album in a long list.",
-  "@releaseNotesV11ArtistFilter": {
-    "description": "Release note: text filter on the artist page"
-  },
-  "releaseNotesV11ChpPatterns": "Patterns visualizer for CHIPNSFX songs (.chp, Amstrad CPC), with instrument names.",
-  "@releaseNotesV11ChpPatterns": {
-    "description": "Release note: patterns visualizer for CHIPNSFX .chp songs with instrument names"
-  },
-  "releaseNotesV11Fixes": "Fixed: some SSF files refused, silent WonderSwan rips, incomplete albums split over several archives, a failing entry in some albums (a folder listed as a track), and projectM presets after closing the player.",
-  "@releaseNotesV11Fixes": {
-    "description": "Release note: fixes \u2014 SSF refused, silent WonderSwan, multi-archive albums, folder listed as an album track, projectM presets after closing the player"
+  "releaseNotesV12Fixes": "Fixed: account sync and playlist creation on Android 13 and earlier, archives downloaded again for nothing, tags on album and subsong screens, silent KSS tracks skipped.",
+  "@releaseNotesV12Fixes": {
+    "description": "Release note: fixes in 1.2"
   },
   "settingsRenderBackend": "Rendering engine",
   "@settingsRenderBackend": {
@@ -3501,5 +3465,574 @@
   "settingsCarPlayCreditSubtitle": "Original contribution: Heine Kastbjerg (bstrr)",
   "@settingsCarPlayCreditSubtitle": {
     "description": "About > Credits: who originally contributed the CarPlay/Siri integration. Proper noun, keep as is."
+  },
+  "liveTitle": "Live",
+  "livePill": "{count, plural, one{{count} online} other{{count} online}}",
+  "@livePill": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveSubOnline": "{count, plural, one{{count} person on Rewamp right now} other{{count} people on Rewamp right now}}",
+  "@liveSubOnline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveSubListening": "{count, plural, one{{count} listening} other{{count} listening}}",
+  "@liveSubListening": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveBucketNow": "Playing now",
+  "liveBucketHour": "This hour",
+  "liveBucketToday": "Earlier today",
+  "liveNListening": "{count, plural, one{{count} listening} other{{count} listening}}",
+  "@liveNListening": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveNPlays": "{count, plural, one{{count} play} other{{count} plays}}",
+  "@liveNPlays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveEmpty": "Nothing to show yet.",
+  "livePrivacy": "Anonymous: tracks only, never who is listening.",
+  "liveUnavailable": "Not available yet.",
+  "settingsShareListeningTitle": "Show my plays in Live",
+  "settingsShareListeningSubtitle": "Your plays still count for your stats and the charts; they are just never listed in Live.",
+  "shortcutVizInfo": "Show the track and preset names",
+  "handoffTitle": "Pick up where you left off",
+  "handoffResume": "Resume here",
+  "handoffDismiss": "Dismiss",
+  "handoffGone": "These tracks are no longer available.",
+  "statsRhythm": "Listening rhythm",
+  "statsFavHour": "Favourite hour",
+  "statsFavDay": "Favourite day",
+  "statsRecordDay": "Record day",
+  "statsStreakCurrent": "Current streak",
+  "statsStreakLongest": "Longest streak",
+  "statsDayCount": "{count, plural, one{{count} day} other{{count} days}}",
+  "@statsDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDiscovery": "Discoveries",
+  "statsNewTracks": "New tracks",
+  "statsNewArtists": "New artists",
+  "statsNewAlbums": "New albums",
+  "statsDiscoveryShare": "Plays on new tracks",
+  "statsByPlatform": "By platform",
+  "statsVsPrevious": "vs the previous period",
+  "statsHabits": "How you listen",
+  "statsAvgPlay": "Average play",
+  "statsCompleted": "Played to the end",
+  "statsOnRepeat": "On repeat",
+  "statsTop10Share": "Share of your top 10 artists",
+  "statsByEra": "By era",
+  "statsByDevice": "By device",
+  "statsPodiumPlays": "Plays of award-winning tracks",
+  "liveOnlyYou": "that's you",
+  "liveIncludingYou": "including you",
+  "vizLayoutSolo": "Show only this visualizer",
+  "vizLayoutShowAll": "Show all visualizers",
+  "settingsVizLayoutReset": "Reset visualizer layout",
+  "settingsVizLayoutHint": "Combine several visualizers: drag a visualizer button onto the view. Press and hold a visualizer to move it, drag it out of the view to remove it.",
+  "quizTitle": "Blind test",
+  "quizPlay": "Play",
+  "quizStart": "Start",
+  "quizNext": "Next",
+  "quizSeeResult": "See the result",
+  "quizRules": "{count} clips. You have {seconds} s per clip: the faster you answer, the more points. Keys 1 to 4 answer, Enter moves on.",
+  "@quizRules": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.rules.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "quizIntroShort": "{count} clips of {seconds} s, four answers each. The faster you answer, the more you score.",
+  "@quizIntroShort": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.introShort.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "quizSeriesGames": "Retro gaming",
+  "quizSeriesScene": "Demoscene & trackers",
+  "quizSeriesMicro8": "8-bit computers",
+  "quizSeriesMicro16": "16-bit computers",
+  "quizSeriesHintGames": "Consoles and arcade: name the game",
+  "quizSeriesHintScene": "Prize-winning tunes from demo parties: name the tune, its composer or the demo",
+  "quizSeriesHintMicro8": "C64, Atari XL, ZX Spectrum: name the tune or its composer",
+  "quizSeriesHintMicro16": "Atari ST and Amiga: name the game, the tune or its composer",
+  "quizNoStats": "Play a daily series to start your stats.",
+  "quizStGood": "correct answers ({correct} / {total})",
+  "@quizStGood": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.stGood.",
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizStPoints": "points",
+  "quizStDone": "daily series played",
+  "quizStStreak": "day streak (best: {best})",
+  "@quizStStreak": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.stStreak.",
+    "placeholders": {
+      "best": {
+        "type": "int"
+      }
+    }
+  },
+  "quizStPerfect": "perfect games",
+  "quizNGames": "{count, plural, one{{count} game} other{{count} games}}",
+  "@quizNGames": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.nGames.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizPreparing": "Preparing the clips…",
+  "quizPrepStep": "{done} / {total} · {mb} MB",
+  "@quizPrepStep": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.prepStep.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "quizJudgeFail": "The server did not answer.",
+  "quizRetry": "Retry",
+  "quizRankedNote": "This game counts on the leaderboard.",
+  "quizUnranked": "Not ranked: this series was not judged by the server.",
+  "quizToday": "Today",
+  "quizBackToday": "Today",
+  "quizNum": "#{number}",
+  "@quizNum": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.num.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "quizPrevDay": "Previous day",
+  "quizNextDay": "Next day",
+  "quizDayDone": "{done} / {total} played",
+  "@quizDayDone": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.dayDone.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizRankOf": "rank {rank} of {players}",
+  "@quizRankOf": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.rankOf.",
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "players": {
+        "type": "int"
+      }
+    }
+  },
+  "quizCrowd": "{players, plural, one{{players} player · avg {pct} %} other{{players} players · avg {pct} %}}",
+  "@quizCrowd": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.crowd.",
+    "placeholders": {
+      "players": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "quizBoard": "Leaderboard",
+  "quizTabToday": "Today",
+  "quizTabDay": "That day",
+  "quizTabWeek": "7 days",
+  "quizTabAll": "All time",
+  "quizBoardSoon": "The leaderboard is coming soon.",
+  "quizBoardEmpty": "Nobody has played yet. Be the first!",
+  "quizBoardFoot": "{players, plural, one{{players} player · average {pct} %} other{{players} players · average {pct} %}}",
+  "@quizBoardFoot": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.boardFoot.",
+    "placeholders": {
+      "players": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "quizBetterThan": "you beat {pct} % of players",
+  "@quizBetterThan": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.betterThan.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "quizAnonPlayer": "Anonymous player",
+  "quizYou": "(you)",
+  "quizShadowRank": "You would be #{rank}. Sign in to enter the leaderboard.",
+  "@quizShadowRank": {
+    "description": "Blind test (quiz) — anonymous player: the rank they WOULD hold on the public leaderboard (server mig 318).",
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "quizSignInBoard": "Sign in to appear on the leaderboard.",
+  "quizMyStats": "My results",
+  "quizTraining": "Practice",
+  "quizTrainingHint": "A random draw in the theme you pick. Nothing is recorded.",
+  "quizDaily": "Daily series #{number}",
+  "@quizDaily": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.daily.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "quizFree": "Free play",
+  "quizAllSeries": "All series",
+  "quizAskAlbum": "Which game or album is this from?",
+  "quizAskArtist": "Who composed this?",
+  "quizAskTitle": "What is this tune?",
+  "quizAskProduction": "Which demo is this the soundtrack of?",
+  "quizRight": "Correct! +{points}",
+  "@quizRight": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.right.",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "quizWrong": "Wrong",
+  "quizTimeUp": "Time is up",
+  "quizPts": "pts",
+  "quizScore": "{correct} / {total} correct",
+  "@quizScore": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.score.",
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizAlreadyDone": "Already played: this score is the one that counts.",
+  "quizPractice": "Play again (practice)",
+  "quizPracticeNote": "Practice run: the score of your first attempt is kept.",
+  "quizShare": "Share",
+  "quizCopied": "Result copied",
+  "quizSkipped": "Clip unavailable, skipped",
+  "quizTooFew": "Not enough playable clips for this series right now.",
+  "quizSignInHint": "Sign in to keep your scores on your account, across devices.",
+  "quizNudge": "Today's blind test: {count} series left to play",
+  "quizSetHome": "Daily reminder on Home",
+  "quizSetHomeHelp": "A small link on the Home page while a daily series is left to play. The Blind test entry stays in the navigation bar.",
+  "@quizNudge": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.nudge.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizPrevMonth": "Previous month",
+  "quizNextMonth": "Next month",
+  "quizCalAllDone": "Everything played this month",
+  "quizCalTodo": "{count} series left to play this month",
+  "@quizCalTodo": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.calTodo.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizLegendTodo": "to play",
+  "quizLegendDone": "played (score)",
+  "quizCustom": "Custom quiz",
+  "quizCustomHint": "Pick the series, platform, years and question types, then share the link: same quiz for everyone.",
+  "quizCreate": "Create the quiz",
+  "quizAnother": "Another draw",
+  "quizEditCriteria": "Change the criteria",
+  "quizWholeCatalogue": "Whole catalogue",
+  "quizPodiumOnly": "Prize-winning tunes only",
+  "quizAnyPlatform": "None ticked = any platform.",
+  "quizFSeries": "Series",
+  "quizFSeriesHint": "None ticked = the whole catalogue.",
+  "quizFPlatform": "Platforms",
+  "quizFYears": "Years",
+  "quizFPodium": "Competitions",
+  "quizFKinds": "Questions",
+  "quizFLength": "Length",
+  "quizKindNameAlbum": "Game or album",
+  "quizKindNameArtist": "Composer",
+  "quizKindNameTitle": "Tune",
+  "quizKindNameProduction": "Demo",
+  "quizNClips": "{count} clips",
+  "@quizNClips": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.nClips.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizFCollections": "Or pick collections one by one",
+  "quizPickArtists": "Artists",
+  "quizPickAlbums": "Games / albums",
+  "quizPickGroups": "Groups",
+  "quizPickParties": "Parties",
+  "quizPickChips": "Sound chips",
+  "quizPickPublishers": "Publishers",
+  "quizPickGenres": "Game genres",
+  "quizPickSearch": "Search… (Enter adds all)",
+  "quizPickAdded": "Added: {count}",
+  "@quizPickAdded": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.pickAdded.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizPickCapped": "limit of {max} per list reached",
+  "@quizPickCapped": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.pickCapped.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "quizPickNone": "Nothing found",
+  "quizPickHint": "Within a list: any of them. Between lists: all must match. Chosen albums are added as they are.",
+  "quizCounting": "Counting…",
+  "quizPoolSize": "{count} tunes match: plenty of depth. The quiz draws from the most played.",
+  "@quizPoolSize": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.poolSize.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizPoolThin": "Only {count} tunes match: little depth, the same clips will come back often.",
+  "@quizPoolThin": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.poolThin.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizTooNarrow": "{count} tunes match: not enough for a quiz.",
+  "@quizTooNarrow": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.tooNarrow.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizTooMany": "Too many combinations: shorten the lists (12 combinations at most).",
+  "quizSave": "Save",
+  "quizQuizName": "Quiz name",
+  "quizSavedAs": "Saved as “{name}”",
+  "@quizSavedAs": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.savedAs.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quizSavedToast": "Quiz saved",
+  "quizShareLink": "Share the link",
+  "quizLinkCopied": "Link copied",
+  "quizMyQuizzes": "My quizzes",
+  "quizRemove": "Remove",
+  "quizFSize": "Download size",
+  "quizFSizeHint": "Largest download allowed per clip (file or game archive). Heavier tracks are left out.",
+  "quizSizeMax": "{size} MB max per clip",
+  "@quizSizeMax": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.sizeMax.",
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "quizSizeNoLimit": "No limit",
+  "quizSizeConfirm": "This quiz downloads {mb} MB for {count} clips. Everything is loaded before the first question.",
+  "@quizSizeConfirm": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.sizeConfirm.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "quizSizeUnknown": "{count, plural, one{Size unknown for one clip: it will be weighed while loading.} other{Size unknown for {count} clips: it will be weighed while loading.}}",
+  "@quizSizeUnknown": {
+    "description": "Blind test (quiz) — from webapp/lang quiz.sizeUnknown.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizMbUnit": "MB",
+  "quizMakeTitle": "Create a blind test",
+  "searchCategoryMusicGenre": "Music genres",
+  "@searchCategoryMusicGenre": {
+    "description": "Tag-category card/label: music genres (music-genre tags)"
+  },
+  "searchCategoryGameGenre": "Game genres",
+  "@searchCategoryGameGenre": {
+    "description": "Tag-category card/label: genre of the game a tune comes from (game-genre tags)"
+  },
+  "songGuessedArtists": "Probable attribution: {names}",
+  "@songGuessedArtists": {
+    "description": "Info panel: artist(s) whose credit is only guessed",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "songGuessedArtistsNote": "Deduced by The Mod Archive from the file name or the module's texts.",
+  "@songGuessedArtistsNote": {
+    "description": "Info panel: explains a guessed credit"
+  },
+  "modarchiveChartRank": "No. {rank} on The Mod Archive",
+  "@modarchiveChartRank": {
+    "description": "Artist badge: rank in The Mod Archive's artist chart (brand name kept)",
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "modarchiveDownloads": "{count, plural, one{{count} download} other{{count} downloads}}",
+  "@modarchiveDownloads": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "modarchiveFavoured": "{count, plural, one{{count} favourite} other{{count} favourites}}",
+  "@modarchiveFavoured": {
+    "description": "How many members favoured the module",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "modarchiveMemberRating": "Members: {rating}/10",
+  "@modarchiveMemberRating": {
+    "description": "Members' rating out of 10",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "modarchiveReviewerRating": "Critics: {rating}/10",
+  "@modarchiveReviewerRating": {
+    "description": "Critics' rating out of 10",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "modarchiveReviewCount": "{count, plural, one{{count} review} other{{count} reviews}}",
+  "@modarchiveReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "modarchiveFeatured": "Featured by the site's team",
+  "@modarchiveFeatured": {
+    "description": "The module was featured by The Mod Archive's staff"
+  },
+  "modarchiveLicense": "Licence: {license}",
+  "@modarchiveLicense": {
+    "placeholders": {
+      "license": {
+        "type": "String"
+      }
+    }
   }
 }

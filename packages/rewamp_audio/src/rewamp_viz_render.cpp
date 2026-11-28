@@ -3,6 +3,7 @@
 // Included as part of rewamp_viz_impl.mm; GL headers already visible.
 #include "rewamp_audio.h"
 #include "rewamp_gl.h"   // rewamp_gl_ensure / rewamp_gl_generation
+#include "rewamp_gl_orientation.h"  // REWAMP_GL_Y_FLIPPED (zones d'une disposition)
 #include "rewamp_channel_data.h"  // rewamp_trigger_align_i8 (même stabilisation que les voies)
 #include "rewamp_waveform.h"      // REWAMP_WAVEFORM_FRAMES / _MAX_LAG
 #include <stdio.h>
@@ -56,6 +57,46 @@ static int8_t g_trig_tmpl[2][REWAMP_TRIGGER_TEMPLATE_SIZE];      // gabarit L, R
 static GLfloat g_verts[VIZ_SAMPLES * 2 * 2];
 static float g_left[VIZ_FETCH];
 static float g_right[VIZ_FETCH];
+
+// ── Tile target (rewamp_gl.h) ───────────────────────────────────────────────
+// One definition for every platform: the back-ends keep reporting the SURFACE,
+// this layer narrows it to the rectangle being composed.
+static int g_tile_on = 0, g_tile_x = 0, g_tile_y = 0, g_tile_w = 0, g_tile_h = 0;
+static int g_tile_batch = 0;   // 1 while rewamp_viz_render_layout composes
+
+extern "C" void rewamp_gl_set_tile(int x, int y, int w, int h)
+{
+    g_tile_on = 1; g_tile_x = x; g_tile_y = y;
+    g_tile_w = w > 1 ? w : 1; g_tile_h = h > 1 ? h : 1;
+}
+extern "C" void rewamp_gl_clear_tile(void) { g_tile_on = 0; }
+extern "C" int rewamp_gl_tile_rect(int* x, int* y, int* w, int* h)
+{
+    if (x) *x = g_tile_on ? g_tile_x : 0;
+    if (y) *y = g_tile_on ? g_tile_y : 0;
+    if (w) *w = g_tile_on ? g_tile_w : rewamp_gl_width();
+    if (h) *h = g_tile_on ? g_tile_h : rewamp_gl_height();
+    return g_tile_on;
+}
+extern "C" int rewamp_gl_view_width(void)  { return g_tile_on ? g_tile_w : rewamp_gl_width(); }
+extern "C" int rewamp_gl_view_height(void) { return g_tile_on ? g_tile_h : rewamp_gl_height(); }
+extern "C" void rewamp_gl_bind_target(void)
+{
+    glBindFramebuffer(GL_FRAMEBUFFER, rewamp_gl_get_fbo());
+    if (g_tile_on) {
+        glViewport(g_tile_x, g_tile_y, g_tile_w, g_tile_h);
+        glEnable(GL_SCISSOR_TEST);
+        glScissor(g_tile_x, g_tile_y, g_tile_w, g_tile_h);
+    } else {
+        glDisable(GL_SCISSOR_TEST);   // a composition may have left it on
+        glViewport(0, 0, rewamp_gl_width(), rewamp_gl_height());
+    }
+}
+extern "C" void rewamp_gl_present(void)
+{
+    if (g_tile_batch) return;   // the compositor publishes ONE frame for all
+    rewamp_gl_flush();
+}
 
 // Forward declarations (definitions later in this TU).
 static GLuint compile_shader(GLenum type, const char *preamble, const char *body);
@@ -547,11 +588,10 @@ REWAMP_EXPORT void rewamp_viz_render(void)
     }
 
     const int speedLvl = REWAMP_CRT_SPEED_LEVEL(rewamp_get_crt_flags());
-    const int W = rewamp_gl_width();
-    const int H = rewamp_gl_height();
+    const int W = rewamp_gl_view_width();
+    const int H = rewamp_gl_view_height();
 
-    glBindFramebuffer(GL_FRAMEBUFFER, rewamp_gl_get_fbo());
-    glViewport(0, 0, W, H);
+    rewamp_gl_bind_target();
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     glEnable(GL_BLEND);
@@ -576,7 +616,7 @@ REWAMP_EXPORT void rewamp_viz_render(void)
 #ifdef __ANDROID__
     rewamp_gl_force_opaque();
 #endif
-    rewamp_gl_flush();
+    rewamp_gl_present();
 }
 
 REWAMP_EXPORT void rewamp_viz_uninit(void)
@@ -599,4 +639,130 @@ REWAMP_EXPORT void rewamp_viz_uninit(void)
     if (g_vbo_a) { glDeleteBuffers(1, &g_vbo_a); g_vbo_a = 0; }
     art_cleanup();
     rewamp_gl_uninit();
+}
+
+// ── Layout: 1 to 4 visualizers composed in the surface ──────────────────────
+// docs/viz_layout_plan.md. Zones are Modizer's:   7 4 8     0 full
+//                                                 1 0 2     1/2 left/right, 3/4 bottom/top
+//                                                 5 3 6     5-8 quarters
+// Modes are the plugin's (0 stereo, 1 voices, 2 notes, 3 projectM, 4 patterns,
+// 5 spectrum, 6 piano). The rules (no overlap, one mode once) live in Dart
+// (app/lib/viz_layout.dart): this side draws what it is given.
+#define REWAMP_VIZ_MAX_TILES 4
+static int g_layout_n = 0;
+static int g_layout_mode[REWAMP_VIZ_MAX_TILES];
+static int g_layout_zone[REWAMP_VIZ_MAX_TILES];
+
+#if defined(REWAMP_WITH_PROJECTM)
+extern "C" int  rewamp_projectm_init(int width, int height);
+extern "C" void rewamp_projectm_render(void);
+#endif
+
+static int layout_mode_init(int mode, int w, int h)
+{
+    switch (mode) {
+        case 0:  return rewamp_viz_init(w, h);
+        case 1:  return rewamp_scope_init(w, h);
+        case 2:  return rewamp_noteviz_init(w, h);
+#if defined(REWAMP_WITH_PROJECTM)
+        case 3:  return rewamp_projectm_init(w, h);
+#endif
+        case 4:  return rewamp_patternviz_init(w, h);
+        case 5:  return rewamp_spectrum_init(w, h);
+        case 6:  return rewamp_pianoviz_init(w, h);
+        default: return 0;   /* unknown mode: its tile stays empty */
+    }
+}
+
+static void layout_mode_render(int mode)
+{
+    switch (mode) {
+        case 0:  rewamp_viz_render();        break;
+        case 1:  rewamp_scope_render();      break;
+        case 2:  rewamp_noteviz_render();    break;
+#if defined(REWAMP_WITH_PROJECTM)
+        case 3:  rewamp_projectm_render();   break;
+#endif
+        case 4:  rewamp_patternviz_render(); break;
+        case 5:  rewamp_spectrum_render();   break;
+        case 6:  rewamp_pianoviz_render();   break;
+        default: break;
+    }
+}
+
+REWAMP_EXPORT void rewamp_viz_set_layout(const int* modes, const int* zones, int n)
+{
+    if (n < 0 || !modes || !zones) n = 0;
+    if (n > REWAMP_VIZ_MAX_TILES) n = REWAMP_VIZ_MAX_TILES;
+    for (int i = 0; i < n; i++) {
+        g_layout_mode[i] = modes[i];
+        g_layout_zone[i] = (zones[i] >= 0 && zones[i] <= 8) ? zones[i] : 0;
+    }
+    g_layout_n = n;
+    rewamp_viz_wake();
+}
+
+REWAMP_EXPORT int rewamp_viz_layout_count(void) { return g_layout_n; }
+
+/* Rectangle of a zone in GL window coordinates. Halves at W/2, H/2; the odd
+ * pixel goes to the right / bottom tile (same rule as rectOf in Dart). */
+static void layout_zone_rect(int zone, int W, int H, int* x, int* y, int* w, int* h)
+{
+    const int hw = W / 2, hh = H / 2;
+    int sx = 0, sy = 0, sw = W, sh = H;          /* SCREEN coords, origin top-left */
+    const int left   = (zone == 1 || zone == 5 || zone == 7);
+    const int right  = (zone == 2 || zone == 6 || zone == 8);
+    const int top    = (zone == 4 || zone == 7 || zone == 8);
+    const int bottom = (zone == 3 || zone == 5 || zone == 6);
+    if (left)   { sw = hw; }
+    if (right)  { sx = hw; sw = W - hw; }
+    if (top)    { sh = hh; }
+    if (bottom) { sy = hh; sh = H - hh; }
+    *x = sx; *w = sw; *h = sh;
+#if REWAMP_GL_Y_FLIPPED
+    *y = sy;                 /* the frame reaches the screen flipped: GL bottom = screen top */
+#else
+    *y = H - sy - sh;
+#endif
+}
+
+/* Init every renderer of the layout (each is idempotent on a live context). */
+REWAMP_EXPORT int rewamp_viz_layout_init(int width, int height)
+{
+    int err = 0;
+    for (int i = 0; i < g_layout_n && err == 0; i++)
+        err = layout_mode_init(g_layout_mode[i], width, height);
+    if (g_layout_n == 0) err = rewamp_viz_init(width, height);
+    return err;
+}
+
+REWAMP_EXPORT void rewamp_viz_render_layout(void)
+{
+    rewamp_gl_make_current();
+    const int W = rewamp_gl_width(), H = rewamp_gl_height();
+
+    /* Whatever the tiles leave uncovered must not show the previous frame of
+     * this buffer (three buffers rotate). */
+    rewamp_gl_clear_tile();
+    rewamp_gl_bind_target();
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    g_tile_batch = 1;
+    for (int i = 0; i < g_layout_n; i++) {
+        int x, y, w, h;
+        layout_zone_rect(g_layout_zone[i], W, H, &x, &y, &w, &h);
+        rewamp_gl_set_tile(x, y, w, h);
+        layout_mode_render(g_layout_mode[i]);
+    }
+    g_tile_batch = 0;
+    rewamp_gl_clear_tile();
+    /* Scissor OFF before publishing: some back-ends blit, and a blit is
+     * scissored like a clear is. */
+    glDisable(GL_SCISSOR_TEST);
+#ifdef __ANDROID__
+    rewamp_gl_bind_target();
+    rewamp_gl_force_opaque();
+#endif
+    rewamp_gl_flush();
 }

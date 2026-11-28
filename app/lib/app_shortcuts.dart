@@ -56,6 +56,7 @@ enum ShortcutId {
   vizNext,
   vizPrev,
   vizControls,
+  vizInfo,
   pmNext,
   pmPrev,
   pmLock,
@@ -342,11 +343,15 @@ final List<AppShortcut> kAppShortcuts = [
   AppShortcut(
       id: ShortcutId.vizControls,
       group: ShortcutGroup.visualizer,
-      keys: [
-        _k(LogicalKeyboardKey.f1, 'F1'),
-        _k(LogicalKeyboardKey.keyI, 'I'),
-      ],
+      keys: [_k(LogicalKeyboardKey.f1, 'F1')],
       label: (l) => l.shortcutVizControls),
+  // I: le NOM du morceau et celui du preset, SANS les contrôles (comme un
+  // changement automatique). Il partageait l'action de F1, qui montrait tout.
+  AppShortcut(
+      id: ShortcutId.vizInfo,
+      group: ShortcutGroup.visualizer,
+      keys: [_k(LogicalKeyboardKey.keyI, 'I')],
+      label: (l) => l.shortcutVizInfo),
   AppShortcut(
       id: ShortcutId.pmNext,
       group: ShortcutGroup.visualizer,
@@ -501,6 +506,9 @@ List<(ShortcutId, ShortcutId)> findShortcutConflicts({required bool macOS}) {
 abstract class VizShortcutTarget {
   bool get projectmActive;
   void showControls();
+  /// Flash du nom du morceau (plein écran) et du preset projectM, sans les
+  /// contrôles.
+  void showInfo();
   void nextEffect();
   void prevEffect();
   void pmNext();
@@ -675,6 +683,10 @@ class AppShortcuts {
         final v = ShortcutTargets.viz;
         if (v == null) return false;
         v.showControls();
+      case ShortcutId.vizInfo:
+        final v = ShortcutTargets.viz;
+        if (v == null) return false;
+        v.showInfo();
       case ShortcutId.pmNext:
         final v = _pm();
         if (v == null) return false;

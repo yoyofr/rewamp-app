@@ -120,6 +120,23 @@ import Intents
       if !pendingOpen.isEmpty { channel.invokeMethod("filesAvailable", arguments: nil) }
     }
 
+    // Noms de pays dans la langue de l'app (lib/country_names.dart): Dart n'a
+    // pas de table localisée, le système si. `all` → {code ISO: nom}.
+    if let registrar = registry.registrar(forPlugin: "RewampCountryNames") {
+      let channel = FlutterMethodChannel(
+        name: "rewamp/country_names", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        guard call.method == "all" else { result(FlutterMethodNotImplemented); return }
+        let lang = (call.arguments as? [String: Any])?["lang"] as? String ?? "en"
+        let loc = Locale(identifier: lang)
+        var out = [String: String]()
+        for code in Locale.isoRegionCodes {
+          if let n = loc.localizedString(forRegionCode: code) { out[code] = n }
+        }
+        result(out)
+      }
+    }
+
     // Keep the display awake while a visualizer is up (see ScreenWakelock).
     // isIdleTimerDisabled must be touched on the main thread; a channel handler
     // already runs there, but DispatchQueue.main.async makes that explicit and

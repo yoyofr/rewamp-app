@@ -118,6 +118,8 @@ static FILE* eup_open_sibling(const std::string& dir, const std::string& name) {
         }
         if (i > 0 && variants[i] == variants[0]) break;  // name was already caseless
     }
+    // Banque absente: notée (dossier lié partiellement mis en scène, Android).
+    rewamp_missed_files_add((dir + name).c_str());
     return NULL;
 }
 

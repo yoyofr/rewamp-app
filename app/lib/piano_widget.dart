@@ -35,11 +35,16 @@ class PianoWidget extends StatefulWidget {
   final double height;
   final bool fillHeight;
 
+  /// Tuile d'une disposition (viz_gl_ownership.dart): l'hôte tient la texture
+  /// et le rendu, ce widget ne garde que réglages, gestes et habillages.
+  final bool hosted;
+
   const PianoWidget({
     super.key,
     required this.audio,
     this.height     = 160,
     this.fillHeight = false,
+      this.hosted = false,
   });
 
   @override
@@ -168,7 +173,7 @@ class _PianoWidgetState extends State<PianoWidget>
     // touches de l'instant: à l'avance minimale (200 ms), couper ou rallumer
     // une voix s'ENTEND presque aussitôt au lieu de deux secondes plus tard —
     // le rendu, lui, lit le masque au moment du dessin et réagit tout de suite.
-    widget.audio.setLookaheadSeconds(s.pianoMode == 1 ? 2.0 : 0.0);
+    vizSetLookahead(widget.audio, this, widget.hosted, s.pianoMode == 1 ? 2.0 : 0.0);
     if (mounted) _refreshNames();   // the toggle, or a palette change
   }
 
@@ -315,7 +320,7 @@ class _PianoWidgetState extends State<PianoWidget>
     if (_gpuTextureId < 0) return;
     // Lecteur en pause et rien qui bouge: on ne redessine pas (voir
     // src/rewamp_viz_idle.h). Le réveil vient du `build` et des gestes.
-    if (!widget.audio.vizFrameDue) return;
+    if (!(!widget.hosted && widget.audio.vizFrameDue)) return;
 
     // L'horloge de frame AVANT le rendu: le playhead lissé et l'animation des
     // touches (rewamp_notes_played_smooth, nv_now) lisent
@@ -494,6 +499,13 @@ class _PianoWidgetState extends State<PianoWidget>
   }
 
   void _initGpu(Size size) {
+    if (widget.hosted) {
+      if (!mounted) return;
+      if (size != _gpuSize || _gpuTextureId < 0) {
+        setState(() { _gpuTextureId = kVizHostedTextureId; _gpuSize = size; });
+      }
+      return;
+    }
     if (size == _gpuSize && _gpuTextureId >= 0) return;
     if (_gpuTextureId >= 0) {
       widget.audio.vizResizeRegister(size.width.toInt(), size.height.toInt());
@@ -507,6 +519,7 @@ class _PianoWidgetState extends State<PianoWidget>
 
   @override
   void dispose() {
+    if (widget.hosted) vizDropLookahead(widget.audio, this);
     UserSettings.instance.removeListener(_applySettings);
     _autoBtnTimer?.cancel();
     _ticker.dispose();
@@ -514,7 +527,7 @@ class _PianoWidgetState extends State<PianoWidget>
     if (ip != null) { calloc.free(ip); _instrBuf = null; }
     // Not on a visualizer SWITCH — the GL context is shared and owned by the
     // selector while it is on screen (see OscilloscopeWidget.dispose).
-    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector) {
+    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector && !widget.hosted) {
       widget.audio.vizUnregister();
     }
     super.dispose();
@@ -524,6 +537,7 @@ class _PianoWidgetState extends State<PianoWidget>
   Widget build(BuildContext context) {
     if (!kIsWeb &&
         Platform.isAndroid &&
+        !widget.hosted &&
         widget.audio.vizGpuAvailable &&
         !kVizForceTextureOnAndroid) {
       return _wrapGestures(const RewampVizPlatformView(mode: 6));
@@ -539,7 +553,7 @@ class _PianoWidgetState extends State<PianoWidget>
         return SizedBox(
           width:  double.infinity,
           height: widget.fillHeight ? double.infinity : widget.height,
-          child: Texture(textureId: _gpuTextureId),
+          child: (widget.hosted ? kVizHostedFill : Texture(textureId: _gpuTextureId)),
         );
       }
       return widget.fillHeight

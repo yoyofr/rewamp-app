@@ -31,7 +31,7 @@ void main() {
         DEFAULT '', subsong_idx INTEGER NOT NULL DEFAULT 0,
       title TEXT, artist TEXT, meta_album TEXT, album_id TEXT,
       duration_s REAL, format_ext TEXT, online_id TEXT, artwork_url TEXT,
-      ext_key TEXT)''');
+      ext_key TEXT, platform_name TEXT, year INTEGER)''');
     await db.execute('''CREATE TABLE play_events (
       id INTEGER PRIMARY KEY AUTOINCREMENT, track_id TEXT NOT NULL,
       played_at INTEGER NOT NULL, played_ms INTEGER, backend TEXT,
@@ -40,13 +40,13 @@ void main() {
       kind TEXT NOT NULL, song_id TEXT NOT NULL DEFAULT '',
       subsong_idx INTEGER NOT NULL DEFAULT 0,
       ext_key TEXT NOT NULL DEFAULT '', played_at INTEGER NOT NULL,
-      played_ms INTEGER, backend TEXT,
+      played_ms INTEGER, backend TEXT, client TEXT,
       PRIMARY KEY (song_id, subsong_idx, ext_key, played_at))''');
     await db.execute('''CREATE TABLE account_track_meta (
       song_id TEXT NOT NULL DEFAULT '', subsong_idx INTEGER NOT NULL DEFAULT 0,
       ext_key TEXT NOT NULL DEFAULT '', title TEXT, artist TEXT, album TEXT,
       album_id TEXT, artwork_url TEXT, collection TEXT, platform TEXT,
-      format_ext TEXT, duration_s REAL,
+      format_ext TEXT, duration_s REAL, year INTEGER, podium INTEGER, groups TEXT,
       PRIMARY KEY (song_id, subsong_idx, ext_key))''');
   });
 

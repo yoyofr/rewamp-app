@@ -1605,6 +1605,9 @@ void rewamp_clear_next_file(void) {
 
 /* Crossfade duration — the storage lives in rewamp_datasource.c (the producer
  * reads it every track end); this is the FFI face. */
+extern int g_diag_logs;
+void rewamp_set_diag_logs(int on) { g_diag_logs = on ? 1 : 0; }
+
 extern double g_crossfade_seconds;
 void rewamp_set_crossfade_seconds(double seconds) {
     g_crossfade_seconds = seconds > 0.0 ? seconds : 0.0;
@@ -1787,6 +1790,7 @@ extern int         rewamp_kss_probe_subsong_count(const char* path);
 extern const char* rewamp_kss_probe_get_title(int idx);
 extern int         rewamp_kss_probe_get_duration_ms(int idx);
 extern int         rewamp_kss_probe_base(void);
+extern int         rewamp_kss_probe_get_index(int idx);
 #endif
 #ifdef REWAMP_WITH_ADLMIDI
 extern int         rewamp_adlmidi_probe_subsong_count(const char* path);
@@ -1962,6 +1966,9 @@ static int rewamp_probe_subsong_count_locked(const char* path) {
             // KSS song numbers are absolute; the native list starts at trk_min so
             // the Dart layer offsets its 0-based positions by this base.
             s_probe_base        = rewamp_kss_probe_base();
+            // Liste CREUSE quand le fichier n'annonce pas ses morceaux: la
+            // sonde écarte les numéros muets (kss_scan_tracks).
+            s_probe_index_fn    = rewamp_kss_probe_get_index;
             return n;
         }
     }

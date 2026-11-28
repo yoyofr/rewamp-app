@@ -36,6 +36,16 @@ void rewamp_loaded_files_reset(void);
  * the right one, and only the ones that exist should be listed. */
 void rewamp_loaded_files_add(const char* path);
 
+/* Register a file a loader ASKED for and could not open — the companion a
+ * partial folder lacks. Ignores NULL/empty, duplicates, and a path that does
+ * exist. Why: on Android a linked folder is read through a staging cache that
+ * holds only the files copied so far (LocalRoots.materialize); the app reads
+ * this list after the load, copies what the real folder does have, and loads
+ * again. Recorded whether or not the load succeeded: a TFMX without its
+ * `smpl.*` opens and plays silence. Read back by rewamp_missed_files_json()
+ * (declared in rewamp_audio.h, same rule as below). */
+void rewamp_missed_files_add(const char* path);
+
 /* `[{"name":"mdat.monkey island","size":52014}, …]`, or `[]`.
  * The buffer is static and valid until the next reset/add.
  *

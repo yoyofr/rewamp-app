@@ -86,7 +86,15 @@ class AppSnack {
   static void _dismiss() {
     _timer?.cancel();
     _timer = null;
-    _visible?.value = false;
+    final v = _visible;
+    if (v == null) return;
+    // Déjà « à cacher » et pourtant encore là: la sortie s'est perdue (voir
+    // _TopSnackState.initState). Un toucher doit TOUJOURS fermer.
+    if (!v.value) {
+      _removeNow();
+      return;
+    }
+    v.value = false;
   }
 
   /// Called by the banner once its exit animation is done. Guarded by identity
@@ -158,6 +166,15 @@ class _TopSnackState extends State<_TopSnack>
     );
     _ctrl.forward();
     widget.visible.addListener(_onVisibility);
+    // Inséré sans être construit (app en ARRIÈRE-PLAN: aucune frame, ex. fin du
+    // mode veille écran verrouillé), le bandeau peut avoir été congédié par son
+    // minuteur AVANT ce initState: l'écouteur ne verra jamais la transition et
+    // le bandeau restait affiché pour de bon, sourd aux touchers.
+    if (!widget.visible.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onVisibility();
+      });
+    }
   }
 
   bool _gone = false;

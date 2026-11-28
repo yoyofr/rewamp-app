@@ -107,4 +107,69 @@ void main() {
     expect(await LocalDb.countLinkedEntriesOn(db, root), 1);
     expect(await LocalDb.countLinkedEntriesOn(db, 'r2'), 1);
   });
+
+  // ── Écriture par DIFFÉRENCE (rewamp-app#1) ───────────────────────────────
+  Future<List<String>> paths(String r) async => [
+        for (final x in await db.rawQuery(
+            'SELECT rel_path FROM linked_entries WHERE root_id = ? ORDER BY rel_path',
+            [r]))
+          x['rel_path'] as String,
+      ];
+
+  test('sync: un parcours identique n\'écrit rien', () async {
+    final same = entries(await paths(root));
+    expect(await LocalDb.syncLinkedEntriesOn(db, root, same), isFalse);
+  });
+
+  test('sync: ajouts, suppressions et changements seulement', () async {
+    final now = [
+      ...entries((await paths(root)).where((p) => p != 'intro.mod').toList()),
+      const LinkedEntry(root, 'new/b.mod', size: 9),
+    ];
+    // Un fichier connu dont la taille change est réécrit.
+    now[0] = LinkedEntry(root, now[0].relPath, size: 42);
+    expect(await LocalDb.syncLinkedEntriesOn(db, root, now, chunk: 2), isTrue);
+    final after = await paths(root);
+    expect(after, isNot(contains('intro.mod')));
+    expect(after, contains('new/b.mod'));
+    final r = await db.rawQuery(
+        'SELECT size FROM linked_entries WHERE root_id = ? AND rel_path = ?',
+        [root, now[0].relPath]);
+    expect(r.single['size'], 42);
+    // L'autre racine n'est pas touchée, et un second passage n'écrit plus.
+    expect(await LocalDb.countLinkedEntriesOn(db, 'r2'), 1);
+    expect(await LocalDb.syncLinkedEntriesOn(db, root, now), isFalse);
+  });
+
+  test('sync d\'un NIVEAU: ses fichiers seuls, le sous-arbre reste', () async {
+    // La racine ne garde que `fresh.mod`: `intro.mod` et `readme.txt` partent,
+    // mais rien sous Amiga/ ni C64/.
+    expect(
+        await LocalDb.syncLinkedEntriesOn(
+            db, root, entries(['fresh.mod']), directOnly: true),
+        isTrue);
+    final (folders, files) = await LocalDb.linkedEntriesUnderOn(db, root, '');
+    expect(folders, {'Amiga': 3, 'C64': 2});
+    expect(files.map((e) => e.name), ['fresh.mod']);
+  });
+
+  test('sync d\'un SOUS-ARBRE: vide = dossier disparu, le voisin reste',
+      () async {
+    expect(
+        await LocalDb.syncLinkedEntriesOn(db, root, const [],
+            underDir: 'Amiga/Chris Huelsbeck/'),
+        isTrue);
+    final (folders, _) = await LocalDb.linkedEntriesUnderOn(db, root, 'Amiga/');
+    expect(folders, {'Jogeir': 1});
+  });
+
+  test('sync: un `_` ou un `%` de dossier borne la portée littéralement',
+      () async {
+    await LocalDb.replaceLinkedEntriesOn(db, 'r4', const [
+      LinkedEntry('r4', 'a_b/x.mod'),
+      LinkedEntry('r4', 'aXb/y.mod'),
+    ]);
+    await LocalDb.syncLinkedEntriesOn(db, 'r4', const [], underDir: 'a_b/');
+    expect(await paths('r4'), ['aXb/y.mod']);
+  });
 }

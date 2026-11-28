@@ -1,4 +1,5 @@
 import 'tv_focus.dart';
+import 'country_names.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' show Random;
@@ -12,6 +13,7 @@ import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'modarchive_info.dart';
 
 import 'favorite_color.dart';
 import 'download_cancel.dart';
@@ -31,6 +33,7 @@ import 'podium_filter.dart';
 import 'rewamp_db.dart';
 import 'scrolling_text.dart';
 import 'artwork_image.dart';
+import 'artwork_viewer.dart' show artworkKeyIsRealCover, showFullscreenArtwork;
 import 'album_detail_screen.dart';
 import 'local_db.dart';
 import 'local_roots.dart' show LocalRoots, LinkedEntry;
@@ -902,6 +905,11 @@ String _categoryLabel(String slug, AppLocalizations l10n) {
     'publisher'       => l10n.searchCategoryPublisher,
     'developer'       => l10n.searchCategoryDeveloper,
     'arcade-board'    => l10n.searchCategoryArcadeBoard,
+    // Two different vocabularies that both say « genre »: the genre of the
+    // MUSIC (The Mod Archive's, open-ended) and that of the GAME a tune comes
+    // from (closed list of 30). Same word, so each label names its subject.
+    'music-genre'     => l10n.searchCategoryMusicGenre,
+    'game-genre'      => l10n.searchCategoryGameGenre,
     _                 => null,
   };
   if (known != null) return known;
@@ -2430,6 +2438,8 @@ class _SearchScreenState extends State<SearchScreen>
         'arcade-board'    => (icon: Icons.developer_board,   colors: [const Color(0xFF00B0FF), const Color(0xFF0072D6)]),
         'publisher'       => (icon: Icons.storefront_outlined, colors: [const Color(0xFFFFB300), const Color(0xFFF57C00)]),
         'developer'       => (icon: Icons.code,              colors: [const Color(0xFFA0D93B), const Color(0xFF5FA315)]),
+        'game-genre'      => (icon: Icons.sports_esports_outlined, colors: [const Color(0xFF7F7FD5), const Color(0xFF5450B8)]),
+        'music-genre'     => (icon: Icons.queue_music,       colors: [const Color(0xFFFF2E93), const Color(0xFFB0148F)]),
         _                 => (icon: Icons.sell_outlined,     colors: [const Color(0xFF536976), const Color(0xFF292E49)]),
       };
 
@@ -3329,6 +3339,14 @@ class _SearchScreenState extends State<SearchScreen>
           ? await LocalDb.instance.searchLinkedEntries(q, limit: 300)
           : const <LinkedEntry>[];
       if (!mounted || _currentQuery != q) return;
+      // Les résultats de l'index COURANT s'affichent tout de suite; si l'index
+      // a vieilli, les racines sont reparcourues en fond et la requête
+      // rejouée quand quelque chose a changé. Dans le délai, rien ne part.
+      if (LocalRoots.supported && q.trim().isNotEmpty) {
+        unawaited(LocalRoots.instance.ensureFresh().then((changed) {
+          if (changed && mounted && _currentQuery == q) _loadLocalMatches(q);
+        }));
+      }
       final lower = q.toLowerCase();
       final hits = lower.isEmpty
           ? all
@@ -3874,6 +3892,9 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
 
   // Artist profile — loaded independently (header degrades to nothing on error)
   ArtistDetails? _details;
+  /// The artist picture as the header thumbnail RESOLVED it — what a tap
+  /// shows full screen (artwork_viewer.dart); null for a placeholder.
+  final _artFull = ValueNotifier<ImageProvider?>(null);
   bool           _aboutExpanded = false;
 
   // Facet filters (collection / format / platform), applied server-side to
@@ -4036,6 +4057,7 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
     _tabs.dispose();
     _scroll.dispose();
     _notifier.dispose();
+    _artFull.dispose();
     super.dispose();
   }
 
@@ -4313,8 +4335,11 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
     // this line and they belong with the name). What is left here is identity:
     // country, and the real name when it differs.
     final metaBits = <String>[
-      if (d.country != null) d.country!,
+      if (d.country != null) countryName(d.country!),
       if (d.realName != null && d.realName != d.name) d.realName!,
+      // « N° 1 sur The Mod Archive »: up front, it is the most telling fact
+      // about a tracker musician; the details and the link sit in À propos.
+      if (modArchiveRankLabel(context, d.modarchive) case final r?) r,
     ];
 
     final hasAbout = d.bio != null ||
@@ -4326,11 +4351,15 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
         d.countries.length > 1 ||
         d.groupNames.isNotEmpty ||
         d.amp.isNotEmpty ||
+        d.modarchive != null ||
         d.collections.isNotEmpty;
 
     // Nothing to say about this artist: no strip at all, rather than an empty
     // tinted band eating the top of the list.
-    if (metaBits.isEmpty && !hasAbout &&
+    // The artist's own picture (artist record, migs 297/298 — The Mod
+    // Archive's photo for its artists): the screen had none at all.
+    final art = d.artworkUrl;
+    if (art == null && metaBits.isEmpty && !hasAbout &&
         (d.nonGroupTags.isEmpty || _onTag == null)) {
       return const SizedBox.shrink();
     }
@@ -4342,7 +4371,40 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
         color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
         border: Border(bottom: BorderSide(color: cs.outlineVariant, width: 0.5)),
       ),
-      child: Column(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (art != null) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 2, bottom: 4),
+              // Tap = full screen, like an album cover. A notifier, NOT a
+              // setState: onImageResolved fires from ArtworkImage's build,
+              // synchronously when the image is already decoded.
+              child: ValueListenableBuilder<ImageProvider?>(
+                valueListenable: _artFull,
+                builder: (_, full, child) => GestureDetector(
+                  onTap: full == null
+                      ? null
+                      : () => showFullscreenArtwork(context, full, title: d.name),
+                  child: MouseRegion(
+                    cursor: full == null ? MouseCursor.defer : SystemMouseCursors.zoomIn,
+                    child: child,
+                  ),
+                ),
+                child: ArtworkImage(
+                  url: art,
+                  size: 72,
+                  borderRadius: BorderRadius.circular(36),
+                  onImageResolved: (provider, key) => _artFull.value =
+                      artworkKeyIsRealCover(key) ? provider : null,
+                  placeholder: CircleAvatar(
+                      radius: 36, child: Icon(Icons.person, color: cs.onSurfaceVariant)),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+          ],
+          Expanded(child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -4403,6 +4465,8 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
               ),
             ),
           ],
+        ],
+      )),
         ],
       ),
     );
@@ -4465,7 +4529,7 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
             kv(l10n.artistAliases, d.aliases.join(', ')),
           if (born != null) kv(l10n.artistBorn, born),
           if (d.countries.length > 1)
-            kv(l10n.searchCategoryOrigin, d.countries.join(', ')),
+            kv(l10n.searchCategoryOrigin, d.countries.map(countryName).join(', ')),
           if (d.collections.isNotEmpty)
             kv(l10n.browseCollections, d.collections.join(', ')),
           // Group membership — derived from tags[category='group'] (the
@@ -4503,6 +4567,8 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
                   style: muted,
                 ),
               ),
+          if (d.modarchive case final ma?)
+            ModArchiveArtistInfo(info: ma, style: muted),
           if (d.interviewUrl != null)
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -5393,7 +5459,7 @@ class _ArtistResultList extends StatelessWidget {
           if (a.realName != null && a.realName!.isNotEmpty &&
               a.realName != a.name)
             a.realName!,
-          if (a.country != null && a.country!.isNotEmpty) a.country!,
+          if (a.country != null && a.country!.isNotEmpty) countryName(a.country!),
           if (a.songCount > 0) l10n.searchSongsCount(a.songCount),
           if (a.albumCount > 0) l10n.searchAlbumsCount(a.albumCount),
         ];

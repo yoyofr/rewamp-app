@@ -38,6 +38,23 @@ double splashDissolveAlpha(double p) {
   return 1.0 - t * t * (3.0 - 2.0 * t);
 }
 
+/// The sun band of the lockup, drawn by the CANVAS — for effects whose shader
+/// leaves it out (sunOnTop, or an overlay that draws geometry on both sides of
+/// it). Frame 0 of such an effect is this call over kBg, so it must stay the
+/// exact draw the contract test compares against.
+void splashPaintSunBand(Canvas canvas, ui.Image image, Rect logoRect, double a) {
+  if (a <= 0) return;
+  canvas.drawImageRect(
+    image,
+    Rect.fromLTWH(0, 0, image.width.toDouble(), image.height * kSplashSplit),
+    Rect.fromLTWH(logoRect.left, logoRect.top, logoRect.width,
+        logoRect.height * kSplashSplit),
+    Paint()
+      ..filterQuality = FilterQuality.low
+      ..color = Color.fromRGBO(255, 255, 255, a),
+  );
+}
+
 /// Everything a sprite overlay needs for one frame. [logoPixelAt] samples the
 /// decoded artwork (un-premultiplied ARGB, null before the async decode lands
 /// — overlays must tolerate that first frame).
@@ -136,6 +153,26 @@ const List<SplashEffect> kSplashEffects = <SplashEffect>[
       sunOnTop: true),
   SplashEffect('shaders/splash_fx_rotozoom.frag',
       duration: Duration(milliseconds: 4200)),
+  SplashEffect('shaders/splash_fx_plasma.frag',
+      duration: Duration(milliseconds: 3800)),
+  SplashEffect('shaders/splash_fx_tunnel.frag',
+      duration: Duration(milliseconds: 3800)),
+  SplashEffect('shaders/splash_fx_grid.frag',
+      duration: Duration(milliseconds: 4000)),
+  SplashEffect('shaders/splash_fx_fire.frag',
+      duration: Duration(milliseconds: 3800)),
+  SplashEffect('shaders/splash_fx_moire.frag',
+      duration: Duration(milliseconds: 3800)),
+  SplashEffect('shaders/splash_fx_metaballs.frag',
+      duration: Duration(milliseconds: 4000)),
+  SplashEffect('shaders/splash_fx_glenz.frag',
+      duration: Duration(milliseconds: 4400),
+      overlay: splashGlenzOverlay),
+  SplashEffect('shaders/splash_fx_dotsphere.frag',
+      duration: Duration(milliseconds: 4000),
+      overlay: splashDotSphereOverlay),
+  SplashEffect('shaders/splash_fx_wobble.frag',
+      duration: Duration(milliseconds: 3600)),
 ];
 
 /// DEV ONLY — pins the launch intro to ONE effect while it is being tuned
@@ -145,7 +182,7 @@ const List<SplashEffect> kSplashEffects = <SplashEffect>[
 const String? kSplashForcedEffect = null;
 
 /// The hidden picker: a finger HELD on the screen while the intro plays forces
-/// one effect. The screen is a 3x5 grid read the way text is — the top-left
+/// one effect. The screen is a 3x6 grid read the way text is — the top-left
 /// cell is the first registered effect, the one to its right the second, and
 /// so on down the rows.
 ///
@@ -153,12 +190,13 @@ const String? kSplashForcedEffect = null;
 /// before the app's window exists is never delivered to it, at any layer —
 /// see the note above [installLaunchTouchProbe].
 ///
-/// Fifteen cells for seven effects today, and a cell PAST the end of the
+/// Eighteen cells (3x5 until the sixteenth effect: adding a ROW keeps every
+/// learned cell where it was, adding a column would not), and a cell PAST the end of the
 /// registry deliberately does nothing (the random pick stands): that is what
 /// lets the list grow later without moving a cell anyone has learned. The
 /// mapping is the registration order of [kSplashEffects], so inserting an
 /// effect in the MIDDLE of that list renumbers every cell after it — append.
-const int kSplashGridCols = 3, kSplashGridRows = 5;
+const int kSplashGridCols = 3, kSplashGridRows = 6;
 
 /// Effect index for a launch touch at [p] on a screen of [size], or null when
 /// the cell holds no effect.
@@ -558,18 +596,8 @@ class SplashIntroPainter extends CustomPainter {
       fx!.overlay!(canvas, size, frame);
     }
     if (fx?.sunOnTop ?? false) {
-      final a = splashDissolveAlpha(_progress);
-      if (a > 0) {
-        canvas.drawImageRect(
-          _image,
-          Rect.fromLTWH(
-              0, 0, _image.width.toDouble(), _image.height * kSplashSplit),
-          Rect.fromLTWH(lx, ly, lw, lh * kSplashSplit),
-          Paint()
-            ..filterQuality = FilterQuality.low
-            ..color = Color.fromRGBO(255, 255, 255, a),
-        );
-      }
+      splashPaintSunBand(canvas, _image, Rect.fromLTWH(lx, ly, lw, lh),
+          splashDissolveAlpha(_progress));
     }
   }
 

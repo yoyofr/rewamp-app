@@ -86,7 +86,20 @@ static const RewampPluginVTable kNatVt = {
     NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, nat_set_speed,
 };
 
+/* ── décodeur factice MONO: une valeur par trame ── */
+static uint64_t mono_read(RewampDecoder* d, float* out, uint64_t frames) {
+    FakeDec* f = (FakeDec*)d;
+    int64_t n = (int64_t)frames < f->left ? (int64_t)frames : f->left;
+    for (int64_t i = 0; i < n; i++) out[i] = f->value;
+    f->left -= n;
+    return (uint64_t)n;
+}
+static const RewampPluginVTable kMonoVt = {
+    "fake-mono", fake_probe, fake_open, mono_read, fake_seek, fake_length, fake_close,
+};
+
 /* ── le "prochain" que rewamp_audio.c fournirait ── */
+static uint32_t g_next_channels = 2;
 static int g_staged = 0;
 static float g_next_value = 0;
 static int64_t g_next_frames = 0;
@@ -100,8 +113,8 @@ int rewamp_handoff_open_next(const RewampPluginVTable** vt, RewampDecoder** dec,
     FakeDec* f = calloc(1, sizeof *f);
     f->left = f->total = g_next_frames;
     f->value = g_next_value;
-    *vt = &kFakeVt; *dec = (RewampDecoder*)f;
-    fmt->channels = 2; fmt->sampleRate = g_next_rate;
+    *vt = g_next_channels == 1 ? &kMonoVt : &kFakeVt; *dec = (RewampDecoder*)f;
+    fmt->channels = g_next_channels; fmt->sampleRate = g_next_rate;
     return 1;
 }
 int64_t rewamp_handoff_serial(void);
@@ -195,6 +208,41 @@ int main(void) {
     CHECK(rewamp_handoff_serial() == s0 + 1, "serial bascule: relais REUSSI malgre le taux");
     CHECK(nB2 > 43000 && nB2 < 44600, "la duree de B est PRESERVEE par le resampler (~44100 frames ring)");
     CHECK(fake_closed == 1, "A ferme sequentiellement");
+    rewamp_data_source_uninit(&ds);
+
+    /* ── cas 2b: stéréo → MONO: l'anneau reste stéréo, le mono est dupliqué.
+     * Le relais REFUSAIT tout changement de nombre de voies (rechargement,
+     * blanc, pas de crossfade: un vgmstream mono après un module). ── */
+    printf("== voies differentes: stereo -> mono ==\n");
+    fake_closed = 0;
+    FakeDec* am = calloc(1, sizeof *am);
+    am->left = am->total = 5000; am->value = 0.25f;
+    memset(&ds, 0, sizeof ds);
+    rewamp_data_source_init(&ds, &kFakeVt, (RewampDecoder*)am, fmt, NULL);
+    g_staged = 1; g_next_value = 0.75f; g_next_frames = 8000; g_next_rate = 44100;
+    g_next_channels = 1;
+    s0 = rewamp_handoff_serial();
+    usleep(300000);
+    total = 0;
+    int64_t nB3 = 0, nSil3 = 0, lrDiff = 0;
+    for (int it = 0; it < 3000; it++) {
+        ma_uint64 got = 0;
+        ma_result r = ma_data_source_read_pcm_frames(&ds.base, buf, 512, &got);
+        for (ma_uint64 i = 0; i < got; i++) {
+            if (buf[i * 2] > 0.5f) nB3++;
+            else if (buf[i * 2] < 0.1f) nSil3++;
+            if (buf[i * 2] != buf[i * 2 + 1]) lrDiff++;
+        }
+        total += (int64_t)got;
+        if (r == MA_AT_END) break;
+        usleep(11000);
+    }
+    g_next_channels = 2;
+    CHECK(rewamp_handoff_serial() == s0 + 1, "relais REUSSI malgre le passage stereo -> mono");
+    CHECK(nB3 == 8000, "les 8000 trames de B, entieres");
+    CHECK(nSil3 == 0, "ZERO silence a la frontiere");
+    CHECK(lrDiff == 0, "mono duplique: gauche == droite");
+    CHECK(total == 13000, "13000 trames au total, fin propre");
     rewamp_data_source_uninit(&ds);
 
     /* ── cas 3: CROSSFADE 0,2 s — recouvrement mixe, zero silence ── */

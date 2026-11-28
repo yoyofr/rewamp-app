@@ -23,6 +23,7 @@ import 'fullscreen_progress_line.dart';
 import 'package:flutter/services.dart' show HapticFeedback, MethodChannel;
 import 'competition_screen.dart' show podiumColor;
 import 'info_text_keys.dart';
+import 'modarchive_info.dart';
 import 'l10n.dart';
 import 'podium_badge.dart';
 import 'engine_choices.dart' show enginePluginLabel;
@@ -31,6 +32,7 @@ import 'player_controller.dart' show PlayerController, QueueEntry;
 import 'playlist_picker.dart';
 import 'scrolling_text.dart';
 import 'settings_screen.dart' show kEngineSettingsPages, pushEngineSettings;
+import 'viz_gl_ownership.dart';
 import 'viz_selector_widget.dart';
 import 'screen_wakelock.dart';
 import 'user_settings.dart';
@@ -623,6 +625,12 @@ class _PlayerScreenState extends State<PlayerScreen>
   /// far SIDEWAYS, whatever emitted it — a pressed pointer or a trackpad pan.
   void _handleSheetDrag(double dx, double dy) {
     if (_sheetDragFrom == null || _sheetDragOverVisual) return;
+    // Une tuile de visualiseur est en cours de déplacement: le geste est à
+    // elle jusqu'au relâchement (voir kVizLayoutGestureActive).
+    if (kVizLayoutGestureActive) {
+      _abortSheetDragForPinch();
+      return;
+    }
 
     // Drop the WebView as soon as a downward drag passes the slop, while
     // nothing is animating yet.
@@ -4564,6 +4572,31 @@ class _TrackInfoSheetBodyState extends State<_TrackInfoSheetBody> {
     return SelectableText.rich(TextSpan(children: spans));
   }
 
+  /// The Mod Archive's part of the panel: a credit it only GUESSED (never
+  /// shown as certain), and the module's record when it has one. Both come
+  /// from the song context; a local file has neither.
+  List<Widget> _modArchiveBits(BuildContext context) {
+    final c = widget.ctrl;
+    final l10n = context.l10n;
+    final small = Theme.of(context).textTheme.bodySmall;
+    final muted = small?.copyWith(
+        color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final guessed = c.songGuessedArtists;
+    final md5 = c.songMd5;
+    return [
+      if (guessed.isNotEmpty) ...[
+        Text(l10n.songGuessedArtists(guessed.join(', ')), style: small),
+        Text(l10n.songGuessedArtistsNote, style: muted),
+        if (md5 == null) const ModArchiveCredit(),
+        const SizedBox(height: 8),
+      ],
+      if (md5 != null) ...[
+        ModArchiveModuleInfo(key: ValueKey(md5), md5: md5, style: small),
+        const SizedBox(height: 8),
+      ],
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -4659,6 +4692,7 @@ class _TrackInfoSheetBodyState extends State<_TrackInfoSheetBody> {
             ),
             const SizedBox(height: 12),
           ],
+          ..._modArchiveBits(context),
           _buildText(context),
         ],
       ),

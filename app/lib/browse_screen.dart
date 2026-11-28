@@ -1,4 +1,5 @@
 import 'tv_focus.dart';
+import 'country_names.dart';
 import 'collection_families.dart';
 import 'dart:async';
 
@@ -44,6 +45,8 @@ class BrowseResultsScreen extends StatefulWidget {
   final List<String> tags;
   // mig 159: resolve [tags] only within these categories (null = all).
   final List<String>? tagCategories;
+  /// Années de SORTIE (browse_music year_min / year_max); null = sans borne.
+  final int?    yearMin, yearMax;
   final String  sortBy;
   final bool    showFilter;
   /// Onglet d'un AUTRE écran (le groupe demozoo): ni Scaffold ni AppBar, et
@@ -61,6 +64,8 @@ class BrowseResultsScreen extends StatefulWidget {
     this.formatFilter,
     this.tags      = const [],
     this.tagCategories,
+    this.yearMin,
+    this.yearMax,
     this.sortBy    = 'title',
     this.showFilter = false,
     this.embedded   = false,
@@ -127,6 +132,8 @@ class _BrowseResultsScreenState extends State<BrowseResultsScreen> {
           formatFilter: formatFilter,
           tags: tags,
           tagCategories: tagCategories,
+          yearMin: widget.yearMin,
+          yearMax: widget.yearMax,
           podium: podium,
           sortBy: 'random',
           seed: seed,
@@ -148,6 +155,8 @@ class _BrowseResultsScreenState extends State<BrowseResultsScreen> {
         formatFilter: widget.formatFilter,
         tags: _tags,
         tagCategories: widget.tagCategories,
+        yearMin: widget.yearMin,
+        yearMax: widget.yearMax,
         podium: _podiumOnServer,
         sortBy: 'random',
         seed: seed,
@@ -200,7 +209,9 @@ class _BrowseResultsScreenState extends State<BrowseResultsScreen> {
           platform:      widget.platform,
           formatFilter:  widget.formatFilter,
           tags:          _tags,
-          tagCategories: widget.tagCategories);
+          tagCategories: widget.tagCategories,
+          yearMin:       widget.yearMin,
+          yearMax:       widget.yearMax);
       return podiumCounts(f);
     }
     try {
@@ -304,6 +315,8 @@ class _BrowseResultsScreenState extends State<BrowseResultsScreen> {
         formatFilter: widget.formatFilter,
         tags:         _tags,
         tagCategories: widget.tagCategories,
+        yearMin:      widget.yearMin,
+        yearMax:      widget.yearMax,
         podium:       _podiumOnServer,
         sortBy:       widget.sortBy,
         limit:        50,
@@ -317,6 +330,8 @@ class _BrowseResultsScreenState extends State<BrowseResultsScreen> {
       formatFilter: widget.formatFilter,
       tags:         _tags,
       tagCategories: widget.tagCategories,
+      yearMin:      widget.yearMin,
+      yearMax:      widget.yearMax,
       podium:       _podiumOnServer,
       sortBy:       widget.sortBy,
       limit:        50,
@@ -456,9 +471,14 @@ class _BrowseResultsScreenState extends State<BrowseResultsScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(widget.label),
+          // Le nombre entre parenthèses, comme les onglets de la Recherche
+          // et de l'artiste: `_total` (première page des morceaux) et
+          // `_albumCount` (même filtre, une ligne demandée).
           bottom: TabBar(tabs: [
-            Tab(text: l10n.tabAll),
-            Tab(text: l10n.tabAlbums),
+            Tab(text: _total > 0
+                ? l10n.searchTabWithCount(l10n.tabAll, '$_total')
+                : l10n.tabAll),
+            Tab(text: l10n.searchTabWithCount(l10n.tabAlbums, '$_albumCount')),
           ]),
         ),
         body: _withChipRow(chipRow, TabBarView(children: [
@@ -3172,7 +3192,7 @@ class _CollectionArtistsScreenState extends State<CollectionArtistsScreen> {
                           if (a.realName != null && a.realName!.isNotEmpty &&
                               a.realName != a.name) a.realName!,
                           if (a.country != null && a.country!.isNotEmpty)
-                            a.country!,
+                            countryName(a.country!),
                         ].join(' · '),
                         maxLines: 1, overflow: TextOverflow.ellipsis)
                     : null,

@@ -149,6 +149,18 @@ class UserSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const _kQuizHome = 'ui.quiz_home';
+
+  /// Accueil: lien discret vers le blind test du jour tant qu'une série du
+  /// jour reste à jouer (même réglage que `quizHome` de l'app web). L'onglet
+  /// Blind test reste là quoi qu'on choisisse.
+  bool get quizHome => _p.getBool(_kQuizHome) ?? true;
+
+  set quizHome(bool v) {
+    _p.setBool(_kQuizHome, v);
+    notifyListeners();
+  }
+
   static const _kWindowAlwaysOnTop = 'ui.window_always_on_top';
 
   /// Fenêtre « toujours au premier plan » (bureau). Vaut pour la fenêtre
@@ -283,6 +295,38 @@ class UserSettings extends ChangeNotifier {
     _p.setString(_kVizEffect, v);
     // No notifyListeners — VizSelectorWidget reads once at init, not reactive.
   }
+
+  /// Disposition des visualiseurs (docs/viz_layout_plan.md): `mode:zone,…`,
+  /// une par orientation de la VUE ([wide] = plus large que haute — le mini
+  /// lecteur en mode visualiseur est en 4:3, l'appareil n'en dit rien). Null =
+  /// un seul visualiseur plein cadre. Un ÉTAT, comme [vizEffect]: absent de
+  /// kEnginePrefKeys / kSectionKeys, pas de notification.
+  String? vizLayout({required bool wide}) =>
+      _p.getString(wide ? _kVizLayoutLandscape : _kVizLayoutPortrait);
+
+  void setVizLayout(String? v, {required bool wide}) {
+    final k = wide ? _kVizLayoutLandscape : _kVizLayoutPortrait;
+    if (v == null) {
+      _p.remove(k);
+    } else {
+      _p.setString(k, v);
+    }
+  }
+
+  /// Retour à un seul visualiseur, dans les deux orientations (Réglages →
+  /// Visualiseurs). Notifie: le sélecteur monté relit sa disposition.
+  void resetVizLayouts() {
+    _p.remove(_kVizLayoutPortrait);
+    _p.remove(_kVizLayoutLandscape);
+    notifyListeners();
+  }
+
+  bool get hasVizLayout =>
+      _p.getString(_kVizLayoutPortrait) != null ||
+      _p.getString(_kVizLayoutLandscape) != null;
+
+  static const _kVizLayoutPortrait  = 'viz.layout.portrait';
+  static const _kVizLayoutLandscape = 'viz.layout.landscape';
 
   static const _kVizKeepAwake = 'vis.keep_awake';
 
@@ -954,7 +998,7 @@ class UserSettings extends ChangeNotifier {
   static const Map<String, String> kEnginePrefKeys = {
     // Général
     'themeMode': _kThemeMode, 'artworkTintedPlayer': _kArtworkTintedPlayer,
-    'notifyTrackChange': _kNotifyTrackChange,
+    'notifyTrackChange': _kNotifyTrackChange, 'quizHome': _kQuizHome,
     'windowAlwaysOnTop': _kWindowAlwaysOnTop, 'glassEffect': _kGlassEffect,
     'launchWindow': _kLaunchWindow, 'renderBackend': _kRenderBackend,
     // Visualisation
@@ -994,6 +1038,7 @@ class UserSettings extends ChangeNotifier {
     'queuePrefetchAll': _kQueuePrefetchAll,
     'queueAutoplay': _kQueueAutoplay, 'queueAutoplaySize': _kQueueAutoplaySize,
     'queueAutoplayMode': _kQueueAutoplayMode,
+    'shareListening': _kShareListening,
     'playStartInApp': _kPlayStartInApp, 'playStartExternal': _kPlayStartExternal,
     'cdRipDeclick': _kCdRipDeclick,
     'silenceSkip': _kSilenceSkip, 'silenceSkipSecs': _kSilenceSkipSecs,
@@ -1118,7 +1163,7 @@ class UserSettings extends ChangeNotifier {
   /// setting), _kUserId, search/browse history.
   static const Map<String, List<String>> kSectionKeys = {
     'general': [_kThemeMode, _kArtworkTintedPlayer, _kWindowAlwaysOnTop,
-        _kLaunchWindow, _kRenderBackend],
+        _kLaunchWindow, _kRenderBackend, _kQuizHome],
     'visualisation': [
       _kShowVisualizer, _kVizArtworkOpacity, _kVizMaxFps,
       _kVizVoiceGrid, _kVizVoiceNames, _kVizVoiceNameSource, _kVizLineThickness,
@@ -1141,6 +1186,7 @@ class UserSettings extends ChangeNotifier {
     'playback': [
       _kQueuePrefetchAll, _kCdRipDeclick,
       _kQueueAutoplay, _kQueueAutoplaySize, _kQueueAutoplayMode,
+      _kShareListening,
       _kPlayStartInApp, _kPlayStartExternal,
       _kSilenceSkip, _kSilenceSkipSecs, _kMinSubsongSecs, _kDefaultTrackLength,
       // `_kCrossfadeSecs` manquait: une remise à zéro de la section laissait
@@ -1670,6 +1716,15 @@ class UserSettings extends ChangeNotifier {
   set playHistoryBackfilled(bool v) =>
       _p.setBool(_kPlayHistoryBackfilled, v);
 
+  static const _kPlayHistoryClientPass = 'sync.play_history_client_pass';
+
+  /// La timeline du compte a été REDESCENDUE une fois depuis que le serveur
+  /// rend l'appareil de chaque écoute (`client_platform`): les lignes du
+  /// miroir antérieures n'en portaient pas (voir SyncService).
+  bool get playHistoryClientPass =>
+      _p.getBool(_kPlayHistoryClientPass) ?? false;
+  set playHistoryClientPass(bool v) => _p.setBool(_kPlayHistoryClientPass, v);
+
   static const _kPlaylistCursor = 'sync.playlist_cursor';
 
   /// Highest `playlists.updated_at` seen — the delta cursor for playlist
@@ -1920,6 +1975,20 @@ class UserSettings extends ChangeNotifier {
   bool get queuePrefetchAll => _p.getBool(_kQueuePrefetchAll) ?? false;
   set queuePrefetchAll(bool v) {
     _p.setBool(_kQueuePrefetchAll, v);
+    notifyListeners();
+  }
+
+  // ── Lecture — « En direct » ─────────────────────────────────────────────────
+
+  static const _kShareListening = 'playback.share_listening';
+
+  /// Mes écoutes apparaissent (anonymes) dans « En direct » — `log_play
+  /// p_public` et le morceau annoncé par `live_ping` (live_service.dart).
+  /// Elles comptent toujours pour les stats et les palmarès. Même réglage que
+  /// `shareListening` du web, mais local à l'appareil.
+  bool get shareListening => _p.getBool(_kShareListening) ?? true;
+  set shareListening(bool v) {
+    _p.setBool(_kShareListening, v);
     notifyListeners();
   }
 

@@ -137,9 +137,42 @@ char *uade_dirname(char *dst, char *src, size_t maxlen)
 }
 
 
-/* Find file in amiga namespace */
+static int uade_find_amiga_file_impl(char *realname, size_t maxlen,
+				     const char *aname, const char *playerdir,
+				     const char *moduledir);
+
+/* rewamp: tout fichier que le 68k ouvre passe par ici. Un échec est NOTÉ
+   (rewamp_missed_files_add): sur Android un dossier lié n'est présent que
+   par les fichiers déjà mis en scène, et l'app va chercher le compagnon
+   demandé puis recharge. Le nom noté est celui du dossier du MODULE — c'est
+   là que vivent les compagnons; ENV: et S: sont la configuration du player,
+   pas des fichiers du morceau. */
+extern void rewamp_missed_files_add(const char *path);
+
 int uade_find_amiga_file(char *realname, size_t maxlen, const char *aname,
 			 const char *playerdir, const char *moduledir)
+{
+	int r = uade_find_amiga_file_impl(realname, maxlen, aname, playerdir,
+					  moduledir);
+	if (r != 0 && aname != NULL && moduledir != NULL && moduledir[0] &&
+	    strncasecmp(aname, "ENV:", 4) != 0 && strncasecmp(aname, "S:", 2) != 0) {
+		const char *base = aname;
+		const char *p;
+		char miss[PATH_MAX];
+		for (p = aname; *p; p++)
+			if (*p == '/' || *p == ':')
+				base = p + 1;
+		if (base[0] && snprintf(miss, sizeof(miss), "%s/%s", moduledir, base)
+				< (int)sizeof(miss))
+			rewamp_missed_files_add(miss);
+	}
+	return r;
+}
+
+/* Find file in amiga namespace */
+static int uade_find_amiga_file_impl(char *realname, size_t maxlen,
+				     const char *aname, const char *playerdir,
+				     const char *moduledir)
 {
 	char *separator;
 	char *ptr;
@@ -593,10 +626,13 @@ void uade_arch_kill_and_wait_uadecore(struct uade_ipc *ipc, pid_t *uadepid)
 	if (uadecore_thread_active) {
 		pthread_join(uadecore_thread, NULL);
 		uadecore_thread_active = 0;
-#ifdef _WIN32
-		/* Les extrémités du FIL: personne d'autre ne les ferme, et sans ça
-		   chaque morceau ferait fuir deux descripteurs CRT. */
+		/* L'extrémité du FIL: personne d'autre ne la ferme (uadecore ne
+		   ferme jamais son descripteur d'IPC). Sans ça chaque morceau fait
+		   fuir un descripteur — et sur le web une paire du canal en mémoire,
+		   qui n'en a que UADE_MC_PAIRS (4): le 5e morceau UADE d'une session
+		   échouait (EMFILE), la file sautait vers le repli miniaudio. */
 		uade_atomic_close(uadecore_thread_fd);
+#ifdef _WIN32
 		uade_atomic_close(uadecore_thread_out_fd);
 #endif
 	}

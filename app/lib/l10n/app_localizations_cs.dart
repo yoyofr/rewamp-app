@@ -5473,84 +5473,48 @@ class AppLocalizationsCs extends AppLocalizations {
       'Žádné nedávno přehrávané skladby k zahájení';
 
   @override
-  String get releaseNotesV11Autoplay =>
-      'Automatické přehrávání (∞): když fronta skončí, přehrávání pokračuje podobnými skladbami (stejný interpret, skupina, sbírka).';
+  String get releaseNotesV12BlindTest =>
+      'Blind test v aplikaci: kvíz dne a vlastní blind testy sestavené z katalogu.';
 
   @override
-  String get releaseNotesV11LinkedFolders =>
-      'Propojené složky: vaše soubory hrají tam, kde jsou, bez kopírování — složky v počítači, aplikace Soubory a iCloud v iOS, libovolná složka v Androidu.';
+  String get releaseNotesV12VizLayout =>
+      'Několik vizualizací najednou: zobrazení z dlaždic, které gesty přesouváš, přidáváš nebo odebíráš, s režimem sólo.';
 
   @override
-  String get releaseNotesV11PlayWith =>
-      '„Přehrát pomocí…“: zvolte jádro souboru nebo alba a také jeho SoundFont, model MT-32 nebo FM banku (můžete importovat vlastní banky WOPL/WOPN).';
+  String get releaseNotesV12Stats =>
+      'Bohatší statistiky: rytmus poslechu, objevy, platformy, období, umístění na stupních vítězů, zařízení a nejposlouchanější skupiny demoscény ve srovnání s předchozím obdobím — každá hodnota vede k vyhledávání.';
 
   @override
-  String get releaseNotesV11NewEngines =>
-      'Nová jádra: MIDI na OPL3 (libADLMIDI) a OPN2/OPNA (libOPNMIDI), Beatnik .rmf, kazety ZX Spectrum .tap a diskety Amstrad CPC .dsk na emulovaných počítačích, moduly Amiga Mark II (mii.*).';
+  String get releaseNotesV12Live =>
+      'Živě: kdo právě poslouchá, v této hodině a dnes; přehrání z tvého účtu se zobrazují v „Nedávno přehrané“.';
 
   @override
-  String get releaseNotesV11EngineUpdates =>
-      'Aktualizovaná jádra: vlastní jádro VGM (fork libvgm) s čipy Namco WSG, Furnace, AtariAudio 1.27 (nyní výchozí pro .ym), libxmp na výběr pro moduly Amigy, nastavitelné ztlumení na konci VGM.';
+  String get releaseNotesV12Resume =>
+      'Pokračuj na jiném zařízení tam, kde jsi skončil: relace následuje tvůj účet.';
 
   @override
-  String get releaseNotesV11Sleep =>
-      'Časovač spánku: zvolte dobu, hudba se ztlumí a zastaví — a prázdná fronta se naplní sama.';
+  String get releaseNotesV12ModArchive =>
+      'The Mod Archive: jeho data a žebříčky v aplikaci.';
 
   @override
-  String get releaseNotesV11Desktop =>
-      'Počítač: klávesové zkratky (seznam pod ?), karta Nápověda s odkazem na online dokumentaci, příkazový řádek (rewamp --mini --play …) a jediná instance aplikace.';
+  String get releaseNotesV12Artists =>
+      'Umělci: země vypsaná v tvém jazyce a fotka na celou obrazovku po klepnutí.';
 
   @override
-  String get releaseNotesV11ArtistSync =>
-      'Interpreti ve vaší knihovně se synchronizují s účtem, včetně obalu.';
+  String get releaseNotesV12Intro =>
+      'Devět nových efektů úvodu při spuštění: plazma, tunel, neonová mřížka, oheň, moaré, metaballs, glenz, koule z teček a vlnění.';
 
   @override
-  String get releaseNotesV11PlayNext =>
-      'Dlouhé podržení skladby: přehrát hned, jako další nebo na konci; nabídka „…“ vedle Přehrát vše, Rádio a Překvapení.';
+  String get releaseNotesV12LinkedFolders =>
+      'Rychlejší propojené složky: nenápadné prohledávání na pozadí, obnovení při otevření složky a v Androidu se soubory čtou na místě, bez kopírování.';
 
   @override
-  String get releaseNotesV11Composers =>
-      'Skladatelé jsou klikatelní na všech obrazovkách alb a podskladeb; název a autor se čtou z importovaných souborů.';
+  String get releaseNotesV12Transitions =>
+      'Přechody: prolínání a gapless teď fungují mezi skladbami ve frontě, která míchá různé přehrávače, alba i mono skladby.';
 
   @override
-  String get releaseNotesV11AlbumNotes =>
-      'Alba: poznámky a videa (gameplay, superplaye…) na obrazovce alba, také v přehrávači vedle těch ke skladbě.';
-
-  @override
-  String get releaseNotesV11Hindi =>
-      'Aplikace mluví hindsky (19 jazyků) a rozhraní je připravené na jazyky psané zprava doleva.';
-
-  @override
-  String get releaseNotesV11Loops =>
-      'Nekonečná smyčka zapnutá během přehrávání: skladba pokračuje přes vlastní bod smyčky a skladba bez smyčky začne znovu.';
-
-  @override
-  String get releaseNotesV11Visualizers =>
-      'Vizualizace: až 64 hlasů v osciloskopech, barva pro každý bicí nástroj MIDI, noty souborů 2SF, názvy nástrojů z FM bank, rychle opakované noty na Mega Drive.';
-
-  @override
-  String get releaseNotesV11AndroidTv =>
-      'Android TV: zobrazení přes celou obrazovku, ovládání dálkovým ovladačem (šipky a OK, podržením OK se otevře nabídka) a verze pro 32bitové TV boxy.';
-
-  @override
-  String get releaseNotesV11CarPlay =>
-      'CarPlay a Siri (iPhone): fronta, knihovna a katalog na obrazovce auta a Siri přehraje skladbu, o kterou požádáte — na základě původního příspěvku Heineho Kastbjerga (bstrr).';
-
-  @override
-  String get releaseNotesV11Network =>
-      'Pomalý nebo nedostupný server: srozumitelná zpráva místo technické chyby, lišta po dobu výpadku a obrazovky se po návratu samy znovu načtou.';
-
-  @override
-  String get releaseNotesV11ArtistFilter =>
-      'Stránka interpreta: filtr pro nalezení skladby nebo alba v dlouhém seznamu.';
-
-  @override
-  String get releaseNotesV11ChpPatterns =>
-      'Vizualizace patternů pro skladby CHIPNSFX (.chp, Amstrad CPC) s názvy nástrojů.';
-
-  @override
-  String get releaseNotesV11Fixes =>
-      'Opraveno: některé odmítané soubory SSF, němé ripy WonderSwan, neúplná alba rozdělená do více archivů, selhávající položky některých alb (složka uvedená jako skladba) a presety projectM po zavření přehrávače.';
+  String get releaseNotesV12Fixes =>
+      'Opraveno: synchronizace účtu a vytváření playlistů v Androidu 13 a starších, archivy zbytečně stahované znovu, štítky na obrazovkách alb a podskladeb, přeskakování tichých skladeb KSS.';
 
   @override
   String get settingsRenderBackend => 'Vykreslovací jádro';
@@ -5590,4 +5554,821 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get settingsCarPlayCreditSubtitle =>
       'Původní příspěvek: Heine Kastbjerg (bstrr)';
+
+  @override
+  String get liveTitle => 'Živě';
+
+  @override
+  String livePill(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count online',
+      many: '$count online',
+      few: '$count online',
+      one: '$count online',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSubOnline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lidí právě na Rewampu',
+      many: '$count lidí právě na Rewampu',
+      few: '$count lidé právě na Rewampu',
+      one: '$count člověk právě na Rewampu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSubListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count poslouchá',
+      many: '$count poslouchá',
+      few: '$count poslouchají',
+      one: '$count poslouchá',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveBucketNow => 'Právě hraje';
+
+  @override
+  String get liveBucketHour => 'Tuto hodinu';
+
+  @override
+  String get liveBucketToday => 'Dnes dříve';
+
+  @override
+  String liveNListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count poslouchá',
+      many: '$count poslouchá',
+      few: '$count poslouchají',
+      one: '$count poslouchá',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveNPlays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count přehrání',
+      many: '$count přehrání',
+      few: '$count přehrání',
+      one: '$count přehrání',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveEmpty => 'Zatím není co ukázat.';
+
+  @override
+  String get livePrivacy => 'Anonymně: jen skladby, nikdy kdo poslouchá.';
+
+  @override
+  String get liveUnavailable => 'Zatím nedostupné.';
+
+  @override
+  String get settingsShareListeningTitle =>
+      'Zobrazovat moje přehrání v sekci Živě';
+
+  @override
+  String get settingsShareListeningSubtitle =>
+      'Vaše přehrání se dál počítají do statistik a žebříčků; jen se nikdy nezobrazují v sekci Živě.';
+
+  @override
+  String get shortcutVizInfo => 'Zobrazit název skladby a presetu';
+
+  @override
+  String get handoffTitle => 'Pokračovat tam, kde jste skončili';
+
+  @override
+  String get handoffResume => 'Pokračovat zde';
+
+  @override
+  String get handoffDismiss => 'Zavřít';
+
+  @override
+  String get handoffGone => 'Tyto skladby již nejsou dostupné.';
+
+  @override
+  String get statsRhythm => 'Rytmus poslechu';
+
+  @override
+  String get statsFavHour => 'Oblíbená hodina';
+
+  @override
+  String get statsFavDay => 'Oblíbený den';
+
+  @override
+  String get statsRecordDay => 'Rekordní den';
+
+  @override
+  String get statsStreakCurrent => 'Aktuální série';
+
+  @override
+  String get statsStreakLongest => 'Nejdelší série';
+
+  @override
+  String statsDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dní',
+      many: '$count dne',
+      few: '$count dny',
+      one: '$count den',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsDiscovery => 'Objevy';
+
+  @override
+  String get statsNewTracks => 'Nové skladby';
+
+  @override
+  String get statsNewArtists => 'Noví interpreti';
+
+  @override
+  String get statsNewAlbums => 'Nová alba';
+
+  @override
+  String get statsDiscoveryShare => 'Přehrání nových skladeb';
+
+  @override
+  String get statsByPlatform => 'Podle platformy';
+
+  @override
+  String get statsVsPrevious => 'oproti předchozímu období';
+
+  @override
+  String get statsHabits => 'Jak posloucháte';
+
+  @override
+  String get statsAvgPlay => 'Průměrné přehrání';
+
+  @override
+  String get statsCompleted => 'Přehráno do konce';
+
+  @override
+  String get statsOnRepeat => 'Ve smyčce';
+
+  @override
+  String get statsTop10Share =>
+      'Podíl vašich 10 nejposlouchanějších interpretů';
+
+  @override
+  String get statsByEra => 'Podle období';
+
+  @override
+  String get statsByDevice => 'Podle zařízení';
+
+  @override
+  String get statsPodiumPlays => 'Přehrání oceněných skladeb';
+
+  @override
+  String get liveOnlyYou => 'to jste vy';
+
+  @override
+  String get liveIncludingYou => 'včetně vás';
+
+  @override
+  String get vizLayoutSolo => 'Zobrazit jen tento vizualizér';
+
+  @override
+  String get vizLayoutShowAll => 'Zobrazit všechny vizualizéry';
+
+  @override
+  String get settingsVizLayoutReset => 'Obnovit rozložení vizualizérů';
+
+  @override
+  String get settingsVizLayoutHint =>
+      'Zkombinujte několik vizualizérů: přetáhněte tlačítko vizualizéru do zobrazení. Podržením vizualizér přesunete, přetažením mimo zobrazení jej odeberete.';
+
+  @override
+  String get quizTitle => 'Poznej melodii';
+
+  @override
+  String get quizPlay => 'Hrát';
+
+  @override
+  String get quizStart => 'Začít';
+
+  @override
+  String get quizNext => 'Další';
+
+  @override
+  String get quizSeeResult => 'Zobrazit výsledek';
+
+  @override
+  String quizRules(int count, int seconds) {
+    return '$count ukázek. Na každou máš $seconds s: čím rychleji odpovíš, tím víc bodů. Klávesy 1 až 4 odpovídají, Enter pokračuje.';
+  }
+
+  @override
+  String quizIntroShort(int count, int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count ukázek po $seconds s, vždy čtyři odpovědi. Čím rychleji odpovíš, tím víc bodů.',
+      few:
+          '$count ukázky po $seconds s, vždy čtyři odpovědi. Čím rychleji odpovíš, tím víc bodů.',
+      one:
+          '$count ukázka po $seconds s, vždy čtyři odpovědi. Čím rychleji odpovíš, tím víc bodů.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizSeriesGames => 'Retro hry';
+
+  @override
+  String get quizSeriesScene => 'Demoscéna a trackery';
+
+  @override
+  String get quizSeriesMicro8 => '8bitové počítače';
+
+  @override
+  String get quizSeriesMicro16 => '16bitové počítače';
+
+  @override
+  String get quizSeriesHintGames => 'Konzole a automaty: poznej hru';
+
+  @override
+  String get quizSeriesHintScene =>
+      'Oceněné skladby z demo party: poznej skladbu, skladatele nebo demo';
+
+  @override
+  String get quizSeriesHintMicro8 =>
+      'C64, Atari XL, ZX Spectrum: poznej skladbu nebo skladatele';
+
+  @override
+  String get quizSeriesHintMicro16 =>
+      'Atari ST a Amiga: poznej hru, skladbu nebo skladatele';
+
+  @override
+  String get quizNoStats => 'Zahraj si denní sérii a začni sbírat statistiky.';
+
+  @override
+  String quizStGood(int correct, int total) {
+    return 'správné odpovědi ($correct / $total)';
+  }
+
+  @override
+  String get quizStPoints => 'body';
+
+  @override
+  String get quizStDone => 'odehrané denní série';
+
+  @override
+  String quizStStreak(int best) {
+    return 'dní v řadě (rekord: $best)';
+  }
+
+  @override
+  String get quizStPerfect => 'bezchybné hry';
+
+  @override
+  String quizNGames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count her',
+      few: '$count hry',
+      one: '$count hra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizPreparing => 'Příprava ukázek…';
+
+  @override
+  String quizPrepStep(int done, int total, String mb) {
+    return '$done / $total · $mb MB';
+  }
+
+  @override
+  String get quizJudgeFail => 'Server neodpověděl.';
+
+  @override
+  String get quizRetry => 'Zkusit znovu';
+
+  @override
+  String get quizRankedNote => 'Tato hra se počítá do žebříčku.';
+
+  @override
+  String get quizUnranked => 'Bez hodnocení: tuto sérii server nevyhodnotil.';
+
+  @override
+  String get quizToday => 'Dnes';
+
+  @override
+  String get quizBackToday => 'Dnes';
+
+  @override
+  String quizNum(int number) {
+    return 'č. $number';
+  }
+
+  @override
+  String get quizPrevDay => 'Předchozí den';
+
+  @override
+  String get quizNextDay => 'Další den';
+
+  @override
+  String quizDayDone(int done, int total) {
+    return 'odehráno $done / $total';
+  }
+
+  @override
+  String quizRankOf(int rank, int players) {
+    return '$rank. místo z $players';
+  }
+
+  @override
+  String quizCrowd(int players, int pct) {
+    String _temp0 = intl.Intl.pluralLogic(
+      players,
+      locale: localeName,
+      other: '$players hráčů · průměr $pct %',
+      few: '$players hráči · průměr $pct %',
+      one: '$players hráč · průměr $pct %',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizBoard => 'Žebříček';
+
+  @override
+  String get quizTabToday => 'Dnes';
+
+  @override
+  String get quizTabDay => 'Ten den';
+
+  @override
+  String get quizTabWeek => '7 dní';
+
+  @override
+  String get quizTabAll => 'Za celou dobu';
+
+  @override
+  String get quizBoardSoon => 'Žebříček brzy přibude.';
+
+  @override
+  String get quizBoardEmpty => 'Zatím nikdo nehrál. Buď první!';
+
+  @override
+  String quizBoardFoot(int players, int pct) {
+    String _temp0 = intl.Intl.pluralLogic(
+      players,
+      locale: localeName,
+      other: '$players hráčů · průměr $pct %',
+      few: '$players hráči · průměr $pct %',
+      one: '$players hráč · průměr $pct %',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String quizBetterThan(int pct) {
+    return 'porazil jsi $pct % hráčů';
+  }
+
+  @override
+  String get quizAnonPlayer => 'Anonymní hráč';
+
+  @override
+  String get quizYou => '(ty)';
+
+  @override
+  String quizShadowRank(int rank) {
+    return 'Bylo by to $rank. místo. Přihlas se a dostaň se do žebříčku.';
+  }
+
+  @override
+  String get quizSignInBoard => 'Přihlas se, abys byl v žebříčku.';
+
+  @override
+  String get quizMyStats => 'Moje výsledky';
+
+  @override
+  String get quizTraining => 'Trénink';
+
+  @override
+  String get quizTrainingHint =>
+      'Náhodné losování ve zvoleném tématu. Nic se neukládá.';
+
+  @override
+  String quizDaily(int number) {
+    return 'Denní série č. $number';
+  }
+
+  @override
+  String get quizFree => 'Volná hra';
+
+  @override
+  String get quizAllSeries => 'Všechny série';
+
+  @override
+  String get quizAskAlbum => 'Z jaké hry nebo alba to je?';
+
+  @override
+  String get quizAskArtist => 'Kdo to složil?';
+
+  @override
+  String get quizAskTitle => 'Co je to za melodii?';
+
+  @override
+  String get quizAskProduction => 'Ke kterému demu je to soundtrack?';
+
+  @override
+  String quizRight(int points) {
+    return 'Správně! +$points';
+  }
+
+  @override
+  String get quizWrong => 'Špatně';
+
+  @override
+  String get quizTimeUp => 'Čas vypršel';
+
+  @override
+  String get quizPts => 'b.';
+
+  @override
+  String quizScore(int correct, int total) {
+    return '$correct / $total správně';
+  }
+
+  @override
+  String get quizAlreadyDone => 'Už odehráno: počítá se toto skóre.';
+
+  @override
+  String get quizPractice => 'Hrát znovu (trénink)';
+
+  @override
+  String get quizPracticeNote => 'Trénink: zachová se skóre prvního pokusu.';
+
+  @override
+  String get quizShare => 'Sdílet';
+
+  @override
+  String get quizCopied => 'Výsledek zkopírován';
+
+  @override
+  String get quizSkipped => 'Ukázka nedostupná, přeskočena';
+
+  @override
+  String get quizTooFew => 'Pro tuto sérii teď není dost přehratelných ukázek.';
+
+  @override
+  String get quizSignInHint =>
+      'Přihlas se a skóre zůstanou na tvém účtu na všech zařízeních.';
+
+  @override
+  String quizNudge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Poznej melodii, dnešní kolo: zbývá odehrát $count sérií',
+      few: 'Poznej melodii, dnešní kolo: zbývá odehrát $count série',
+      one: 'Poznej melodii, dnešní kolo: zbývá odehrát $count sérii',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizSetHome => 'Denní připomínka na úvodní stránce';
+
+  @override
+  String get quizSetHomeHelp =>
+      'Malý odkaz na úvodní stránce, dokud zbývá denní série k odehrání. Položka Poznej melodii zůstává v navigační liště.';
+
+  @override
+  String get quizPrevMonth => 'Předchozí měsíc';
+
+  @override
+  String get quizNextMonth => 'Další měsíc';
+
+  @override
+  String get quizCalAllDone => 'Tento měsíc je vše odehráno';
+
+  @override
+  String quizCalTodo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tento měsíc zbývá odehrát: $count sérií',
+      few: 'Tento měsíc zbývá odehrát: $count série',
+      one: 'Tento měsíc zbývá odehrát: $count série',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizLegendTodo => 'k odehrání';
+
+  @override
+  String get quizLegendDone => 'odehráno (skóre)';
+
+  @override
+  String get quizCustom => 'Vlastní kvíz';
+
+  @override
+  String get quizCustomHint =>
+      'Vyber sérii, platformu, roky a typy otázek a pak sdílej odkaz: kvíz bude pro všechny stejný.';
+
+  @override
+  String get quizCreate => 'Vytvořit kvíz';
+
+  @override
+  String get quizAnother => 'Jiné losování';
+
+  @override
+  String get quizEditCriteria => 'Změnit kritéria';
+
+  @override
+  String get quizWholeCatalogue => 'Celý katalog';
+
+  @override
+  String get quizPodiumOnly => 'Jen oceněné skladby';
+
+  @override
+  String get quizAnyPlatform => 'Nic nezaškrtnuto = všechny platformy.';
+
+  @override
+  String get quizFSeries => 'Série';
+
+  @override
+  String get quizFSeriesHint => 'Nic nezaškrtnuto = celý katalog.';
+
+  @override
+  String get quizFPlatform => 'Platformy';
+
+  @override
+  String get quizFYears => 'Roky';
+
+  @override
+  String get quizFPodium => 'Soutěže';
+
+  @override
+  String get quizFKinds => 'Otázky';
+
+  @override
+  String get quizFLength => 'Délka';
+
+  @override
+  String get quizKindNameAlbum => 'Hra nebo album';
+
+  @override
+  String get quizKindNameArtist => 'Skladatel';
+
+  @override
+  String get quizKindNameTitle => 'Melodie';
+
+  @override
+  String get quizKindNameProduction => 'Demo';
+
+  @override
+  String quizNClips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ukázek',
+      few: '$count ukázky',
+      one: '$count ukázka',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizFCollections => 'Nebo vyber kolekce jednotlivě';
+
+  @override
+  String get quizPickArtists => 'Interpreti';
+
+  @override
+  String get quizPickAlbums => 'Hry / alba';
+
+  @override
+  String get quizPickGroups => 'Skupiny';
+
+  @override
+  String get quizPickParties => 'Party';
+
+  @override
+  String get quizPickChips => 'Zvukové čipy';
+
+  @override
+  String get quizPickPublishers => 'Vydavatelé';
+
+  @override
+  String get quizPickGenres => 'Herní žánry';
+
+  @override
+  String get quizPickSearch => 'Hledat… (Enter: přidat vše)';
+
+  @override
+  String quizPickAdded(int count) {
+    return 'Přidáno: $count';
+  }
+
+  @override
+  String quizPickCapped(int max) {
+    return 'dosažen limit $max na seznam';
+  }
+
+  @override
+  String get quizPickNone => 'Nic nenalezeno';
+
+  @override
+  String get quizPickHint =>
+      'V rámci seznamu: kterýkoli z nich. Mezi seznamy: musí platit všechny. Vybraná alba se přidají tak, jak jsou.';
+
+  @override
+  String get quizCounting => 'Počítání…';
+
+  @override
+  String quizPoolSize(int count) {
+    return 'Odpovídajících skladeb: $count — bohatý výběr. Kvíz losuje z nejpřehrávanějších.';
+  }
+
+  @override
+  String quizPoolThin(int count) {
+    return 'Odpovídajících skladeb jen $count — malý výběr, stejné ukázky se budou často vracet.';
+  }
+
+  @override
+  String quizTooNarrow(int count) {
+    return 'Odpovídajících skladeb: $count — na kvíz to nestačí.';
+  }
+
+  @override
+  String get quizTooMany =>
+      'Příliš mnoho kombinací: zkrať seznamy (nejvýš 12 kombinací).';
+
+  @override
+  String get quizSave => 'Uložit';
+
+  @override
+  String get quizQuizName => 'Název kvízu';
+
+  @override
+  String quizSavedAs(String name) {
+    return 'Uloženo jako „$name“';
+  }
+
+  @override
+  String get quizSavedToast => 'Kvíz uložen';
+
+  @override
+  String get quizShareLink => 'Sdílet odkaz';
+
+  @override
+  String get quizLinkCopied => 'Odkaz zkopírován';
+
+  @override
+  String get quizMyQuizzes => 'Moje kvízy';
+
+  @override
+  String get quizRemove => 'Odebrat';
+
+  @override
+  String get quizFSize => 'Velikost stahování';
+
+  @override
+  String get quizFSizeHint =>
+      'Největší povolené stahování na ukázku (soubor nebo archiv hry). Těžší skladby se vynechají.';
+
+  @override
+  String quizSizeMax(int size) {
+    return 'max. $size MB na ukázku';
+  }
+
+  @override
+  String get quizSizeNoLimit => 'Bez omezení';
+
+  @override
+  String quizSizeConfirm(int count, String mb) {
+    return 'Tento kvíz stáhne $mb MB (ukázky: $count). Vše se načte před první otázkou.';
+  }
+
+  @override
+  String quizSizeUnknown(int count) {
+    return 'Neznámá velikost (ukázky: $count): zjistí se při načítání.';
+  }
+
+  @override
+  String get quizMbUnit => 'MB';
+
+  @override
+  String get quizMakeTitle => 'Vytvořit kvíz';
+
+  @override
+  String get searchCategoryMusicGenre => 'Hudební žánry';
+
+  @override
+  String get searchCategoryGameGenre => 'Herní žánry';
+
+  @override
+  String songGuessedArtists(String names) {
+    return 'Pravděpodobné autorství: $names';
+  }
+
+  @override
+  String get songGuessedArtistsNote =>
+      'Odvozeno službou The Mod Archive z názvu souboru nebo textů modulu.';
+
+  @override
+  String modarchiveChartRank(int rank) {
+    return 'Č. $rank na The Mod Archive';
+  }
+
+  @override
+  String modarchiveDownloads(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString stažení',
+      many: '$countString stažení',
+      few: '$countString stažení',
+      one: '$countString stažení',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modarchiveFavoured(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString oblíbení',
+      many: '$countString oblíbení',
+      few: '$countString oblíbení',
+      one: '$countString oblíbení',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modarchiveMemberRating(String rating) {
+    return 'Členové: $rating/10';
+  }
+
+  @override
+  String modarchiveReviewerRating(String rating) {
+    return 'Recenzenti: $rating/10';
+  }
+
+  @override
+  String modarchiveReviewCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString recenzí',
+      many: '$countString recenze',
+      few: '$countString recenze',
+      one: '$countString recenze',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get modarchiveFeatured => 'Výběr týmu webu';
+
+  @override
+  String modarchiveLicense(String license) {
+    return 'Licence: $license';
+  }
 }

@@ -1,8 +1,8 @@
 diff --git a/src/base/streamfile_stdio.c b/src/base/streamfile_stdio.c
-index cbf05aef..20bef874 100644
+index 154cb6ca..9ba2f9ee 100644
 --- a/src/base/streamfile_stdio.c
 +++ b/src/base/streamfile_stdio.c
-@@ -361,6 +361,20 @@ static FILE* fopen_win(const char* path, const char* mode) {
+@@ -362,6 +362,25 @@ static FILE* fopen_win(const char* path, const char* mode) {
  }
  #endif
  
@@ -19,11 +19,26 @@ index cbf05aef..20bef874 100644
 + * so calling it on every open is safe — a speculative companion that does not
 + * exist leaves no trace. */
 +extern void rewamp_loaded_files_add(const char* path);
++/* …and what it asked for and did NOT find (a .txth, a body file, a second
++ * channel): the app fetches it into a partially staged linked folder
++ * (Android) and loads again. vgmstream probes many spellings — the registry
++ * is bounded and the app keeps only names the real folder has. */
++extern void rewamp_missed_files_add(const char* path);
 +
  static STREAMFILE* open_stdio_streamfile_buffer(const char* const filename, size_t bufsize) {
      FILE* infile = NULL;
      STREAMFILE* sf = NULL;
-@@ -375,8 +389,10 @@ static STREAMFILE* open_stdio_streamfile_buffer(const char* const filename, size
+@@ -369,15 +388,19 @@ static STREAMFILE* open_stdio_streamfile_buffer(const char* const filename, size
+     infile = fopen_v(filename,"rb");
+     if (!infile) {
+         /* allow non-existing files in some cases */
+-        if (!vgmstream_is_virtual_filename(filename))
++        if (!vgmstream_is_virtual_filename(filename)) {
++            rewamp_missed_files_add(filename);   /* YOYOFR (rewamp) */
+             return NULL;
++        }
+     }
+ 
      sf = open_stdio_streamfile_buffer_by_file(infile, filename, bufsize);
      if (!sf) {
          if (infile) fclose(infile);

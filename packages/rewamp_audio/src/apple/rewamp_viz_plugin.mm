@@ -48,6 +48,7 @@ static int64_t _register_common(int mode, int width, int height) {
     else if (mode == 4) err = rewamp_patternviz_init(width, height);
     else if (mode == 5) err = rewamp_spectrum_init(width, height);
     else if (mode == 6) err = rewamp_pianoviz_init(width, height);
+    else if (mode == 100) err = rewamp_viz_layout_init(width, height);
     else                err = rewamp_viz_init(width, height);
     if (err != 0) return (int64_t)err;
     if (reuse) return [g_vizTexture textureId];
@@ -107,6 +108,17 @@ REWAMP_EXPORT int64_t rewamp_pianoviz_register(int width, int height) {
 
 REWAMP_EXPORT void rewamp_pianoviz_render_and_notify(void) {
     rewamp_pianoviz_render();
+    if (g_vizTexture) [g_vizTexture markFrameAvailable];
+}
+
+// Layout (several visualizers in the surface): mode 100. The modes and zones
+// were given by rewamp_viz_set_layout BEFORE this call.
+REWAMP_EXPORT int64_t rewamp_viz_layout_register(int width, int height) {
+    return _register_common(100, width, height);
+}
+
+REWAMP_EXPORT void rewamp_viz_layout_render_and_notify(void) {
+    rewamp_viz_render_layout();
     if (g_vizTexture) [g_vizTexture markFrameAvailable];
 }
 

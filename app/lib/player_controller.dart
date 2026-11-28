@@ -387,6 +387,12 @@ class PlayerController extends ChangeNotifier {
   /// Demozoo productions the current track is used in (same fetch, migs
   /// 161-163) — entities with an id, NOT the old `production` tag strings.
   List<ProductionRef> songProductions = const [];
+  /// Artists of the current track whose credit is only DEDUCED (The Mod
+  /// Archive's guess, `artists[].guessed`) — the info panel says so.
+  List<String> songGuessedArtists = const [];
+  /// md5 of the current catalogue file (same fetch) — the key of its The Mod
+  /// Archive record. Null for a local file, an archive, a non-tracker format.
+  String? songMd5;
   /// Competition podium of the playing tune (compo_podium) — drives the cup in
   /// the player, which opens the compo.
   CompoPodium? songPodium;
@@ -760,6 +766,25 @@ class PlayerController extends ChangeNotifier {
     return tookOver;
   }
 
+  /// L'identité d'écoute du morceau en cours, telle que `log_play` (et
+  /// `live_ping`, même forme) l'attend: sous-chanson tamponnée sur un uuid nu
+  /// — voir l'appel de `logPlay`.
+  String _playLogIdFor(String onlineId) {
+    if (!onlineId.contains('#') &&
+        (subsongIdx > 0 || (currentSubsongCount ?? 0) > 1)) {
+      return '$onlineId#$subsongIdx';
+    }
+    return onlineId;
+  }
+
+  /// Ce que « En direct » annonce: le morceau CATALOGUE qui JOUE, sinon null
+  /// (rien ne joue, fichier hors catalogue).
+  String? get liveSongId {
+    final id = currentOnlineId;
+    if (!isPlaying || id == null || id.isEmpty) return null;
+    return playLogSongId(_playLogIdFor(id));
+  }
+
   bool _recentListenerAttached = false;
 
   /// Call once after LocalDb.initialize() — restores recently played list.
@@ -936,6 +961,21 @@ class PlayerController extends ChangeNotifier {
         await Future<void>.delayed(const Duration(milliseconds: 50));
         code = await audio.loadFileCodeAsync(audioPath);
       }
+      // Compagnons MANQUANTS (dossier lié partiellement mis en scène,
+      // Android): le moteur a noté ce qu'il a demandé sans le trouver, la
+      // coquille le copie s'il existe, et on recharge. Que le chargement ait
+      // réussi ou non: un TFMX sans son `smpl.*` s'ouvre et joue du silence.
+      // Borné: une chaîne `_lib` → `_lib` demande un tour par maillon.
+      final fetch = onMissedCompanions;
+      for (var round = 0;
+          fetch != null && code != RewampAudio.kErrorBusy && round < 4;
+          round++) {
+        final missed = audio.missedFiles();
+        if (missed.isEmpty || !await fetch(path, missed)) break;
+        _pushForcedLoopSnapshot();
+        EngineChoices.instance.applyForLoad(audio, path);
+        code = await audio.loadFileCodeAsync(audioPath);
+      }
       lastLoadCode = code;
       loaded = code == 0;
       QueuePersistence.clearLoading();
@@ -1068,6 +1108,8 @@ class PlayerController extends ChangeNotifier {
       songPodium               = _takePrimedPodium(onlineId);
       songTags                 = const {};
       songProductions          = const [];
+      songGuessedArtists       = const [];
+      songMd5                  = null;
       _fetchVideos(onlineId);  // async; notifies when they land
       _fetchAlbumInfo(metaAlbumId);
       isFavorite               = false; // reset; updated async after DB upsert
@@ -1940,11 +1982,7 @@ class PlayerController extends ChangeNotifier {
     // first track (Commando #2 counted as Commando #0). Stamp the LIVE
     // subsong index on: `#0` included when the file is multi-subsong — a
     // bare uuid and `#0` are not the same statement to the server.
-    var sent = currentOnlineId!;
-    if (!sent.contains('#') &&
-        (subsongIdx > 0 || (currentSubsongCount ?? 0) > 1)) {
-      sent = '$sent#$subsongIdx';
-    }
+    final sent = _playLogIdFor(currentOnlineId!);
     debugPrint('[PlayerCtrl] logPlay firing elapsed=${_elapsedPlayMs}ms songId=$sent');
     final eventId = _pushablePlayEventId;
     unawaited(RewampDb.logPlay(
@@ -1954,6 +1992,7 @@ class PlayerController extends ChangeNotifier {
       // fichier — c'est la seule source qui ne se trompe pas: l'extension ne
       // désigne pas le moteur (deux pour `.sndh`, `.hes` disputé, etc.).
       backend:    backend,
+      public:     UserSettings.instance.shareListening,
     ).then((delivered) {
       // Livrée = le compte la porte, donc le miroir de la timeline la
       // ramènera: l'écran Stats doit la lire LÀ, pas ici. Un envoi raté
@@ -1975,13 +2014,16 @@ class PlayerController extends ChangeNotifier {
     try {
       final ctx = await RewampDb.getSongContext(id);
       if (ctx == null || currentOnlineId != expected) return;
+      final guessed = [for (final a in ctx.artists) if (a.guessed) a.name];
       if (ctx.videos.isNotEmpty || ctx.notes.isNotEmpty ||
           ctx.tags.isNotEmpty || ctx.productions.isNotEmpty ||
-          ctx.song.podium != null) {
+          ctx.song.podium != null || guessed.isNotEmpty || ctx.md5 != null) {
         songVideos      = ctx.videos;
         songNotes       = ctx.notes;
         songTags        = ctx.tags;
         songProductions = ctx.productions;
+        songGuessedArtists = guessed;
+        songMd5         = ctx.md5;
         // Never DOWNGRADE a podium the play path already handed over: both come
         // from the same catalogue column, and a context call that answers with
         // none (a container id resolved to its file, say) would otherwise make
@@ -2123,6 +2165,17 @@ class PlayerController extends ChangeNotifier {
   /// moteur n'a rien à dire d'une piste en cours d'ouverture), seek est ignoré,
   /// et un geste lecture/pause ne fait que décider si la piste DÉMARRE.
   bool _loadInFlight = false;
+
+  /// Posé par la coquille (Android): reçoit le fichier chargé et les chemins
+  /// que le moteur a demandés sans les trouver; rend vrai quand il a pu en
+  /// fournir — le chargement est alors rejoué. Voir LocalRoots.stageMissed.
+  static Future<bool> Function(String path, List<String> missed)?
+      onMissedCompanions;
+
+  /// Un morceau est en cours de chargement — ce que l'utilisateur attend:
+  /// les travaux de fond (parcours des dossiers liés) cèdent tant que c'est
+  /// vrai.
+  bool get loadInFlight => _loadInFlight;
 
   /// Chargements DEMANDÉS et pas encore arrivés à la remise à zéro de leurs
   /// champs (par chemin, plusieurs peuvent attendre leur tour), et le contexte
@@ -2352,6 +2405,7 @@ class PlayerController extends ChangeNotifier {
     if (!audio.supportsGapless) return;
     final mode = effectiveForceLoopMode;
     if (mode == 'infinite' || _forceLoopActive) {
+      if (kDebugMode) debugPrint('[gapless] armement refusé: boucle ${mode == 'infinite' ? 'infinie' : 'générique'}');
       audio.clearNextFile();
       _nextArmed = false;
       return;

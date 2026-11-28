@@ -63,7 +63,9 @@ class _LinkedRootScreenState extends State<LinkedRootScreen> {
     // Le niveau vient d'un INSTANTANÉ (la table des noms): on le remet à jour
     // en ouvrant, puis on SURVEILLE le dossier affiché tant que l'écran est
     // là (bureau) — un fichier qui arrive dans ~/Downloads apparaît seul.
-    LocalRoots.instance.refresh(widget.rootId, minGap: const Duration(seconds: 5));
+    // À la DEMANDE et au grain de ce qu'on regarde: une lecture de CE
+    // dossier, pas un parcours de la racine (rewamp-app#1).
+    LocalRoots.instance.refreshLevel(widget.rootId, widget.relDir);
     _watch();
   }
 
@@ -81,7 +83,7 @@ class _LinkedRootScreenState extends State<LinkedRootScreen> {
         _watchDebounce?.cancel();
         _watchDebounce = Timer(const Duration(milliseconds: 1500), () {
           if (mounted) {
-            LocalRoots.instance.refresh(widget.rootId, minGap: Duration.zero);
+            LocalRoots.instance.refreshLevel(widget.rootId, widget.relDir);
           }
         });
       }, onError: (_) {});

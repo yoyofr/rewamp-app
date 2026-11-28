@@ -9,7 +9,7 @@ import 'dart:ui' show Offset, Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewamp/splash_intro.dart';
 
-const Size _kScreen = Size(390, 845); // 3 and 5 divide these cleanly
+const Size _kScreen = Size(390, 846); // 3 and 6 divide these cleanly
 
 Offset _cellCentre(int col, int row) => Offset(
       (col + 0.5) * _kScreen.width / kSplashGridCols,
@@ -38,8 +38,10 @@ void main() {
     expect(
         splashEffectIndexAt(
             Offset(_kScreen.width - 0.01, _kScreen.height - 0.01), _kScreen),
-        // Bottom-right cell = index 14, past the end of the registry today.
-        kSplashEffects.length > 14 ? 14 : null);
+        // Bottom-right cell = the last index of the grid.
+        kSplashEffects.length >= kSplashGridCols * kSplashGridRows
+            ? kSplashGridCols * kSplashGridRows - 1
+            : null);
   });
 
   test('a point outside the screen still lands on a cell, never out of range',

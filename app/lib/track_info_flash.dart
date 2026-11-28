@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'artwork_image.dart';
 import 'player_controller.dart';
-import 'viz_selector_widget.dart' show OutlinedVizText, VizOverlayReveal;
+import 'viz_selector_widget.dart'
+    show OutlinedVizText, VizOverlayReveal, vizInfoPulse;
 
 /// Transient track-info card shown over the FULLSCREEN visualizer whenever the
 /// track changes — anchored bottom-LEFT, carrying the full identity of what is
@@ -49,6 +50,7 @@ class _TrackInfoFlashState extends State<TrackInfoFlash>
     // card for a track that was already playing — only a real change does.
     _lastKey = _trackKey();
     widget.ctrl.addListener(_onCtrl);
+    vizInfoPulse.addListener(_flashNow);
   }
 
   @override
@@ -63,6 +65,7 @@ class _TrackInfoFlashState extends State<TrackInfoFlash>
   @override
   void dispose() {
     _hideTimer?.cancel();
+    vizInfoPulse.removeListener(_flashNow);
     _flash.dispose();
     widget.ctrl.removeListener(_onCtrl);
     super.dispose();
@@ -81,6 +84,13 @@ class _TrackInfoFlashState extends State<TrackInfoFlash>
     final key = _trackKey();
     if (key == null || key == _lastKey) return;
     _lastKey = key;
+    _flashNow();
+  }
+
+  /// Montre la carte [TrackInfoFlash.kHold] puis l'efface — sur un changement
+  /// de piste, ou à la demande (touche I, [vizInfoPulse]).
+  void _flashNow() {
+    if (!mounted) return;
     _hideTimer?.cancel();
     setState(() {});          // refresh the card's content for the new track
     _flash.forward();

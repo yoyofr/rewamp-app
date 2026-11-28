@@ -37,6 +37,7 @@ import 'orientation_lock.dart';
 import 'tv_focus.dart';
 import 'system_ui.dart';
 import 'splash_intro.dart';
+import 'splash_lab.dart';
 import 'artwork_image.dart';
 import 'library_identity.dart';
 import 'local_roots.dart';
@@ -45,6 +46,7 @@ import 'opened_files.dart';
 import 'portable_path.dart';
 import 'storage_roots.dart';
 import 'app_theme.dart';
+import 'country_names.dart';
 
 // Bundled library assets copied to the writable data dir at startup, then
 // loaded natively (e.g. libsidplayfp C64 ROMs). Add entries here as new
@@ -218,7 +220,7 @@ Future<void> _main(List<String> args) async {
   // Semé ICI et non dans le shell — les arguments ne parviennent qu'à `main`.
   seedOpenedPathsFromArgs(args);
 
-  // Doigt maintenu au démarrage = effet d'intro forcé (grille 3x5). Doit être
+  // Doigt maintenu au démarrage = effet d'intro forcé (grille 3x6). Doit être
   // posé ICI: tout ce qui suit dans main() est asynchrone et dure — un appui y
   // tomberait dans le vide, et comme le doigt reste posé aucun nouveau `down`
   // n'arriverait ensuite. Voir installLaunchTouchProbe.
@@ -456,9 +458,15 @@ class _RewampAppState extends State<RewampApp> {
       // Android TV: les flèches de la télécommande traversent aussi les
       // frontières de route (menu latéral ↔ contenu ↔ mini lecteur) —
       // tv_focus.dart. Inerte ailleurs.
-      builder: (context, child) => NetworkBanner(
-          child: KeyboardDismissOnTapOutside(
-              child: tvFocusScope(child ?? const SizedBox.shrink()))),
+      // Noms de pays dans la langue de l'app (country_names.dart): chargés
+      // dès que la langue est connue, consultés ensuite sans attente.
+      builder: (context, child) {
+        final locale = Localizations.maybeLocaleOf(context);
+        if (locale != null) CountryNames.instance.ensure(locale.toLanguageTag());
+        return NetworkBanner(
+            child: KeyboardDismissOnTapOutside(
+                child: tvFocusScope(child ?? const SizedBox.shrink())));
+      },
       home: SplashGate(
         image: widget.splashImage,
         effect: widget.splashEffect,
@@ -490,15 +498,24 @@ class SplashGate extends StatefulWidget {
 }
 
 class _SplashGateState extends State<SplashGate> {
-  late bool _introDone = widget.skipIntro;
+  /// Banc d'essai des intros (REWAMP_SPLASH_LAB, voir splash_lab.dart): une
+  /// grille d'effets à la place de l'intro tirée au sort. `_labEffect` =
+  /// l'effet en cours de lecture (null: la grille), `_labRun` remonte l'intro
+  /// à chaque lecture — rejouer le MÊME effet garderait sinon la même clé.
+  late bool _lab = splashLabRequested && widget.image != null;
+  SplashEffect? _labEffect, _labLast;
+  int _labRun = 0;
+
+  late bool _introDone = widget.skipIntro || _lab;
 
   /// Lu UNE fois, au montage: marquer la note comme vue changerait la réponse
   /// en cours de route et la ferait disparaître avant le fondu.
-  late bool _showNotes = !widget.skipIntro && releaseNotesPending();
+  late bool _showNotes =
+      !widget.skipIntro && !_lab && releaseNotesPending();
 
   /// L'effet joué. Il part du tirage au sort fait dans main(), et un doigt
   /// MAINTENU au démarrage peut l'écraser une fois: l'écran est une grille
-  /// 3x5, une case = un effet (voir splashEffectIndexAt).
+  /// 3x6, une case = un effet (voir splashEffectIndexAt).
   late SplashEffect _effect = widget.effect;
 
   @override
@@ -510,7 +527,7 @@ class _SplashGateState extends State<SplashGate> {
     // avant le lancement n'atteint jamais Dart (le système livre le geste à la
     // fenêtre qui a pris son `down`), donc le seul moment où l'appui est
     // livrable est pendant que le soleil est à l'écran.
-    if (widget.skipIntro) {
+    if (widget.skipIntro || _lab) {
       stopLaunchTouchProbe();
     } else {
       listenLaunchTouch(_onLaunchTouch);
@@ -563,7 +580,7 @@ class _SplashGateState extends State<SplashGate> {
         // plus de bouton activable. `excluding` change, la forme de l'arbre
         // non (AppShell n'est jamais remonté).
         ExcludeFocus(
-          excluding: showIntro || _showNotes,
+          excluding: showIntro || _showNotes || _lab,
           child: const AppShell(),      // builds/warms up under the intro
         ),
         // La note PROLONGE l'intro: elle prend le relais sur le même fond,
@@ -579,6 +596,42 @@ class _SplashGateState extends State<SplashGate> {
                 markReleaseNotesShown();
                 setState(() => _showNotes = false);
               },
+            ),
+          ),
+        // Banc d'essai: la grille, ou l'effet choisi joué PAR-DESSUS l'app comme
+        // au lancement (il se dissout sur elle); un appui pendant la lecture
+        // revient à la grille sans attendre la fin.
+        if (_lab && _labEffect == null)
+          Positioned.fill(
+            child: SplashLabGrid(
+              last: _labLast,
+              onPick: (e) => setState(() {
+                _labEffect = _labLast = e;
+                _labRun++;
+              }),
+              onClose: () => setState(() => _lab = false),
+            ),
+          ),
+        if (_lab && _labEffect != null)
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _labEffect = null),
+              child: SplashIntro(
+                key: ValueKey<int>(_labRun),
+                effect: _labEffect!,
+                image: img!,
+                onDone: () {
+                  // L'app reste visible un instant: c'est la fin de la
+                  // dissolution qu'on vient juger.
+                  final run = _labRun;
+                  Future<void>.delayed(const Duration(milliseconds: 700), () {
+                    if (mounted && run == _labRun) {
+                      setState(() => _labEffect = null);
+                    }
+                  });
+                },
+              ),
             ),
           ),
         if (showIntro)

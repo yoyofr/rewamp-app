@@ -31,8 +31,10 @@ String _recentEntriesSql() {
       r'$kRecentAlbumLibraryMatch', LocalDb.kRecentAlbumLibraryMatch)
       .replaceAll(r'$_kSameDirAsRecentAlbum', _sameDirFragment(src));
   expect(sql, contains('recent_albums'));
-  expect(sql, isNot(contains(r'$')), reason: 'interpolation non résolue');
-  return sql;
+  // `\$` est un dollar LITTÉRAL (borne d'intervalle de la branche du compte).
+  final unescaped = sql.replaceAll(r'\$', '');
+  expect(unescaped, isNot(contains(r'$')), reason: 'interpolation non résolue');
+  return sql.replaceAll(r'\$', r'$');
 }
 
 /// Le fragment privé `_kSameDirAsRecentAlbum`, lu dans le source lui aussi.
@@ -64,12 +66,20 @@ void main() {
       last_played_at INTEGER)''');
     await db.execute('''CREATE TABLE library_items (
       type TEXT, ref_id TEXT, album_id TEXT, is_favorite INTEGER)''');
+    await db.execute('''CREATE TABLE account_play_events (
+      kind TEXT, song_id TEXT, subsong_idx INTEGER, ext_key TEXT,
+      played_at INTEGER, played_ms INTEGER, backend TEXT)''');
+    await db.execute('''CREATE TABLE account_track_meta (
+      song_id TEXT NOT NULL DEFAULT '', subsong_idx INTEGER NOT NULL DEFAULT 0,
+      ext_key TEXT NOT NULL DEFAULT '', title TEXT, artist TEXT, album TEXT,
+      album_id TEXT, artwork_url TEXT, collection TEXT, platform TEXT,
+      format_ext TEXT, duration_s REAL)''');
   });
 
   tearDown(() => db.close());
 
   Future<List<Map<String, Object?>>> recents() =>
-      db.rawQuery(_recentEntriesSql(), [50]);
+      db.rawQuery(_recentEntriesSql(), [0, 50]);
 
   test('un module Amiga remonte sa plateforme et son format', () async {
     // Deux sous-chansons du MÊME fichier: le rail n'en montre qu'une.
@@ -196,5 +206,76 @@ void main() {
     });
     final album = (await recents()).firstWhere((r) => r['kind'] == 'album');
     expect(album['platform_name'], 'NES');
+  });
+
+  // ── Écoutes du COMPTE faites ailleurs (web, autre appareil) ────────────────
+
+  Future<void> accountPlay(String songId, int sub, int at,
+      {String? title, String? albumId}) async {
+    await db.insert('account_play_events', {
+      'kind': 'song', 'song_id': songId, 'subsong_idx': sub, 'ext_key': '',
+      'played_at': at,
+    });
+    if (title != null) {
+      await db.execute('INSERT OR REPLACE INTO account_track_meta '
+          '(song_id, subsong_idx, ext_key, title, album_id) VALUES (?,?,?,?,?)',
+          [songId, sub, '', title, albumId]);
+    }
+  }
+
+  test('une écoute du compte absente d\'ici entre dans les récents', () async {
+    await accountPlay('u-web', 2, 500, title: 'air-duel');
+    final rows = await recents();
+    expect(rows, hasLength(1));
+    expect(rows.single['label'], 'air-duel');
+    expect(rows.single['online_id_col'], 'u-web');
+    expect(rows.single['subsong_idx'], 2);
+    expect(rows.single['file_path'], '');
+  });
+
+  test('un morceau sans NOM attend (un uuid n\'est pas un titre)', () async {
+    await accountPlay('u-anon', 0, 500);
+    expect(await recents(), isEmpty);
+  });
+
+  test('un fichier déjà joué ICI garde sa ligne locale (uuid nu ou #rang)',
+      () async {
+    await accountPlay('u-a', 0, 500, title: 'A');
+    await accountPlay('u-b', 0, 500, title: 'B');
+    for (final (id, online) in [('t1', 'u-a'), ('t2', 'u-b#3')]) {
+      await db.insert('tracks', {
+        'id': id, 'title': 'local', 'online_id': online,
+        'file_path': '/x/$id.sid', 'entry_path': '', 'subsong_idx': 0,
+        'last_played_at': 100,
+      });
+    }
+    final rows = await recents();
+    expect(rows.map((r) => r['key']), unorderedEquals(['t1', 't2']));
+  });
+
+  test('UNE entrée par album, placée par sa plus récente écoute', () async {
+    await accountPlay('u-1', 0, 300, title: 'one', albumId: 'alb');
+    await accountPlay('u-2', 0, 400, title: 'two', albumId: 'alb');
+    await accountPlay('u-2', 0, 200, title: 'two', albumId: 'alb');
+    final rows = await recents();
+    expect(rows, hasLength(1));
+    expect(rows.single['label'], 'two');
+    expect(rows.single['last_played_at'], 400);
+  });
+
+  test("un album qui a déjà son entrée locale n'est pas doublé", () async {
+    await accountPlay('u-1', 0, 300, title: 'one', albumId: 'alb');
+    await db.insert('recent_albums', {
+      'album_key': 'alb', 'meta_album': 'Alb', 'album_id': 'alb',
+      'file_path': '/x/online/c/alb/a.nsf', 'last_played_at': 10,
+    });
+    final rows = await recents();
+    expect(rows.map((r) => r['kind']), ['album']);
+  });
+
+  test('hors de la fenêtre de 90 jours: ignorée', () async {
+    await accountPlay('u-old', 0, 5, title: 'old');
+    final rows = await db.rawQuery(_recentEntriesSql(), [10, 50]);
+    expect(rows, isEmpty);
   });
 }

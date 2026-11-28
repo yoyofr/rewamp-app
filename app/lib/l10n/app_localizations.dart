@@ -8821,125 +8821,71 @@ abstract class AppLocalizations {
   /// **'No recent listens to start from'**
   String get sleepTimerNothingToPlay;
 
-  /// Release note: autoplay (∞) keeps playing related tracks after the queue ends
+  /// Release note: blind test tab in the app (daily quiz, custom blind tests)
   ///
   /// In en, this message translates to:
-  /// **'Autoplay (∞): when the queue ends, playback goes on with related tracks (same artist, group, collection).'**
-  String get releaseNotesV11Autoplay;
+  /// **'Blind test in the app: the daily quiz and your own blind tests, built from the catalogue.'**
+  String get releaseNotesV12BlindTest;
 
-  /// Release note: linked folders — play user files in place (desktop, iOS Files/iCloud, Android)
+  /// Release note: several visualizers at once in a tiled layout
   ///
   /// In en, this message translates to:
-  /// **'Linked folders: your files play where they are, without copying — desktop folders, the Files app and iCloud on iOS, any folder on Android.'**
-  String get releaseNotesV11LinkedFolders;
+  /// **'Several visualizers at once: a view made of tiles you move, add or remove by gesture, with a solo mode.'**
+  String get releaseNotesV12VizLayout;
 
-  /// Release note: "Play with…" picks the engine, SoundFont, MT-32 model or FM bank of a file/album; import WOPL/WOPN banks
+  /// Release note: richer listening statistics
   ///
   /// In en, this message translates to:
-  /// **'“Play with…”: choose the engine of a file or album, as well as its SoundFont, MT-32 model or FM bank (you can import your own WOPL/WOPN banks).'**
-  String get releaseNotesV11PlayWith;
+  /// **'Richer statistics: listening rhythm, discoveries, platforms, eras, podiums, devices and most-played demoscene groups, compared with the previous period — each value leads to a search.'**
+  String get releaseNotesV12Stats;
 
-  /// Release note: new engines (libADLMIDI, libOPNMIDI, Beatnik .rmf, ZX Spectrum .tap, Amstrad CPC .dsk, Amiga Mark II modules (mii.*))
+  /// Release note: Live — who is listening now, and account plays in Recently played
   ///
   /// In en, this message translates to:
-  /// **'New engines: MIDI on OPL3 (libADLMIDI) and OPN2/OPNA (libOPNMIDI), Beatnik .rmf, ZX Spectrum .tap tapes and Amstrad CPC .dsk disks on emulated machines, Amiga Mark II modules (mii.*).'**
-  String get releaseNotesV11NewEngines;
+  /// **'Live: who is listening right now, this hour and today; your account\'s plays appear in Recently played.'**
+  String get releaseNotesV12Live;
 
-  /// Release note: engine updates (custom libvgm fork + Namco WSG, Furnace, AtariAudio 1.27 default for .ym, libxmp for Amiga, VGM end fade)
+  /// Release note: resume a listening session on another device
   ///
   /// In en, this message translates to:
-  /// **'Engines up to date: custom VGM engine (Rewamp\'s own libvgm fork) with Namco WSG chips, Furnace, AtariAudio 1.27 (now the default for .ym), libxmp as an option for Amiga modules, adjustable end fade on VGM.'**
-  String get releaseNotesV11EngineUpdates;
+  /// **'Pick up where you left off on another device: the session follows your account.'**
+  String get releaseNotesV12Resume;
 
-  /// Release note: sleep timer
+  /// Release note: The Mod Archive data in the app
   ///
   /// In en, this message translates to:
-  /// **'Sleep timer: pick a duration, the music fades out and stops — and an empty queue fills itself.'**
-  String get releaseNotesV11Sleep;
+  /// **'The Mod Archive: its data and charts in the app.'**
+  String get releaseNotesV12ModArchive;
 
-  /// Release note: desktop keyboard shortcuts, Help tab with online docs, command line, single instance
+  /// Release note: artist country names and full-screen artist picture
   ///
   /// In en, this message translates to:
-  /// **'Desktop: keyboard shortcuts (list with ?), a Help tab linking to the online documentation, a command line (rewamp --mini --play …) and a single app instance.'**
-  String get releaseNotesV11Desktop;
+  /// **'Artists: the country spelled out in your language, and the picture full screen with a tap.'**
+  String get releaseNotesV12Artists;
 
-  /// Release note: library artists synced with the account, with artwork
+  /// Release note: nine new launch intro effects
   ///
   /// In en, this message translates to:
-  /// **'The artists in your library sync with your account, with their artwork.'**
-  String get releaseNotesV11ArtistSync;
+  /// **'Nine new launch intro effects: plasma, tunnel, neon grid, fire, moiré, metaballs, glenz, dot sphere and wobble.'**
+  String get releaseNotesV12Intro;
 
-  /// Release note: long press on a track = play now / next / last; "…" menu next to Play all, Radio, Surprise
+  /// Release note: faster linked folders, Android reads in place
   ///
   /// In en, this message translates to:
-  /// **'Long press on a track: play it now, next or last; a “…” menu next to Play all, Radio and Surprise.'**
-  String get releaseNotesV11PlayNext;
+  /// **'Faster linked folders: a quiet background scan, a refresh when you open a folder, and on Android files are read in place, without copying.'**
+  String get releaseNotesV12LinkedFolders;
 
-  /// Release note: composers tappable everywhere; title/author read from imported files
+  /// Release note: reliable crossfade/gapless across engines, albums and mono tracks
   ///
   /// In en, this message translates to:
-  /// **'Composers are tappable on every album and subsong screen; title and author are read from imported files.'**
-  String get releaseNotesV11Composers;
+  /// **'Transitions: crossfade and gapless now work from one track to the next in a queue mixing engines, albums and mono tracks.'**
+  String get releaseNotesV12Transitions;
 
-  /// Release note: album notes and videos on the album screen and in the player
+  /// Release note: fixes in 1.2
   ///
   /// In en, this message translates to:
-  /// **'Albums: notes and videos (gameplay, superplays…) on the album screen, also shown in the player alongside the track\'s own.'**
-  String get releaseNotesV11AlbumNotes;
-
-  /// Release note: Hindi added (19 languages), UI ready for right-to-left languages
-  ///
-  /// In en, this message translates to:
-  /// **'The app speaks Hindi (19 languages), and the interface is ready for right-to-left languages.'**
-  String get releaseNotesV11Hindi;
-
-  /// Release note: infinite loop armed mid-track continues through the tune loop point
-  ///
-  /// In en, this message translates to:
-  /// **'Infinite loop turned on mid-track: the tune carries on through its own loop point, and a tune without one starts over.'**
-  String get releaseNotesV11Loops;
-
-  /// Release note: visualizers — 64 voices, MIDI drum colours per instrument, 2SF notes, FM bank instrument names, fast repeated Mega Drive notes
-  ///
-  /// In en, this message translates to:
-  /// **'Visualizers: up to 64 voices in the oscilloscopes, one colour per MIDI drum instrument, notes for 2SF files, instrument names from FM banks, fast repeated notes on Mega Drive.'**
-  String get releaseNotesV11Visualizers;
-
-  /// Release note: Android TV — full-screen layout, remote (D-pad) navigation, 32-bit build
-  ///
-  /// In en, this message translates to:
-  /// **'Android TV: full-screen layout, remote navigation (arrows and OK, hold OK for the menu) and a build for 32-bit TV boxes.'**
-  String get releaseNotesV11AndroidTv;
-
-  /// Release note: CarPlay audio + Siri, crediting the original contributor Heine Kastbjerg (bstrr) — keep the name as is
-  ///
-  /// In en, this message translates to:
-  /// **'CarPlay and Siri (iPhone): your queue, your library and the catalogue on the car screen, and Siri plays the track you ask for — based on the original contribution by Heine Kastbjerg (bstrr).'**
-  String get releaseNotesV11CarPlay;
-
-  /// Release note: clear messages and banner when the server is slow or unreachable, auto reload
-  ///
-  /// In en, this message translates to:
-  /// **'Slow or unreachable server: a clear message instead of a technical error, a banner while it lasts, and screens reload on their own when it is back.'**
-  String get releaseNotesV11Network;
-
-  /// Release note: text filter on the artist page
-  ///
-  /// In en, this message translates to:
-  /// **'Artist page: a filter to find a track or an album in a long list.'**
-  String get releaseNotesV11ArtistFilter;
-
-  /// Release note: patterns visualizer for CHIPNSFX .chp songs with instrument names
-  ///
-  /// In en, this message translates to:
-  /// **'Patterns visualizer for CHIPNSFX songs (.chp, Amstrad CPC), with instrument names.'**
-  String get releaseNotesV11ChpPatterns;
-
-  /// Release note: fixes — SSF refused, silent WonderSwan, multi-archive albums, folder listed as an album track, projectM presets after closing the player
-  ///
-  /// In en, this message translates to:
-  /// **'Fixed: some SSF files refused, silent WonderSwan rips, incomplete albums split over several archives, a failing entry in some albums (a folder listed as a track), and projectM presets after closing the player.'**
-  String get releaseNotesV11Fixes;
+  /// **'Fixed: account sync and playlist creation on Android 13 and earlier, archives downloaded again for nothing, tags on album and subsong screens, silent KSS tracks skipped.'**
+  String get releaseNotesV12Fixes;
 
   /// Settings (macOS): rendering engine choice (Impeller / Skia)
   ///
@@ -9006,6 +8952,1170 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Original contribution: Heine Kastbjerg (bstrr)'**
   String get settingsCarPlayCreditSubtitle;
+
+  /// No description provided for @liveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get liveTitle;
+
+  /// No description provided for @livePill.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} online} other{{count} online}}'**
+  String livePill(int count);
+
+  /// No description provided for @liveSubOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} person on Rewamp right now} other{{count} people on Rewamp right now}}'**
+  String liveSubOnline(int count);
+
+  /// No description provided for @liveSubListening.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} listening} other{{count} listening}}'**
+  String liveSubListening(int count);
+
+  /// No description provided for @liveBucketNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing now'**
+  String get liveBucketNow;
+
+  /// No description provided for @liveBucketHour.
+  ///
+  /// In en, this message translates to:
+  /// **'This hour'**
+  String get liveBucketHour;
+
+  /// No description provided for @liveBucketToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier today'**
+  String get liveBucketToday;
+
+  /// No description provided for @liveNListening.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} listening} other{{count} listening}}'**
+  String liveNListening(int count);
+
+  /// No description provided for @liveNPlays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} play} other{{count} plays}}'**
+  String liveNPlays(int count);
+
+  /// No description provided for @liveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show yet.'**
+  String get liveEmpty;
+
+  /// No description provided for @livePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous: tracks only, never who is listening.'**
+  String get livePrivacy;
+
+  /// No description provided for @liveUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet.'**
+  String get liveUnavailable;
+
+  /// No description provided for @settingsShareListeningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my plays in Live'**
+  String get settingsShareListeningTitle;
+
+  /// No description provided for @settingsShareListeningSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plays still count for your stats and the charts; they are just never listed in Live.'**
+  String get settingsShareListeningSubtitle;
+
+  /// No description provided for @shortcutVizInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the track and preset names'**
+  String get shortcutVizInfo;
+
+  /// No description provided for @handoffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up where you left off'**
+  String get handoffTitle;
+
+  /// No description provided for @handoffResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume here'**
+  String get handoffResume;
+
+  /// No description provided for @handoffDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get handoffDismiss;
+
+  /// No description provided for @handoffGone.
+  ///
+  /// In en, this message translates to:
+  /// **'These tracks are no longer available.'**
+  String get handoffGone;
+
+  /// No description provided for @statsRhythm.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening rhythm'**
+  String get statsRhythm;
+
+  /// No description provided for @statsFavHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite hour'**
+  String get statsFavHour;
+
+  /// No description provided for @statsFavDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite day'**
+  String get statsFavDay;
+
+  /// No description provided for @statsRecordDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Record day'**
+  String get statsRecordDay;
+
+  /// No description provided for @statsStreakCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get statsStreakCurrent;
+
+  /// No description provided for @statsStreakLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest streak'**
+  String get statsStreakLongest;
+
+  /// No description provided for @statsDayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} day} other{{count} days}}'**
+  String statsDayCount(int count);
+
+  /// No description provided for @statsDiscovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Discoveries'**
+  String get statsDiscovery;
+
+  /// No description provided for @statsNewTracks.
+  ///
+  /// In en, this message translates to:
+  /// **'New tracks'**
+  String get statsNewTracks;
+
+  /// No description provided for @statsNewArtists.
+  ///
+  /// In en, this message translates to:
+  /// **'New artists'**
+  String get statsNewArtists;
+
+  /// No description provided for @statsNewAlbums.
+  ///
+  /// In en, this message translates to:
+  /// **'New albums'**
+  String get statsNewAlbums;
+
+  /// No description provided for @statsDiscoveryShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays on new tracks'**
+  String get statsDiscoveryShare;
+
+  /// No description provided for @statsByPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'By platform'**
+  String get statsByPlatform;
+
+  /// No description provided for @statsVsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'vs the previous period'**
+  String get statsVsPrevious;
+
+  /// No description provided for @statsHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'How you listen'**
+  String get statsHabits;
+
+  /// No description provided for @statsAvgPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Average play'**
+  String get statsAvgPlay;
+
+  /// No description provided for @statsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Played to the end'**
+  String get statsCompleted;
+
+  /// No description provided for @statsOnRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'On repeat'**
+  String get statsOnRepeat;
+
+  /// No description provided for @statsTop10Share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of your top 10 artists'**
+  String get statsTop10Share;
+
+  /// No description provided for @statsByEra.
+  ///
+  /// In en, this message translates to:
+  /// **'By era'**
+  String get statsByEra;
+
+  /// No description provided for @statsByDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'By device'**
+  String get statsByDevice;
+
+  /// No description provided for @statsPodiumPlays.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays of award-winning tracks'**
+  String get statsPodiumPlays;
+
+  /// No description provided for @liveOnlyYou.
+  ///
+  /// In en, this message translates to:
+  /// **'that\'s you'**
+  String get liveOnlyYou;
+
+  /// No description provided for @liveIncludingYou.
+  ///
+  /// In en, this message translates to:
+  /// **'including you'**
+  String get liveIncludingYou;
+
+  /// No description provided for @vizLayoutSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only this visualizer'**
+  String get vizLayoutSolo;
+
+  /// No description provided for @vizLayoutShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all visualizers'**
+  String get vizLayoutShowAll;
+
+  /// No description provided for @settingsVizLayoutReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset visualizer layout'**
+  String get settingsVizLayoutReset;
+
+  /// No description provided for @settingsVizLayoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine several visualizers: drag a visualizer button onto the view. Press and hold a visualizer to move it, drag it out of the view to remove it.'**
+  String get settingsVizLayoutHint;
+
+  /// No description provided for @quizTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blind test'**
+  String get quizTitle;
+
+  /// No description provided for @quizPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get quizPlay;
+
+  /// No description provided for @quizStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get quizStart;
+
+  /// No description provided for @quizNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get quizNext;
+
+  /// No description provided for @quizSeeResult.
+  ///
+  /// In en, this message translates to:
+  /// **'See the result'**
+  String get quizSeeResult;
+
+  /// Blind test (quiz) — from webapp/lang quiz.rules.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} clips. You have {seconds} s per clip: the faster you answer, the more points. Keys 1 to 4 answer, Enter moves on.'**
+  String quizRules(int count, int seconds);
+
+  /// Blind test (quiz) — from webapp/lang quiz.introShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} clips of {seconds} s, four answers each. The faster you answer, the more you score.'**
+  String quizIntroShort(int count, int seconds);
+
+  /// No description provided for @quizSeriesGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Retro gaming'**
+  String get quizSeriesGames;
+
+  /// No description provided for @quizSeriesScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Demoscene & trackers'**
+  String get quizSeriesScene;
+
+  /// No description provided for @quizSeriesMicro8.
+  ///
+  /// In en, this message translates to:
+  /// **'8-bit computers'**
+  String get quizSeriesMicro8;
+
+  /// No description provided for @quizSeriesMicro16.
+  ///
+  /// In en, this message translates to:
+  /// **'16-bit computers'**
+  String get quizSeriesMicro16;
+
+  /// No description provided for @quizSeriesHintGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Consoles and arcade: name the game'**
+  String get quizSeriesHintGames;
+
+  /// No description provided for @quizSeriesHintScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Prize-winning tunes from demo parties: name the tune, its composer or the demo'**
+  String get quizSeriesHintScene;
+
+  /// No description provided for @quizSeriesHintMicro8.
+  ///
+  /// In en, this message translates to:
+  /// **'C64, Atari XL, ZX Spectrum: name the tune or its composer'**
+  String get quizSeriesHintMicro8;
+
+  /// No description provided for @quizSeriesHintMicro16.
+  ///
+  /// In en, this message translates to:
+  /// **'Atari ST and Amiga: name the game, the tune or its composer'**
+  String get quizSeriesHintMicro16;
+
+  /// No description provided for @quizNoStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a daily series to start your stats.'**
+  String get quizNoStats;
+
+  /// Blind test (quiz) — from webapp/lang quiz.stGood.
+  ///
+  /// In en, this message translates to:
+  /// **'correct answers ({correct} / {total})'**
+  String quizStGood(int correct, int total);
+
+  /// No description provided for @quizStPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'points'**
+  String get quizStPoints;
+
+  /// No description provided for @quizStDone.
+  ///
+  /// In en, this message translates to:
+  /// **'daily series played'**
+  String get quizStDone;
+
+  /// Blind test (quiz) — from webapp/lang quiz.stStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'day streak (best: {best})'**
+  String quizStStreak(int best);
+
+  /// No description provided for @quizStPerfect.
+  ///
+  /// In en, this message translates to:
+  /// **'perfect games'**
+  String get quizStPerfect;
+
+  /// Blind test (quiz) — from webapp/lang quiz.nGames.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} game} other{{count} games}}'**
+  String quizNGames(int count);
+
+  /// No description provided for @quizPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the clips…'**
+  String get quizPreparing;
+
+  /// Blind test (quiz) — from webapp/lang quiz.prepStep.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total} · {mb} MB'**
+  String quizPrepStep(int done, int total, String mb);
+
+  /// No description provided for @quizJudgeFail.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not answer.'**
+  String get quizJudgeFail;
+
+  /// No description provided for @quizRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get quizRetry;
+
+  /// No description provided for @quizRankedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This game counts on the leaderboard.'**
+  String get quizRankedNote;
+
+  /// No description provided for @quizUnranked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ranked: this series was not judged by the server.'**
+  String get quizUnranked;
+
+  /// No description provided for @quizToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get quizToday;
+
+  /// No description provided for @quizBackToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get quizBackToday;
+
+  /// Blind test (quiz) — from webapp/lang quiz.num.
+  ///
+  /// In en, this message translates to:
+  /// **'#{number}'**
+  String quizNum(int number);
+
+  /// No description provided for @quizPrevDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get quizPrevDay;
+
+  /// No description provided for @quizNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get quizNextDay;
+
+  /// Blind test (quiz) — from webapp/lang quiz.dayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total} played'**
+  String quizDayDone(int done, int total);
+
+  /// Blind test (quiz) — from webapp/lang quiz.rankOf.
+  ///
+  /// In en, this message translates to:
+  /// **'rank {rank} of {players}'**
+  String quizRankOf(int rank, int players);
+
+  /// Blind test (quiz) — from webapp/lang quiz.crowd.
+  ///
+  /// In en, this message translates to:
+  /// **'{players, plural, one{{players} player · avg {pct} %} other{{players} players · avg {pct} %}}'**
+  String quizCrowd(int players, int pct);
+
+  /// No description provided for @quizBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get quizBoard;
+
+  /// No description provided for @quizTabToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get quizTabToday;
+
+  /// No description provided for @quizTabDay.
+  ///
+  /// In en, this message translates to:
+  /// **'That day'**
+  String get quizTabDay;
+
+  /// No description provided for @quizTabWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get quizTabWeek;
+
+  /// No description provided for @quizTabAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get quizTabAll;
+
+  /// No description provided for @quizBoardSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The leaderboard is coming soon.'**
+  String get quizBoardSoon;
+
+  /// No description provided for @quizBoardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has played yet. Be the first!'**
+  String get quizBoardEmpty;
+
+  /// Blind test (quiz) — from webapp/lang quiz.boardFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'{players, plural, one{{players} player · average {pct} %} other{{players} players · average {pct} %}}'**
+  String quizBoardFoot(int players, int pct);
+
+  /// Blind test (quiz) — from webapp/lang quiz.betterThan.
+  ///
+  /// In en, this message translates to:
+  /// **'you beat {pct} % of players'**
+  String quizBetterThan(int pct);
+
+  /// No description provided for @quizAnonPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous player'**
+  String get quizAnonPlayer;
+
+  /// No description provided for @quizYou.
+  ///
+  /// In en, this message translates to:
+  /// **'(you)'**
+  String get quizYou;
+
+  /// Blind test (quiz) — anonymous player: the rank they WOULD hold on the public leaderboard (server mig 318).
+  ///
+  /// In en, this message translates to:
+  /// **'You would be #{rank}. Sign in to enter the leaderboard.'**
+  String quizShadowRank(int rank);
+
+  /// No description provided for @quizSignInBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to appear on the leaderboard.'**
+  String get quizSignInBoard;
+
+  /// No description provided for @quizMyStats.
+  ///
+  /// In en, this message translates to:
+  /// **'My results'**
+  String get quizMyStats;
+
+  /// No description provided for @quizTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get quizTraining;
+
+  /// No description provided for @quizTrainingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A random draw in the theme you pick. Nothing is recorded.'**
+  String get quizTrainingHint;
+
+  /// Blind test (quiz) — from webapp/lang quiz.daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily series #{number}'**
+  String quizDaily(int number);
+
+  /// No description provided for @quizFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free play'**
+  String get quizFree;
+
+  /// No description provided for @quizAllSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'All series'**
+  String get quizAllSeries;
+
+  /// No description provided for @quizAskAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Which game or album is this from?'**
+  String get quizAskAlbum;
+
+  /// No description provided for @quizAskArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Who composed this?'**
+  String get quizAskArtist;
+
+  /// No description provided for @quizAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this tune?'**
+  String get quizAskTitle;
+
+  /// No description provided for @quizAskProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Which demo is this the soundtrack of?'**
+  String get quizAskProduction;
+
+  /// Blind test (quiz) — from webapp/lang quiz.right.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct! +{points}'**
+  String quizRight(int points);
+
+  /// No description provided for @quizWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong'**
+  String get quizWrong;
+
+  /// No description provided for @quizTimeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up'**
+  String get quizTimeUp;
+
+  /// No description provided for @quizPts.
+  ///
+  /// In en, this message translates to:
+  /// **'pts'**
+  String get quizPts;
+
+  /// Blind test (quiz) — from webapp/lang quiz.score.
+  ///
+  /// In en, this message translates to:
+  /// **'{correct} / {total} correct'**
+  String quizScore(int correct, int total);
+
+  /// No description provided for @quizAlreadyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Already played: this score is the one that counts.'**
+  String get quizAlreadyDone;
+
+  /// No description provided for @quizPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again (practice)'**
+  String get quizPractice;
+
+  /// No description provided for @quizPracticeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice run: the score of your first attempt is kept.'**
+  String get quizPracticeNote;
+
+  /// No description provided for @quizShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get quizShare;
+
+  /// No description provided for @quizCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Result copied'**
+  String get quizCopied;
+
+  /// No description provided for @quizSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip unavailable, skipped'**
+  String get quizSkipped;
+
+  /// No description provided for @quizTooFew.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough playable clips for this series right now.'**
+  String get quizTooFew;
+
+  /// No description provided for @quizSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to keep your scores on your account, across devices.'**
+  String get quizSignInHint;
+
+  /// Blind test (quiz) — from webapp/lang quiz.nudge.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s blind test: {count} series left to play'**
+  String quizNudge(int count);
+
+  /// No description provided for @quizSetHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder on Home'**
+  String get quizSetHome;
+
+  /// No description provided for @quizSetHomeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A small link on the Home page while a daily series is left to play. The Blind test entry stays in the navigation bar.'**
+  String get quizSetHomeHelp;
+
+  /// No description provided for @quizPrevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get quizPrevMonth;
+
+  /// No description provided for @quizNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get quizNextMonth;
+
+  /// No description provided for @quizCalAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything played this month'**
+  String get quizCalAllDone;
+
+  /// Blind test (quiz) — from webapp/lang quiz.calTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} series left to play this month'**
+  String quizCalTodo(int count);
+
+  /// No description provided for @quizLegendTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'to play'**
+  String get quizLegendTodo;
+
+  /// No description provided for @quizLegendDone.
+  ///
+  /// In en, this message translates to:
+  /// **'played (score)'**
+  String get quizLegendDone;
+
+  /// No description provided for @quizCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom quiz'**
+  String get quizCustom;
+
+  /// No description provided for @quizCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the series, platform, years and question types, then share the link: same quiz for everyone.'**
+  String get quizCustomHint;
+
+  /// No description provided for @quizCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the quiz'**
+  String get quizCreate;
+
+  /// No description provided for @quizAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Another draw'**
+  String get quizAnother;
+
+  /// No description provided for @quizEditCriteria.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the criteria'**
+  String get quizEditCriteria;
+
+  /// No description provided for @quizWholeCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole catalogue'**
+  String get quizWholeCatalogue;
+
+  /// No description provided for @quizPodiumOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Prize-winning tunes only'**
+  String get quizPodiumOnly;
+
+  /// No description provided for @quizAnyPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'None ticked = any platform.'**
+  String get quizAnyPlatform;
+
+  /// No description provided for @quizFSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Series'**
+  String get quizFSeries;
+
+  /// No description provided for @quizFSeriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'None ticked = the whole catalogue.'**
+  String get quizFSeriesHint;
+
+  /// No description provided for @quizFPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platforms'**
+  String get quizFPlatform;
+
+  /// No description provided for @quizFYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get quizFYears;
+
+  /// No description provided for @quizFPodium.
+  ///
+  /// In en, this message translates to:
+  /// **'Competitions'**
+  String get quizFPodium;
+
+  /// No description provided for @quizFKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get quizFKinds;
+
+  /// No description provided for @quizFLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get quizFLength;
+
+  /// No description provided for @quizKindNameAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Game or album'**
+  String get quizKindNameAlbum;
+
+  /// No description provided for @quizKindNameArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Composer'**
+  String get quizKindNameArtist;
+
+  /// No description provided for @quizKindNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tune'**
+  String get quizKindNameTitle;
+
+  /// No description provided for @quizKindNameProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo'**
+  String get quizKindNameProduction;
+
+  /// Blind test (quiz) — from webapp/lang quiz.nClips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} clips'**
+  String quizNClips(int count);
+
+  /// No description provided for @quizFCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Or pick collections one by one'**
+  String get quizFCollections;
+
+  /// No description provided for @quizPickArtists.
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get quizPickArtists;
+
+  /// No description provided for @quizPickAlbums.
+  ///
+  /// In en, this message translates to:
+  /// **'Games / albums'**
+  String get quizPickAlbums;
+
+  /// No description provided for @quizPickGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get quizPickGroups;
+
+  /// No description provided for @quizPickParties.
+  ///
+  /// In en, this message translates to:
+  /// **'Parties'**
+  String get quizPickParties;
+
+  /// No description provided for @quizPickChips.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound chips'**
+  String get quizPickChips;
+
+  /// No description provided for @quizPickPublishers.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishers'**
+  String get quizPickPublishers;
+
+  /// No description provided for @quizPickGenres.
+  ///
+  /// In en, this message translates to:
+  /// **'Game genres'**
+  String get quizPickGenres;
+
+  /// No description provided for @quizPickSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search… (Enter adds all)'**
+  String get quizPickSearch;
+
+  /// Blind test (quiz) — from webapp/lang quiz.pickAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added: {count}'**
+  String quizPickAdded(int count);
+
+  /// Blind test (quiz) — from webapp/lang quiz.pickCapped.
+  ///
+  /// In en, this message translates to:
+  /// **'limit of {max} per list reached'**
+  String quizPickCapped(int max);
+
+  /// No description provided for @quizPickNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get quizPickNone;
+
+  /// No description provided for @quizPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Within a list: any of them. Between lists: all must match. Chosen albums are added as they are.'**
+  String get quizPickHint;
+
+  /// No description provided for @quizCounting.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting…'**
+  String get quizCounting;
+
+  /// Blind test (quiz) — from webapp/lang quiz.poolSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tunes match: plenty of depth. The quiz draws from the most played.'**
+  String quizPoolSize(int count);
+
+  /// Blind test (quiz) — from webapp/lang quiz.poolThin.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} tunes match: little depth, the same clips will come back often.'**
+  String quizPoolThin(int count);
+
+  /// Blind test (quiz) — from webapp/lang quiz.tooNarrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tunes match: not enough for a quiz.'**
+  String quizTooNarrow(int count);
+
+  /// No description provided for @quizTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many combinations: shorten the lists (12 combinations at most).'**
+  String get quizTooMany;
+
+  /// No description provided for @quizSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get quizSave;
+
+  /// No description provided for @quizQuizName.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz name'**
+  String get quizQuizName;
+
+  /// Blind test (quiz) — from webapp/lang quiz.savedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as “{name}”'**
+  String quizSavedAs(String name);
+
+  /// No description provided for @quizSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz saved'**
+  String get quizSavedToast;
+
+  /// No description provided for @quizShareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the link'**
+  String get quizShareLink;
+
+  /// No description provided for @quizLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get quizLinkCopied;
+
+  /// No description provided for @quizMyQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'My quizzes'**
+  String get quizMyQuizzes;
+
+  /// No description provided for @quizRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get quizRemove;
+
+  /// No description provided for @quizFSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Download size'**
+  String get quizFSize;
+
+  /// No description provided for @quizFSizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest download allowed per clip (file or game archive). Heavier tracks are left out.'**
+  String get quizFSizeHint;
+
+  /// Blind test (quiz) — from webapp/lang quiz.sizeMax.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB max per clip'**
+  String quizSizeMax(int size);
+
+  /// No description provided for @quizSizeNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get quizSizeNoLimit;
+
+  /// Blind test (quiz) — from webapp/lang quiz.sizeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This quiz downloads {mb} MB for {count} clips. Everything is loaded before the first question.'**
+  String quizSizeConfirm(int count, String mb);
+
+  /// Blind test (quiz) — from webapp/lang quiz.sizeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Size unknown for one clip: it will be weighed while loading.} other{Size unknown for {count} clips: it will be weighed while loading.}}'**
+  String quizSizeUnknown(int count);
+
+  /// No description provided for @quizMbUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'MB'**
+  String get quizMbUnit;
+
+  /// No description provided for @quizMakeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a blind test'**
+  String get quizMakeTitle;
+
+  /// Tag-category card/label: music genres (music-genre tags)
+  ///
+  /// In en, this message translates to:
+  /// **'Music genres'**
+  String get searchCategoryMusicGenre;
+
+  /// Tag-category card/label: genre of the game a tune comes from (game-genre tags)
+  ///
+  /// In en, this message translates to:
+  /// **'Game genres'**
+  String get searchCategoryGameGenre;
+
+  /// Info panel: artist(s) whose credit is only guessed
+  ///
+  /// In en, this message translates to:
+  /// **'Probable attribution: {names}'**
+  String songGuessedArtists(String names);
+
+  /// Info panel: explains a guessed credit
+  ///
+  /// In en, this message translates to:
+  /// **'Deduced by The Mod Archive from the file name or the module\'s texts.'**
+  String get songGuessedArtistsNote;
+
+  /// Artist badge: rank in The Mod Archive's artist chart (brand name kept)
+  ///
+  /// In en, this message translates to:
+  /// **'No. {rank} on The Mod Archive'**
+  String modarchiveChartRank(int rank);
+
+  /// No description provided for @modarchiveDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} download} other{{count} downloads}}'**
+  String modarchiveDownloads(int count);
+
+  /// How many members favoured the module
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} favourite} other{{count} favourites}}'**
+  String modarchiveFavoured(int count);
+
+  /// Members' rating out of 10
+  ///
+  /// In en, this message translates to:
+  /// **'Members: {rating}/10'**
+  String modarchiveMemberRating(String rating);
+
+  /// Critics' rating out of 10
+  ///
+  /// In en, this message translates to:
+  /// **'Critics: {rating}/10'**
+  String modarchiveReviewerRating(String rating);
+
+  /// No description provided for @modarchiveReviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} review} other{{count} reviews}}'**
+  String modarchiveReviewCount(int count);
+
+  /// The module was featured by The Mod Archive's staff
+  ///
+  /// In en, this message translates to:
+  /// **'Featured by the site\'s team'**
+  String get modarchiveFeatured;
+
+  /// No description provided for @modarchiveLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence: {license}'**
+  String modarchiveLicense(String license);
 }
 
 class _AppLocalizationsDelegate

@@ -14,6 +14,7 @@ import 'podium_badge.dart';
 import 'competition_screen.dart' show podiumColor;
 import 'min_subsong.dart';
 import 'rewamp_db.dart';
+import 'song_tag_chips.dart';
 import 'sync_service.dart';
 import 'user_settings.dart';
 import 'scrolling_text.dart';
@@ -92,6 +93,23 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
 
   // Metadata
   AlbumDetails? _details;
+  /// Tags de la 1re piste (get_song_context), pour les catégories que les
+  /// détails d'album ne portent pas.
+  Map<String, List<String>> _songTags = const {};
+
+  /// Les détails d'album font AUTORITÉ sur leurs quatre catégories, la piste
+  /// complète le reste.
+  Map<String, List<String>> _albumTags(AlbumDetails d) => {
+        if (d.developerNames.isNotEmpty) 'developer': d.developerNames,
+        if (d.publisherNames.isNotEmpty) 'publisher': d.publisherNames,
+        if (d.genres.isNotEmpty) 'game-genre': d.genres,
+        if (d.chipNames.isNotEmpty) 'chip': d.chipNames,
+        for (final e in _songTags.entries)
+          if (!const {'developer', 'publisher', 'game-genre', 'chip'}
+                  .contains(e.key) &&
+              e.value.isNotEmpty)
+            e.key: e.value,
+      };
   bool _detailsLoading = true;
   // Artist override from M3U header (joshw containers) — supersedes server data.
   List<String>? _m3uArtistNames;
@@ -276,11 +294,17 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
     final containerId = _isContainerAlbum
         ? catalogueSongId(_containerRow?.songId)
         : null;
-    if (containerId != null) {
-      RewampDb.getSongContext(containerId).then((c) {
-        if (mounted && c != null && c.subsongScores.isNotEmpty) {
-          setState(() => _subsongScores = c.subsongScores);
-        }
+    final tagsFrom = containerId ??
+        (_tracks.isNotEmpty ? catalogueSongId(_tracks.first.songId) : null);
+    if (tagsFrom != null) {
+      RewampDb.getSongContext(tagsFrom).then((c) {
+        if (!mounted || c == null) return;
+        setState(() {
+          _songTags = c.tags;
+          if (containerId != null && c.subsongScores.isNotEmpty) {
+            _subsongScores = c.subsongScores;
+          }
+        });
       });
     }
     // Fallback: server returned nothing usable but the album is on disk (e.g. a
@@ -534,7 +558,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
           // un téléchargement complet quand l'album avait été remplacé côté
           // serveur, avant même d'afficher quoi que ce soit. L'extraction et
           // sa détection de péremption appartiennent au PLAY.
-          if (container.subsongs.isNotEmpty) {
+          if (RewampDb.hasServerTracklist(container)) {
             final dir =
                 p.dirname(await RewampDb.localPath(container));
             final rows =
@@ -558,7 +582,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
           return;
         }
         // Server tracklist known → show the subsongs now (pre-download preview).
-        if (container.subsongs.isNotEmpty) {
+        if (RewampDb.hasServerTracklist(container)) {
           final preview = RewampDb.subsongRowsFromServer(container);
           setState(() {
             _tracks..clear()..addAll(preview);
@@ -1763,35 +1787,28 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
               ),
             ],
 
-            // Chip names — the album's `chip` tags. Tap lists everything that
-            // carries the same tag, as from the track options sheet.
-            if (d.chipNames.isNotEmpty) ...[
+            // Tags de l'album: développeur, éditeur, puces et genres de jeu
+            // viennent des DÉTAILS (get_album_details); le reste (origine,
+            // party, année…) des tags de sa 1re piste, qui reprennent ceux de
+            // l'album. Les groupes n'y sont pas: ils varient d'une piste à
+            // l'autre. Tap = tout ce qui porte ce tag, dans sa catégorie.
+            if (_albumTags(d).isNotEmpty) ...[
               const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: d.chipNames
-                    .map((c) => ActionChip(
-                          label: Text(c,
-                              style: const TextStyle(fontSize: 12)),
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          padding:
-                              const EdgeInsets.symmetric(horizontal: 4),
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => BrowseResultsScreen(
-                                label:         c,
-                                tags:          [c],
-                                tagCategories: const ['chip'],
-                                showFilter:    true,
-                                onTap:         widget.onTap,
-                                onPlayAlbum:   widget.onPlayAlbum,
-                              ),
-                            ),
-                          ),
-                        ))
-                    .toList(),
+              SongTagChips(
+                tags: _albumTags(d),
+                skip: const {'group'},
+                onTag: (name, cat) => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => BrowseResultsScreen(
+                      label:         name,
+                      tags:          [name],
+                      tagCategories: [cat],
+                      showFilter:    true,
+                      onTap:         widget.onTap,
+                      onPlayAlbum:   widget.onPlayAlbum,
+                    ),
+                  ),
+                ),
               ),
             ],
 

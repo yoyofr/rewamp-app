@@ -24,7 +24,11 @@ import 'viz_platform_view.dart';
 /// falls back to a Dart CustomPaint where the GPU path is unavailable.
 class NotesScopeWidget extends StatefulWidget {
   final RewampAudio audio;
-  const NotesScopeWidget({super.key, required this.audio});
+  /// Tuile d'une disposition (viz_gl_ownership.dart): l'hôte tient la texture
+  /// et le rendu, ce widget ne garde que réglages, gestes et habillages.
+  final bool hosted;
+
+  const NotesScopeWidget({super.key, required this.audio, this.hosted = false});
 
   @override
   State<NotesScopeWidget> createState() => _NotesScopeWidgetState();
@@ -142,7 +146,7 @@ class _NotesScopeWidgetState extends State<NotesScopeWidget>
     // margin — it does NOT scale with the surface height the way the pattern
     // grid does. Request it explicitly so switching from the pattern viz sets
     // the right lead instead of inheriting the pattern's larger one.
-    widget.audio.setLookaheadSeconds(2.0);   // 1.5s window + margin
+    vizSetLookahead(widget.audio, this, widget.hosted, 2.0);   // 1.5s window + margin
     _pushStyle();
     UserSettings.instance.addListener(_onSettings);
     if (!widget.audio.vizGpuAvailable) {
@@ -366,6 +370,13 @@ class _NotesScopeWidgetState extends State<NotesScopeWidget>
   }
 
   void _initGpu(Size physicalSize) {
+    if (widget.hosted) {
+      if (!mounted) return;
+      if (physicalSize != _gpuSize || _gpuTextureId < 0) {
+        setState(() { _gpuTextureId = kVizHostedTextureId; _gpuSize = physicalSize; });
+      }
+      return;
+    }
     if (!widget.audio.vizGpuAvailable) return;
     if (physicalSize == _gpuSize && _gpuTextureId >= 0) return;
     if (_gpuTextureId >= 0) {
@@ -380,7 +391,7 @@ class _NotesScopeWidgetState extends State<NotesScopeWidget>
   void _onTick(Duration elapsed) {
     // Lecteur en pause et rien qui bouge: on ne redessine pas (voir
     // src/rewamp_viz_idle.h). Le réveil vient du `build` et des gestes.
-    if (!widget.audio.vizFrameDue) return;
+    if (!(!widget.hosted && widget.audio.vizFrameDue)) return;
     if (widget.audio.vizGpuAvailable) {
       if (_gpuTextureId >= 0) {
         // Frame-grid timestamp → native scroll clock (kills wall-clock jitter).
@@ -399,6 +410,7 @@ class _NotesScopeWidgetState extends State<NotesScopeWidget>
 
   @override
   void dispose() {
+    if (widget.hosted) vizDropLookahead(widget.audio, this);
     // Look-ahead release is owned by VizSelectorWidget, not cleared here:
     // switching to the pattern viz sets its own lead before this dispose runs,
     // and clearing here would clobber it (see PatternScopeWidget.dispose).
@@ -409,7 +421,7 @@ class _NotesScopeWidgetState extends State<NotesScopeWidget>
     // tearing it down here made the next one rebuild it from scratch (context,
     // buffers, shaders, Metal pipeline) — the delay after tapping a viz button.
     // VizSelectorWidget owns the teardown while it is on screen.
-    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector) {
+    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector && !widget.hosted) {
       widget.audio.vizUnregister();
     }
     final p = _buf;
@@ -425,6 +437,7 @@ class _NotesScopeWidgetState extends State<NotesScopeWidget>
     // devices. iOS/macOS keep the Flutter Texture path.
     if (!kIsWeb &&
         Platform.isAndroid &&
+        !widget.hosted &&
         widget.audio.vizGpuAvailable &&
         !kVizForceTextureOnAndroid) {
       return _wrapGestures(const RewampVizPlatformView(mode: 2));
@@ -440,7 +453,7 @@ class _NotesScopeWidgetState extends State<NotesScopeWidget>
         if (_gpuTextureId >= 0) {
           return SizedBox(
             width: double.infinity, height: double.infinity,
-            child: Texture(textureId: _gpuTextureId),
+            child: (widget.hosted ? kVizHostedFill : Texture(textureId: _gpuTextureId)),
           );
         }
         return const SizedBox.expand();

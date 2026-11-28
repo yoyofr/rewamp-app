@@ -63,7 +63,13 @@ typedef struct {
     int                       ringFill;     // frames currently buffered
     float*                    stepBuf;      // scratch for one decode step (producer only)
     int                       stepBufCap;   // frames (a little above DS_STEP_FRAMES)
-    int                       channels;
+    int                       channels;     // RING / output: always 2 (stereo)
+    // The DECODER's own channel count. The ring is always stereo (like it is
+    // always DS_RING_RATE) so a relay never depends on the next track's
+    // layout: ds_decode duplicates mono, keeps the first two of more.
+    int                       decChannels;
+    float*                    chBuf;        // decoder-layout scratch when decChannels != channels
+    size_t                    chBufCap;     // frames
     int64_t                   producerPos;  // frames decoded so far
     int                       eof;          // decoder reached end
 

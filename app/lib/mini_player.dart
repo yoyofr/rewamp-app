@@ -224,6 +224,61 @@ class _TitleBlock extends StatelessWidget {
   }
 }
 
+/// « 1:23 / 3:45 » en tout petit, à DROITE du titre et sur sa ligne: la dalle
+/// n'a aucune hauteur à donner (budget 51/52 px, voir plus bas), elle a de la
+/// largeur. Masqué quand le bloc pochette+titre est trop étroit pour le céder
+/// (téléphone étroit, panneau latéral réduit) — le titre passe d'abord.
+///
+/// Écoute le TICK du contrôleur, comme la fine barre de progression: ce sont
+/// les deux seuls abonnés de la dalle à la position.
+class _MiniTime extends StatelessWidget {
+  final PlayerController controller;
+  const _MiniTime({required this.controller});
+
+  /// Sous cette largeur d'écran, le titre garde toute la place.
+  static const double _kMinScreenWidth = 380;
+
+  static String _fmt(double s) {
+    final t = s.isFinite && s > 0 ? s.toInt() : 0;
+    return '${t ~/ 60}:${(t % 60).toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width < _kMinScreenWidth) {
+      return const SizedBox.shrink();
+    }
+    final cs = Theme.of(context).colorScheme;
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (_, __) {
+        if (!controller.hasFile) return const SizedBox.shrink();
+        // Boucle infinie: la durée est celle d'UNE passe, pas une fin (même
+        // règle que le lecteur plein écran).
+        final infinite = controller.effectiveForceLoopMode == 'infinite';
+        final total = controller.duration > 0
+            ? _fmt(controller.duration)
+            : (infinite ? '∞' : '--:--');
+        return Padding(
+          padding: const EdgeInsetsDirectional.only(start: 8),
+          child: ltrMedia(Text(
+            '${_fmt(controller.position)} / $total',
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 10,
+              height: 1.1,
+              color: cs.onSurface.withValues(alpha: 0.6),
+              // Chiffres à chasse fixe: le libellé ne tremble pas à chaque
+              // seconde et le titre ne se décale pas.
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          )),
+        );
+      },
+    );
+  }
+}
+
 class _MiniPlayerBar extends StatelessWidget {
   final PlayerController controller;
   final VoidCallback onTap;
@@ -440,9 +495,25 @@ class _MiniPlayerBar extends StatelessWidget {
                               engine: controller.audio.backendName,
                             ),
                             const SizedBox(width: 12),
+                            // Hauteur de la VIGNETTE, pas celle du texte: deux
+                            // lignes valent ~36 px à l'échelle 1, mais une
+                            // police système agrandie (Android) les portait à
+                            // 39 et la dalle débordait de son budget (« A
+                            // RenderFlex overflowed by 1.00 pixels »). Le
+                            // texte centré est rogné plutôt que de pousser.
                             Expanded(
-                              child: _TitleBlock(controller: controller),
+                              child: SizedBox(
+                                height: 38,
+                                child: ClipRect(
+                                  child: OverflowBox(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    maxHeight: double.infinity,
+                                    child: _TitleBlock(controller: controller),
+                                  ),
+                                ),
+                              ),
                             ),
+                            _MiniTime(controller: controller),
                           ]),
                           // ⚠️ BUDGET DE HAUTEUR: la dalle est posée dans un
                           // `Positioned(height: _kMiniPlayerHeight)` de 52 px —

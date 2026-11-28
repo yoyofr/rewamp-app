@@ -112,6 +112,7 @@ static void* sv_thread_main(void*) {
         case 4:  err = rewamp_patternviz_init(g_sv_w, g_sv_h); break;
         case 5:  err = rewamp_spectrum_init(g_sv_w, g_sv_h);   break;
         case 6:  err = rewamp_pianoviz_init(g_sv_w, g_sv_h);   break;
+        case 100: err = rewamp_viz_layout_init(g_sv_w, g_sv_h); break;
         default: err = rewamp_viz_init(g_sv_w, g_sv_h);     break;
     }
     g_sv_ok.store(err == 0 ? 1 : -1);
@@ -160,6 +161,7 @@ static void* sv_thread_main(void*) {
             case 4:  rewamp_patternviz_render(); break;
             case 5:  rewamp_spectrum_render();   break;
             case 6:  rewamp_pianoviz_render();   break;
+            case 100: rewamp_viz_render_layout(); break;
             default: rewamp_viz_render();     break;
         }
         if (!chor) usleep(8300);
@@ -331,6 +333,7 @@ static int64_t android_create_texture(int width, int height, int mode) {
         : (mode == 4) ? rewamp_patternviz_init(width, height)
         : (mode == 5) ? rewamp_spectrum_init(width, height)
         : (mode == 6) ? rewamp_pianoviz_init(width, height)
+        : (mode == 100) ? rewamp_viz_layout_init(width, height)
                       : rewamp_viz_init(width, height);
     if (err != 0) { LOGE("shader init failed: %d", err); return err; }
     g_thread_mode = mode;   /* mode dispatch for render_and_notify */
@@ -428,6 +431,16 @@ REWAMP_EXPORT int64_t rewamp_pianoviz_register(int width, int height) {
 
 REWAMP_EXPORT void rewamp_pianoviz_render_and_notify(void) {
     rewamp_pianoviz_render();
+}
+
+// Layout (several visualizers in the surface): mode 100; modes and zones were
+// given BEFORE by rewamp_viz_set_layout. The compositor does the single swap.
+REWAMP_EXPORT int64_t rewamp_viz_layout_register(int width, int height) {
+    return android_create_texture(width, height, 100);
+}
+
+REWAMP_EXPORT void rewamp_viz_layout_render_and_notify(void) {
+    rewamp_viz_render_layout();
 }
 
 REWAMP_EXPORT void rewamp_viz_unregister(void) {

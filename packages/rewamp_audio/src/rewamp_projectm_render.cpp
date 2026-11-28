@@ -772,7 +772,13 @@ extern "C" REWAMP_EXPORT void rewamp_projectm_render(void) {
     // Track the live GL/IOSurface size (it changes when the window resizes or the
     // viz goes fullscreen) and hand it to projectM, else it keeps rendering at the
     // stale init resolution (stretched / clipped).
-    int cw = rewamp_gl_width(), ch = rewamp_gl_height();
+    // In a layout the "window" is the TILE (rewamp_gl.h). projectM renders in
+    // its own FBO: a scissor left on by the tile drawn before it would clip
+    // that private target, so it goes off here and comes back for the blit.
+    int tileX = 0, tileY = 0;
+    const int inTile = rewamp_gl_tile_rect(&tileX, &tileY, NULL, NULL);
+    if (inTile) glDisable(GL_SCISSOR_TEST);
+    int cw = rewamp_gl_view_width(), ch = rewamp_gl_view_height();
     if (cw > 0 && ch > 0 && (cw != g_w || ch != g_h)) {
         g_w = cw; g_h = ch;
         projectm_set_window_size(g_pm, cw >> g_quality_shift, ch >> g_quality_shift);
@@ -869,24 +875,28 @@ extern "C" REWAMP_EXPORT void rewamp_projectm_render(void) {
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, rewamp_gl_get_fbo());
 #if defined(REWAMP_GL_GLES) && !(defined(__APPLE__) && TARGET_OS_OSX)
     glBlitFramebuffer(0, 0, g_pmW, g_pmH,
-                      0, 0, g_w, g_h,           // iOS / Android: no flip
+                      tileX, tileY, tileX + g_w, tileY + g_h,   // iOS / Android: no flip
                       GL_COLOR_BUFFER_BIT, GL_LINEAR);
 #else
     glBlitFramebuffer(0, 0, g_pmW, g_pmH,
-                      0, g_h, g_w, 0,           // macOS / desktop GL: dst Y inverted
+                      tileX, tileY + g_h, tileX + g_w, tileY,   // macOS / desktop GL: dst Y inverted
                       GL_COLOR_BUFFER_BIT, GL_LINEAR);
 #endif
 
     // Force an OPAQUE frame: keep projectM's RGB, stamp alpha = 1 so Flutter
     // composites it over solid black (no artwork bleed-through).
     glBindFramebuffer(GL_FRAMEBUFFER, rewamp_gl_get_fbo());
+    if (inTile) {   // the alpha stamp is a clear: keep it inside the tile
+        glEnable(GL_SCISSOR_TEST);
+        glScissor(tileX, tileY, g_w, g_h);
+    }
     glDisable(GL_BLEND);
     glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
     glClearColor(0.f, 0.f, 0.f, 1.f);
     glClear(GL_COLOR_BUFFER_BIT);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 
-    rewamp_gl_flush();
+    rewamp_gl_present();
 }
 
 extern "C" REWAMP_EXPORT void rewamp_projectm_uninit(void) {

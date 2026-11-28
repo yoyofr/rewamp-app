@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
@@ -26,6 +27,9 @@ import 'user_settings.dart';
 import 'app_shortcuts.dart' show ShortcutTargets, VizShortcutTarget;
 import 'waveform_icons.dart';
 import 'viz_gl_ownership.dart';
+import 'viz_layout.dart';
+import 'viz_layout_drag.dart';
+import 'viz_layout_view.dart';
 import 'cancel_field.dart';
 
 /// Which projectM state the centred OSD is currently showing. One slot, because
@@ -238,6 +242,9 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
   @override
   void showControls() => _showOverlay();
 
+  @override
+  void showInfo() => vizInfoPulse.value++;
+
   List<VizEffect> get _availableEffects =>
       VizEffect.values.where(_availableFor).toList();
 
@@ -259,14 +266,16 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
   void pmNext() {
     widget.audio.vizWake();
     widget.audio.projectmNextPreset();
-    _showOverlay();
+    // PAS de _showOverlay(): au clavier, seul le NOM du preset apparaît, comme
+    // lors d'un changement automatique (le sondage du serial le fait déjà).
   }
 
   @override
   void pmPrev() {
     widget.audio.vizWake();
     widget.audio.projectmPrevPreset();
-    _showOverlay();
+    // PAS de _showOverlay(): au clavier, seul le NOM du preset apparaît, comme
+    // lors d'un changement automatique (le sondage du serial le fait déjà).
   }
 
   /// Writing the setting is enough: the settings listener re-pushes the
@@ -411,12 +420,18 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
     // children were told not to touch. Order matters: hand ownership back
     // BEFORE unregistering, so nothing can re-register behind us.
     kVizGlOwnedBySelector = false;
+    kVizLayoutGestureActive = false;
     widget.audio.vizUnregister();
     widget.audio.setLookaheadSeconds(0.0);  // leaving the viz entirely → minimum lead
     super.dispose();
   }
 
   void _onOpacityChanged() {
+    // « Réinitialiser la disposition » (Réglages) efface les clés: relire.
+    final raw = UserSettings.instance.vizLayout(wide: _wide);
+    if ((raw == null) != (_stored == null) && _storedFor == _wide && mounted) {
+      setState(() { _storedFor = null; _solo = false; });
+    }
     widget.audio.vizSetArtworkOpacity(UserSettings.instance.vizArtworkOpacity);
     _pushPmMode(); // settings listener also covers projectM random/blend changes
   }
@@ -642,6 +657,9 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
   /// mp3/ogg/vgmstream stream). _active (the user's choice) is kept, so it
   /// comes back on the next track that supports it.
   VizEffect get _effective {
+    // Dans une disposition: le mode de la tuile ACTIVE (la première).
+    final l = _layoutInUse;
+    if (l != null) return VizEffect.values.byName(l.tiles.first.mode);
     if (_availableFor(_active)) return _active;
     // Patterns degrade to the notation when only the grid is unusable; when
     // there is no per-voice data at all (mp3/ogg/vgmstream…), the spectrum —
@@ -660,6 +678,8 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
   // the release lives here: whenever the active effect is not a look-ahead one,
   // drop it back to the minimum.
   void _releaseLookaheadIfIdle() {
+    // Dans une disposition, chaque tuile fait sa demande (vizSetLookahead).
+    if (_layoutInUse != null) return;
     if (_effective != VizEffect.notes &&
         _effective != VizEffect.piano &&
         _effective != VizEffect.patterns) {
@@ -818,6 +838,20 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
   }
 
   void _select(VizEffect e) {
+    // Dans une disposition: un mode qu'elle porte devient la tuile active;
+    // un autre REMPLACE le mode de la tuile active, sur place.
+    final stored = _storedLayout;
+    if (stored != null && _layoutInUse != null) {
+      if (stored.tileOf(e.name) != null) {
+        _storeLayout(stored.activate(e.name));
+      } else {
+        final cur = _effective.name;
+        _storeLayout(VizLayout.of([
+          for (final t in stored.tiles)
+            t.mode == cur ? VizTile(e.name, t.zone) : t,
+        ])?.activate(e.name) ?? stored);
+      }
+    }
     setState(() => _active = e);
     _releaseLookaheadIfIdle();
     _syncSlowWatch();
@@ -1166,6 +1200,48 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
           child: InkWell(
             onTap: () { _select(e); _dismissOverlay(); },
             borderRadius: BorderRadius.circular(12),
+            // Glisser le bouton vers la vue: poser CE mode dans une zone
+            // (ajout, ou déplacement s'il y est déjà). Le geste est pris DÈS
+            // l'appui (_EagerPan): sinon le balayage du lecteur (piste
+            // suivante, fermeture) gagne l'arène avant lui — son seuil est
+            // deux fois plus court. Le tap se décide donc ici aussi; le
+            // `onTap` de l'InkWell reste pour le clavier et la télécommande.
+            child: RawGestureDetector(
+            gestures: <Type, GestureRecognizerFactory>{
+              _EagerPan: GestureRecognizerFactoryWithHandlers<_EagerPan>(
+                () => _EagerPan(),
+                (r) => r
+                  ..onStart = (d) {
+                    _btnDown = d.globalPosition;
+                    kVizLayoutGestureActive = true;
+                    _btnDragging = false;
+                  }
+                  ..onUpdate = (d) {
+                    if (!_btnDragging) {
+                      if (!widget.audio.hasVizLayout ||
+                          (d.globalPosition - _btnDown).distance < 18) {
+                        return;
+                      }
+                      _btnDragging = true;
+                    }
+                    _dragTo(e.name, d.globalPosition);
+                  }
+                  ..onEnd = (_) {
+                    if (_btnDragging) {
+                      _btnDragging = false;
+                      _dragEnd();
+                    } else {
+                      kVizLayoutGestureActive = false;
+                      _select(e);
+                      _dismissOverlay();
+                    }
+                  }
+                  ..onCancel = () {
+                    _btnDragging = false;
+                    _dragEnd(cancelled: true);
+                  },
+              ),
+            },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               width: 48,
@@ -1190,6 +1266,7 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
                       : cs.onSurface.withValues(alpha: 0.85),
                 ),
               ),
+            ),
             ),
           ),
         ),
@@ -1642,47 +1719,226 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
     );
   }
 
+  // ── Disposition: plusieurs visualiseurs dans la vue ───────────────────────
+  // docs/viz_layout_plan.md. Enregistrée par orientation de la VUE; la tuile
+  // ACTIVE est la première, et c'est son mode que [_effective] rend: boutons,
+  // habillages et raccourcis du sélecteur la visent sans rien savoir de plus.
+
+  /// La vue est plus large que haute (mesuré au build, voir [_noteViewSize]).
+  bool _wide = true;
+
+  /// La disposition enregistrée pour cette orientation, décodée ([_storedFor]
+  /// dit pour laquelle). Null = un seul visualiseur.
+  VizLayout? _stored;
+  bool? _storedFor;
+
+  /// La tuile active seule, plein cadre, le temps qu'on la regarde: la
+  /// disposition reste enregistrée (bouton en haut à droite). Non persisté.
+  bool _solo = false;
+
+  void _toggleSolo() {
+    setState(() {
+      if (!_solo) _active = _effective;   // la tuile active reste à l'écran
+      _solo = !_solo;
+    });
+    _releaseLookaheadIfIdle();
+    _syncSlowWatch();
+  }
+
+  VizLayout? get _storedLayout {
+    if (_storedFor != _wide) {
+      _storedFor = _wide;
+      final raw = UserSettings.instance.vizLayout(wide: _wide);
+      final l = raw == null
+          ? kDevVizLayout // debug: REWAMP_VIZ_LAYOUT tant que rien n'est posé
+          : VizLayout.decode(raw, {for (final e in VizEffect.values) e.name});
+      _stored = (l == null || l.isSingle) ? null : l;
+    }
+    return _stored;
+  }
+
+  /// Ce qui s'affiche: la disposition enregistrée, moins les modes que CE
+  /// morceau ne permet pas (motifs sur un SID…) — leurs tuiles sont reprises
+  /// par les autres, le temps du morceau, sans toucher à l'enregistrement.
+  /// Null = chemin à un seul visualiseur, inchangé.
+  VizLayout? get _layoutInUse {
+    final stored = _storedLayout;
+    if (stored == null || _solo || !widget.audio.hasVizLayout) return null;
+    VizLayout l = stored;
+    for (final t in stored.tiles) {
+      if (_availableFor(VizEffect.values.byName(t.mode))) continue;
+      if (l.isSingle) return null;
+      l = l.remove(t.mode, wide: _wide);
+    }
+    return l.isSingle ? null : l;
+  }
+
+  void _storeLayout(VizLayout? l) {
+    _stored = (l == null || l.isSingle) ? null : l;
+    _storedFor = _wide;
+    UserSettings.instance.setVizLayout(_stored?.encode(), wide: _wide);
+  }
+
+  /// Toucher une tuile la rend active.
+  void _activateTile(String mode) {
+    final l = _layoutInUse;
+    if (l == null || l.tiles.first.mode == mode) return;
+    final stored = _storedLayout;
+    setState(() {
+      if (stored != null) _storeLayout(stored.activate(mode));
+      _active = VizEffect.values.byName(mode);
+    });
+    UserSettings.instance.vizEffect = mode;
+    _releaseLookaheadIfIdle();
+    _syncSlowWatch();
+  }
+
+  // ── Déplacer / ajouter / retirer une tuile (étape 2) ──────────────────────
+  // Deux entrées, un seul déplacement: l'appui long sur une tuile (dans une
+  // disposition) et le glisser d'un bouton de la barre des modes (ajout, ou
+  // déplacement d'un mode déjà posé). Relâcher sur une zone pose, relâcher
+  // hors de la vue retire.
+
+  final GlobalKey _vizBoxKey = GlobalKey();
+  Offset _btnDown = Offset.zero;   // bouton de mode: où l'appui a commencé
+  bool _btnDragging = false;       // …et s'il est devenu un glisser
+  VizLayoutDrag? _drag;
+
+  VizLayout get _layoutOrSingle =>
+      _layoutInUse ?? VizLayout.single(_effective.name);
+
+  void _dragTo(String mode, Offset global) {
+    final box = _vizBoxKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final p = box.globalToLocal(global);
+    final size = box.size;
+    // Une marge: sortir « un peu » ne retire pas, il faut quitter la vue.
+    const out = 24.0;
+    final inside = p.dx >= -out &&
+        p.dy >= -out &&
+        p.dx <= size.width + out &&
+        p.dy <= size.height + out;
+    final base = _layoutOrSingle;
+    int? zone;
+    VizLayout? preview;
+    if (inside) {
+      zone = VizLayout.nearestZone(
+          (p.dx / size.width).clamp(0.0, 1.0),
+          (p.dy / size.height).clamp(0.0, 1.0));
+      preview = base.place(mode, zone, wide: _wide);
+    } else if (base.tileOf(mode) != null && !base.isSingle) {
+      preview = base.remove(mode, wide: _wide);
+    }
+    if (preview == base) preview = null;   // rien ne changerait
+    kVizLayoutGestureActive = true;
+    _pokeOverlay();
+    setState(() => _drag = VizLayoutDrag(
+        mode: mode, position: p, zone: zone, preview: preview));
+  }
+
+  void _dragEnd({bool cancelled = false}) {
+    kVizLayoutGestureActive = false;
+    final d = _drag;
+    if (d == null) return;
+    final next = cancelled ? null : d.preview;
+    setState(() {
+      _drag = null;
+      if (next == null) return;
+      // La tuile qu'on vient de poser devient l'active; un retrait laisse
+      // l'active où elle était (ou la suivante si c'était elle).
+      final placed = next.tileOf(d.mode) != null;
+      final l = placed ? next.activate(d.mode) : next;
+      _solo = false;
+      _storeLayout(l);
+      _active = VizEffect.values.byName(l.tiles.first.mode);
+    });
+    if (next == null) return;
+    UserSettings.instance.vizEffect = _active.name;
+    _releaseLookaheadIfIdle();
+    _syncSlowWatch();
+  }
+
+  /// Orientation de la vue, relevée au build; un changement relit la
+  /// disposition de l'autre orientation à la frame suivante.
+  void _noteViewSize(BoxConstraints c) {
+    if (!c.hasBoundedWidth || !c.hasBoundedHeight) return;
+    final wide = c.maxWidth >= c.maxHeight;
+    if (wide == _wide) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && wide != _wide) setState(() => _wide = wide);
+    });
+  }
+
+  /// Le widget d'un mode. [hosted]: tuile d'une disposition — il remplit sa
+  /// tuile et laisse texture et rendu à l'hôte (viz_gl_ownership.dart).
+  Widget _effectWidgetFor(VizEffect effect, {bool hosted = false}) {
+    final fill = hosted || widget.fillHeight;
+    switch (effect) {
+      case VizEffect.stereo:
+        return OscilloscopeWidget(
+          audio:      widget.audio,
+          height:     widget.height,
+          fillHeight: fill,
+          hosted:     hosted,
+        );
+      case VizEffect.spectrum:
+        return SpectrumWidget(
+          audio:      widget.audio,
+          height:     widget.height,
+          fillHeight: fill,
+          hosted:     hosted,
+        );
+      case VizEffect.voices:
+        return ChannelScopeWidget(
+          audio:      widget.audio,
+          fillHeight: fill,
+          rowHeight:  fill ? 44 : (widget.height / 4).clamp(24, 80),
+          hosted:     hosted,
+        );
+      case VizEffect.notes:
+        return NotesScopeWidget(audio: widget.audio, hosted: hosted);
+      case VizEffect.piano:
+        return PianoWidget(
+          audio:      widget.audio,
+          height:     widget.height,
+          fillHeight: fill,
+          hosted:     hosted,
+        );
+      case VizEffect.patterns:
+        return PatternScopeWidget(
+          audio:    widget.audio,
+          trackKey: widget.artworkLocalFilePath,
+          hosted:   hosted,
+        );
+      case VizEffect.projectm:
+        return ProjectMWidget(audio: widget.audio, hosted: hosted);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cs   = Theme.of(context).colorScheme;
 
-    Widget effectWidget;
-    switch (_effective) {
-      case VizEffect.stereo:
-        effectWidget = OscilloscopeWidget(
-          audio:      widget.audio,
-          height:     widget.height,
-          fillHeight: widget.fillHeight,
-        );
-      case VizEffect.spectrum:
-        effectWidget = SpectrumWidget(
-          audio:      widget.audio,
-          height:     widget.height,
-          fillHeight: widget.fillHeight,
-        );
-      case VizEffect.voices:
-        effectWidget = ChannelScopeWidget(
-          audio:      widget.audio,
-          fillHeight: widget.fillHeight,
-          rowHeight:  widget.fillHeight ? 44 : (widget.height / 4).clamp(24, 80),
-        );
-      case VizEffect.notes:
-        effectWidget = NotesScopeWidget(audio: widget.audio);
-      case VizEffect.piano:
-        effectWidget = PianoWidget(
-          audio:      widget.audio,
-          height:     widget.height,
-          fillHeight: widget.fillHeight,
-        );
-      case VizEffect.patterns:
-        effectWidget = PatternScopeWidget(
-          audio:    widget.audio,
-          trackKey: widget.artworkLocalFilePath,
-        );
-      case VizEffect.projectm:
-        effectWidget = ProjectMWidget(audio: widget.audio);
-    }
+    // Plusieurs visualiseurs: l'hôte tient la texture et le rendu, chaque mode
+    // est monté par-dessus sa tuile, « hébergé », avec ses réglages, ses gestes
+    // et ses habillages.
+    final layout = _layoutInUse;
+    final Widget effectWidget = LayoutBuilder(builder: (ctx, c) {
+      _noteViewSize(c);
+      return layout != null
+          ? VizLayoutView(
+              audio:       widget.audio,
+              layout:      layout,
+              height:      widget.height,
+              fillHeight:  widget.fillHeight,
+              activeReveal: _fadeAnim,
+              onActivate:  _activateTile,
+              tileBuilder: (mode) => _effectWidgetFor(
+                  VizEffect.values.byName(mode), hosted: true),
+            )
+          : _effectWidgetFor(_effective);
+    });
 
     final overlayButtons = Stack(
       children: [
@@ -1723,7 +1979,9 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
         // where it shared the bottom edge with the viz selector and, in
         // fullscreen, with the transport controls. Double-tap on the viz and
         // Escape still do the same thing.
-        if (widget.onClose != null || widget.onToggleFullscreen != null)
+        if (widget.onClose != null ||
+            widget.onToggleFullscreen != null ||
+            _storedLayout != null)
           Align(
             alignment: AlignmentDirectional.topEnd,
             child: Padding(
@@ -1750,6 +2008,22 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
                           : l10n.vizFullscreen,
                       onPressed: widget.onToggleFullscreen!,
                     ),
+                  // Disposition à plusieurs tuiles: la tuile active seule, ou
+                  // retour à toutes.
+                  if (_storedLayout != null && widget.audio.hasVizLayout) ...[
+                    if (widget.onClose != null ||
+                        widget.onToggleFullscreen != null)
+                      const SizedBox(height: 6),
+                    _fsButton(
+                      icon: _solo
+                          ? Icons.grid_view_outlined
+                          : Icons.crop_square,
+                      tooltip: _solo
+                          ? l10n.vizLayoutShowAll
+                          : l10n.vizLayoutSolo,
+                      onPressed: _toggleSolo,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -1869,6 +2143,7 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
     final roundByClip    = radius > 0 && !Platform.isAndroid;
 
     final vizStack = Stack(
+      key: _vizBoxKey,
       children: [
         Positioned.fill(
           child: TvFocusRing(
@@ -1885,6 +2160,31 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
             behavior: HitTestBehavior.translucent,
             onTap: _showOverlay,
             onDoubleTap: widget.onToggleFullscreen,
+            // Appui long sur une tuile d'une disposition: la déplacer. Avec un
+            // seul visualiseur il n'y a rien à déplacer — l'ajout part de la
+            // barre des modes.
+            onLongPressStart: layout == null
+                ? null
+                : (d) {
+                    final box = _vizBoxKey.currentContext?.findRenderObject()
+                        as RenderBox?;
+                    if (box == null || !box.hasSize) return;
+                    final p = box.globalToLocal(d.globalPosition);
+                    final t = layout.tileAt(
+                        p.dx / box.size.width, p.dy / box.size.height);
+                    if (t == null) return;
+                    _showOverlay();
+                    _dragTo(t.mode, d.globalPosition);
+                  },
+            onLongPressMoveUpdate: layout == null
+                ? null
+                : (d) {
+                    final cur = _drag;
+                    if (cur != null) _dragTo(cur.mode, d.globalPosition);
+                  },
+            onLongPressEnd: layout == null ? null : (_) => _dragEnd(),
+            onLongPressCancel:
+                layout == null ? null : () => _dragEnd(cancelled: true),
             // The clip must wrap the BLACK BACKDROP too, not just the texture —
             // clipping the texture alone would leave square black corners under
             // its rounded ones.
@@ -2030,6 +2330,18 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
               child: widget.fullscreenTrackInfo!,
             ),
           ),
+        // Aperçu d'un déplacement de tuile, au-dessus de tout.
+        if (_drag != null)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: VizLayoutDragOverlay(
+                drag: _drag!,
+                iconOf: (mode, size, color) => VizEffect.values
+                    .byName(mode)
+                    .iconAt(size: size, color: color),
+              ),
+            ),
+          ),
       ],
     );
 
@@ -2051,6 +2363,16 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
 
     if (widget.fillHeight) return pointerAware;
     return SizedBox(height: widget.height, child: pointerAware);
+  }
+}
+
+/// Glisser qui prend l'arène à l'APPUI, sans attendre le seuil de mouvement
+/// (voir _vizButton): le tap est alors décidé par son propriétaire.
+class _EagerPan extends PanGestureRecognizer {
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    resolve(GestureDisposition.accepted);
   }
 }
 
@@ -2287,6 +2609,11 @@ class _PmPresetPickerSheetState extends State<_PmPresetPickerSheet> {
   }
 }
 
+/// Demande de flash « quoi joue » (touche I): la carte du morceau
+/// ([TrackInfoFlash]) et le bandeau du preset l'écoutent et s'affichent comme
+/// sur un changement — sans les contrôles du visualiseur.
+final ValueNotifier<int> vizInfoPulse = ValueNotifier<int>(0);
+
 class _PmPresetBanner extends StatefulWidget {
   final RewampAudio audio;
   final Animation<double> reveal; // the tap overlay's fade
@@ -2324,6 +2651,7 @@ class _PmPresetBannerState extends State<_PmPresetBanner>
     // Poll: there is no native preset-change callback. One FFI int per tick.
     _poll = Timer.periodic(
         const Duration(milliseconds: 300), (_) => _refresh(flash: true));
+    vizInfoPulse.addListener(_doFlash);
   }
 
   @override
@@ -2331,6 +2659,7 @@ class _PmPresetBannerState extends State<_PmPresetBanner>
     _poll?.cancel();
     _hold?.cancel();
     _activation?.cancel();
+    vizInfoPulse.removeListener(_doFlash);
     _flash.dispose();
     super.dispose();
   }

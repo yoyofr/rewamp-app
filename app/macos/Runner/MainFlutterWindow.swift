@@ -100,6 +100,8 @@ class MainFlutterWindow: NSWindow {
     // Display wakelock while a visualizer is up — same delegate, own channel.
     (NSApp.delegate as? AppDelegate)?
       .attachWakelock(messenger: flutterViewController.engine.binaryMessenger)
+    (NSApp.delegate as? AppDelegate)?
+      .attachCountryNames(messenger: flutterViewController.engine.binaryMessenger)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 

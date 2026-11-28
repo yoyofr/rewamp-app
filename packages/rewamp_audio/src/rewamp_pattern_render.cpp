@@ -1075,7 +1075,7 @@ static int pv_tessellate(int firstG, int curOrder) {
  * over-estimating look-ahead only costs a little latency, while
  * under-estimating is the visible bug. */
 REWAMP_EXPORT double rewamp_patternviz_future_seconds(void) {
-    const int H = rewamp_gl_height();
+    const int H = rewamp_gl_height()  /* SURFACE: surestimer l'avance est sans danger */;
     if (H <= 0) return 0.0;
     const int ft2 = (g_pv_opt_palette == PV_PAL_FT2);
     const PvPalette* pal = &g_pv_palettes[g_pv_opt_palette];
@@ -1504,9 +1504,8 @@ static void pv_flush_dynamic(int dn) {
 REWAMP_EXPORT void rewamp_patternviz_render(void) {
     rewamp_gl_make_current();
 
-    const int W = rewamp_gl_width(), H = rewamp_gl_height();
-    glBindFramebuffer(GL_FRAMEBUFFER, rewamp_gl_get_fbo());
-    glViewport(0, 0, W, H);
+    const int W = rewamp_gl_view_width(), H = rewamp_gl_view_height();
+    rewamp_gl_bind_target();
 
     const PvPalette* pal = &g_pv_palettes[g_pv_opt_palette];
     float br, bg_, bb, ba; pv_color(pal->bg, 1.0f, &br, &bg_, &bb, &ba);
@@ -1599,7 +1598,7 @@ REWAMP_EXPORT void rewamp_patternviz_render(void) {
 #ifdef __ANDROID__
             rewamp_gl_force_opaque();
 #endif
-            rewamp_gl_flush();
+            rewamp_gl_present();
             return;
         }
         /* Effective row counts can be shorter than the engine's nominal ones
@@ -1614,7 +1613,7 @@ REWAMP_EXPORT void rewamp_patternviz_render(void) {
 #ifdef __ANDROID__
             rewamp_gl_force_opaque();
 #endif
-            rewamp_gl_flush();
+            rewamp_gl_present();
             return;
         }
         synth = 1;
@@ -1746,7 +1745,7 @@ REWAMP_EXPORT void rewamp_patternviz_render(void) {
     if (stale || nearEdge) {
         if (g_pv_gen != rewamp_gl_generation()) {
             int err = rewamp_patternviz_init(W, H);
-            if (err != 0) { rewamp_gl_flush(); return; }
+            if (err != 0) { rewamp_gl_present(); return; }
         }
         g_pv_song_gen   = songGen;
         g_pv_tess_handoff = handoffSerial;
@@ -1767,7 +1766,7 @@ REWAMP_EXPORT void rewamp_patternviz_render(void) {
 #ifdef __ANDROID__
             rewamp_gl_force_opaque();
 #endif
-            rewamp_gl_flush();
+            rewamp_gl_present();
             return;
         }
     }
@@ -2158,7 +2157,7 @@ REWAMP_EXPORT void rewamp_patternviz_render(void) {
 #ifdef __ANDROID__
     rewamp_gl_force_opaque();
 #endif
-    rewamp_gl_flush();
+    rewamp_gl_present();
 }
 
 REWAMP_EXPORT void rewamp_patternviz_uninit(void) {

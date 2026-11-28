@@ -362,10 +362,37 @@ static uint64_t ds_decode_src(void* user, float* out, uint64_t frames) {
     RewampDataSource* ds = (RewampDataSource*)user;
     return ds->vt->read(ds->decoder, out, frames);
 }
-static uint64_t ds_decode(RewampDataSource* ds, float* dst, uint64_t want) {
+static uint64_t ds_decode_raw(RewampDataSource* ds, float* dst, uint64_t want) {
     if (ds->declick != NULL)
         return rewamp_declick_read(ds->declick, dst, want, ds_decode_src, ds);
     return ds->vt->read(ds->decoder, dst, want);
+}
+/* Rend des trames au format de l'ANNEAU (stéréo). Un décodeur mono est
+ * dupliqué sur les deux voies, un décodeur à plus de deux voies garde les deux
+ * premières (vgmstream mixe déjà vers 2, auto_downmix_channels). Sans ça le
+ * relais gapless/crossfade REFUSAIT tout changement de nombre de voies entre
+ * deux pistes (stéréo → vgmstream mono, SNDH…) et retombait sur un
+ * rechargement: blanc, et pas de fondu. */
+static uint64_t ds_decode(RewampDataSource* ds, float* dst, uint64_t want) {
+    const int dc = ds->decChannels;
+    if (dc == ds->channels || dc <= 0) return ds_decode_raw(ds, dst, want);
+    if (ds->chBufCap < want) {
+        float* nb = (float*)realloc(ds->chBuf, (size_t)want * (size_t)dc * sizeof(float));
+        if (nb == NULL) return 0;
+        ds->chBuf = nb;
+        ds->chBufCap = want;
+    }
+    const uint64_t n = ds_decode_raw(ds, ds->chBuf, want);
+    const float* src = ds->chBuf;
+    const int oc = ds->channels;
+    for (uint64_t i = 0; i < n; i++) {
+        const float* f = src + i * (size_t)dc;
+        float* o = dst + i * (size_t)oc;
+        o[0] = f[0];
+        o[1] = dc >= 2 ? f[1] : f[0];
+        for (int c = 2; c < oc; c++) o[c] = 0.0f;
+    }
+    return n;
 }
 
 /* (Re)règle le rééchantillonneur du producteur pour taux natif × vitesse
@@ -509,6 +536,21 @@ static void ds_handoff_commit_locked(RewampDataSource* ds);
  * faster than realtime), hand off to the next track, and let the step path
  * mix tail×cos + head×sin from then on. Needs a KNOWN length: a track whose
  * end cannot be predicted plays plain gapless instead. */
+/* Diagnostic (builds DEBUG de l'app): UNE ligne par piste et par raison,
+ * seulement quand un crossfade est demandé — dit sur stderr pourquoi une frontière s'est faite (ou non)
+ * avec fondu. Fil du producteur. */
+/* Posé par Dart en mode debug seulement (rewamp_set_diag_logs). */
+int g_diag_logs = 0;
+static void ds_xf_note(const RewampDataSource* ds, int why, const char* msg) {
+    static int64_t lastTrack = -1;
+    static int lastWhy = -1;
+    if (!g_diag_logs || g_crossfade_seconds <= 0.0) return;
+    if (ds->trackId == lastTrack && why == lastWhy) return;
+    lastTrack = ds->trackId;
+    lastWhy = why;
+    fprintf(stderr, "[crossfade] piste %lld: %s\n", (long long)ds->trackId, msg);
+}
+
 static void ds_maybe_start_crossfade(RewampDataSource* ds) {
     double xf = g_crossfade_seconds;
     if (xf <= 0.0) return;
@@ -519,12 +561,16 @@ static void ds_maybe_start_crossfade(RewampDataSource* ds) {
     ring_unlock(&ds->ringLock);
     if (pending) return;
     const int64_t endRing = ds_effective_end_ring(ds);
-    if (endRing <= 0) return;
+    if (endRing <= 0) {
+        ds_xf_note(ds, 1, "fin inconnue (ni longueur ni durée Dart) — relais sans fondu");
+        return;
+    }
 
     const int64_t xfFrames = (int64_t)(xf * DS_RING_RATE);
     if (ds->producerPos + DS_STEP_FRAMES < endRing - xfFrames) return;
 
     if (!rewamp_next_staged()) {
+        ds_xf_note(ds, 2, "fenêtre du fondu atteinte, RIEN d'armé (fondu de fin de file)");
         // Fin de FILE (rien d'armé) avec crossfade actif: les fondus par
         // défaut des moteurs ont été supprimés à l'open — sans rien à leur
         // place la piste finirait en COUPE SÈCHE (payé sur un SPC: gme coupait
@@ -616,7 +662,12 @@ static void ds_maybe_start_crossfade(RewampDataSource* ds) {
      * being heard (the overlap's start — that is where the UI flips, like
      * every streaming player). Failure → DRAIN: the pulled tail plays
      * untouched and the plain end-of-track path follows. */
-    if (!sawEof || !ds_handoff_open(ds, 0)) { ds->xfMode = 2; return; }
+    if (!sawEof || !ds_handoff_open(ds, 0)) {
+        ds_xf_note(ds, 3, "ouverture du suivant refusée — la queue joue seule");
+        ds->xfMode = 2;
+        return;
+    }
+    ds_xf_note(ds, 4, "fondu enchaîné démarré");
 
     /* Le recouvrement ne dépasse jamais le QUART de l'une ou l'autre piste.
      * Sans cette borne une piste plus courte que le fondu (jingle d'une
@@ -982,10 +1033,10 @@ static int ds_handoff_open(RewampDataSource* ds, int commitNow) {
     memset(&fmt, 0, sizeof(fmt));
     if (!rewamp_handoff_open_next(&vt, &dec, &fmt, &dk)) return 0;
 
-    // The ring's INTERLEAVE is fixed: a next track with a different channel
-    // count declines the handoff (plain reload path). A different RATE is
-    // fine — the producer resampler brings it to DS_RING_RATE.
-    if ((int)fmt.channels != ds->channels) {
+    // The ring is always stereo and DS_RING_RATE: a different channel count
+    // or rate is converted (ds_decode, the producer resampler), never a reason
+    // to decline the relay.
+    if (fmt.channels == 0) {
         if (vt->close != NULL) vt->close(dec);
         rewamp_declick_destroy(dk);
         return 0;
@@ -995,6 +1046,7 @@ static int ds_handoff_open(RewampDataSource* ds, int commitNow) {
     ds->vt      = vt;
     ds->decoder = dec;
     ds->declick = dk;
+    ds->decChannels = (int)fmt.channels;
     // Native-domain segment bookkeeping for the capture translation.
     ds->prevNativeRate    = ds->nativeRate;
     ds->nativeRate        = fmt.sampleRate;
@@ -1039,6 +1091,7 @@ static int ds_handoff_open(RewampDataSource* ds, int commitNow) {
 }
 
 int rewamp_handoff_attempt(RewampDataSource* ds) {
+    ds_xf_note(ds, 5, "relais à la fin du décodeur, SANS fondu (fin atteinte avant la fenêtre)");
     return ds_handoff_open(ds, 1);
 }
 
@@ -1388,7 +1441,11 @@ ma_result rewamp_data_source_init(RewampDataSource* ds,
 
     // Decode-ahead ring, sized for the LARGEST lead (the notation visualizer's),
     // since the target is switched at runtime.
-    ds->channels    = (int)format.channels;
+    ds->decChannels = (int)format.channels;
+    ds->channels    = format.channels > 0 ? 2 : 0;   // the RING: always stereo
+    ds->format.channels = (uint32_t)ds->channels;
+    ds->chBuf       = NULL;
+    ds->chBufCap    = 0;
     ds->ringHead    = ds->ringTail = ds->ringFill = 0;
     ds->producerPos = 0;
     ds->eof         = 0;
@@ -1532,6 +1589,7 @@ void rewamp_data_source_uninit(RewampDataSource* ds) {
     free(ds->ring);      ds->ring      = NULL;
     free(ds->stepBuf);   ds->stepBuf   = NULL;
     free(ds->nativeBuf); ds->nativeBuf = NULL;
+    free(ds->chBuf); ds->chBuf = NULL; ds->chBufCap = 0;
     free(ds->xfTail);    ds->xfTail    = NULL;
     if (ds->rsInit) { ma_linear_resampler_uninit(&ds->rs, NULL); ds->rsInit = 0; }
     ring_lock_destroy(&ds->ringLock);

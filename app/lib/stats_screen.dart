@@ -3,19 +3,25 @@ import 'package:intl/intl.dart';
 
 import 'artwork_image.dart';
 import 'l10n.dart';
+import 'media_direction.dart';
 import 'local_db.dart';
 import 'play_start.dart';
 import 'sheet_handle.dart';
 import 'shell_insets.dart';
+import 'stats_insights.dart';
 import 'sync_service.dart';
 import 'competition_screen.dart' show globalOnPlayOnlineSong;
 import 'album_detail_screen.dart';
+import 'browse_screen.dart' show BrowseResultsScreen, CollectionHubScreen;
+import 'podium_browser.dart' show PodiumListScreen;
 import 'scrolling_text.dart';
 import 'rewamp_db.dart' show OnPlayLocalAlbum, RewampDb, SearchResult;
 import 'track_options_sheet.dart'
     show showPlayChoiceSheet, PlayChoice, globalOnQueueAdd,
          globalOnLocalQueueAdd, globalOnPlayNowSong, globalOnPlayAlbum,
-         globalOnAlbumQueueAdd;
+         globalOnAlbumQueueAdd, globalOnOpenGroup;
+
+part 'stats_insights_view.dart';
 
 /// Listening-stats dashboard: period selector (presets + per month/year),
 /// headline numbers, plays chart, top tracks/albums/artists with drill-down.
@@ -140,6 +146,9 @@ class _StatsScreenState extends State<StatsScreen> {
   List<KeyStat>     _collections = [];
   List<KeyStat>     _formats     = [];
   List<KeyStat>     _engines     = [];
+  /// Rythme, découvertes, plateformes… (stats_insights.dart), sur la même
+  /// période que le reste.
+  StatsInsights?    _insights;
   LibraryOverview?  _libOverview;
   (int, int)?       _files;   // (file count, bytes) of the downloads tree
   bool _loading = true;
@@ -198,6 +207,7 @@ class _StatsScreenState extends State<StatsScreen> {
       db.statsTopFormats(from: eff.from, to: eff.to, limit: 5, merged: merged),
       db.statsTopEngines(from: eff.from, to: eff.to, limit: 5, merged: merged),
       db.libraryOverview(),
+      db.statsInsightEvents(merged: merged),
     ]);
     if (!mounted || seq != _loadSeq) return;
     setState(() {
@@ -210,6 +220,8 @@ class _StatsScreenState extends State<StatsScreen> {
       _formats     = results[6] as List<KeyStat>;
       _engines     = results[7] as List<KeyStat>;
       _libOverview = results[8] as LibraryOverview;
+      _insights    = computeStatsInsights(results[9] as List<InsightEvent>,
+          from: eff.from, to: eff.to, now: DateTime.now());
       _merged      = merged;
       _loading     = false;
     });
@@ -478,18 +490,40 @@ class _StatsScreenState extends State<StatsScreen> {
             if (_collections.isNotEmpty) ...[
               _PlainHeader(title: l10n.statsByCollection),
               for (var i = 0; i < _collections.length; i++)
-                _KeyRow(rank: i + 1, stat: _collections[i], cs: cs),
+                _KeyRow(
+                  rank: i + 1,
+                  stat: _collections[i],
+                  cs: cs,
+                  label: _collections[i].key == 'local'
+                      ? null
+                      : RewampDb.collectionLabel(_collections[i].key),
+                  onTap: _collections[i].key == 'local'
+                      ? null
+                      : () => _openCollection(context, _collections[i].key),
+                ),
             ],
             if (_formats.isNotEmpty) ...[
               _PlainHeader(title: l10n.statsByFormat),
               for (var i = 0; i < _formats.length; i++)
-                _KeyRow(rank: i + 1, stat: _formats[i], cs: cs, upper: true),
+                _KeyRow(
+                  rank: i + 1,
+                  stat: _formats[i],
+                  cs: cs,
+                  upper: true,
+                  onTap: _formats[i].key == '?'
+                      ? null
+                      : () => _openFormat(context, _formats[i].key),
+                ),
             ],
             if (_engines.isNotEmpty) ...[
               _PlainHeader(title: l10n.statsByEngine),
               for (var i = 0; i < _engines.length; i++)
                 _KeyRow(rank: i + 1, stat: _engines[i], cs: cs),
             ],
+            // ── Rythme, découvertes, plateformes, façon d'écouter ───────
+            if (_insights != null)
+              ..._insightSections(context, _insights!, cs,
+                  merged: _merged, onPlay: widget.onPlayLocalAlbum),
           ],
 
           // ── Library + local files (period-independent) ────────────────
@@ -797,6 +831,69 @@ void openStatAlbum(BuildContext ctx, GroupStat g, OnPlayLocalAlbum? onPlay) {
   );
 }
 
+// ── Liens: une valeur des stats qui est aussi un filtre de recherche ────────
+Future<void> _playOnline(BuildContext ctx, SearchResult r) =>
+    globalOnPlayOnlineSong?.call(ctx, r) ?? Future<void>.value();
+
+void _openBrowse(BuildContext ctx,
+        {required String label, String? platform, String? format,
+        int? yearMin, int? yearMax}) =>
+    Navigator.of(ctx).push(MaterialPageRoute<void>(
+      builder: (_) => BrowseResultsScreen(
+        label:        label,
+        platform:     platform,
+        formatFilter: format,
+        yearMin:      yearMin,
+        yearMax:      yearMax,
+        sortBy:       'popularity',
+        showFilter:   true,
+        onTap:        _playOnline,
+        onPlayAlbum:  globalOnPlayAlbum,
+      ),
+    ));
+
+void _openPlatform(BuildContext ctx, String name) =>
+    _openBrowse(ctx, label: name, platform: name);
+
+void _openFormat(BuildContext ctx, String ext) =>
+    _openBrowse(ctx, label: ext.toUpperCase(), format: ext);
+
+/// Une décennie de SORTIE: « 1980–1989 ».
+void _openDecade(BuildContext ctx, int from) => _openBrowse(ctx,
+    label: '$from–${from + 9}', yearMin: from, yearMax: from + 9);
+
+/// Les morceaux primés à ce rang (1-3).
+void _openPodium(BuildContext ctx, int rank, String title) =>
+    Navigator.of(ctx).push(MaterialPageRoute<void>(
+      builder: (_) => PodiumListScreen(
+        title:       title,
+        rank:        rank,
+        onTap:       _playOnline,
+        onPlayAlbum: globalOnPlayAlbum,
+      ),
+    ));
+
+void _openCollection(BuildContext ctx, String slug) =>
+    Navigator.of(ctx).push(MaterialPageRoute<void>(
+      builder: (_) => CollectionHubScreen(
+        collection:  slug,
+        title:       RewampDb.collectionLabel(slug),
+        onTap:       _playOnline,
+        onPlayAlbum: globalOnPlayAlbum,
+      ),
+    ));
+
+/// Un morceau « en boucle »: retrouvé par son identité de stats, joué comme
+/// une ligne du top morceaux (même feuille de choix, même résolution).
+Future<void> _playStatKey(BuildContext ctx, String k,
+    {required bool merged, OnPlayLocalAlbum? onPlay}) async {
+  if (k.isEmpty) return;
+  final rows =
+      await LocalDb.instance.statsTopTracks(key: k, limit: 1, merged: merged);
+  if (rows.isEmpty || !ctx.mounted) return;
+  await playStatTrack(ctx, rows, 0, onPlay);
+}
+
 Future<void> playStatTrack(BuildContext ctx, List<TrackStat> stats, int index,
     OnPlayLocalAlbum? onPlayLocal) async {
   final t = stats[index].track;
@@ -877,19 +974,24 @@ class _StatCard extends StatelessWidget {
   final String      label;
   final String      value;
   final ColorScheme cs;
+  /// Une carte qui est aussi un filtre (podiums) ouvre la liste; null = non.
+  final VoidCallback? onTap;
 
-  const _StatCard({required this.label, required this.value, required this.cs});
+  const _StatCard(
+      {required this.label, required this.value, required this.cs, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(children: [
+      child: Material(
+        color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Column(children: [
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(value,
@@ -901,7 +1003,9 @@ class _StatCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: cs.onSurfaceVariant)),
-        ]),
+            ]),
+          ),
+        ),
       ),
     );
   }
@@ -942,16 +1046,25 @@ String _fmtBytes(int b) {
 
 /// One by-collection/format/engine row: rank, key, plays + listened time.
 class _KeyRow extends StatelessWidget {
-  final int         rank;
+  /// Null = pas de rang (une liste ORDONNÉE autrement: les décennies).
+  final int?        rank;
   final KeyStat     stat;
   final ColorScheme cs;
   final bool        upper;   // formats read better upper-cased (S3M, VGM…)
+  /// Une valeur qui est aussi un FILTRE de recherche (plateforme, groupe,
+  /// collection, format, décennie) ouvre la liste correspondante; null = pas
+  /// un lien.
+  final VoidCallback? onTap;
+  /// Libellé affiché quand la clé n'est pas lisible (slug de collection).
+  final String?     label;
 
   const _KeyRow({
     required this.rank,
     required this.stat,
     required this.cs,
     this.upper = false,
+    this.onTap,
+    this.label,
   });
 
   @override
@@ -962,12 +1075,14 @@ class _KeyRow extends StatelessWidget {
       visualDensity: VisualDensity.compact,
       leading: SizedBox(
         width: 24,
-        child: Text('$rank',
+        child: Text(rank == null ? '' : '$rank',
             textAlign: TextAlign.center,
             style: theme.titleSmall?.copyWith(
                 color: cs.outline, fontWeight: FontWeight.bold)),
       ),
-      title: ScrollingText(text: upper ? stat.key.toUpperCase() : stat.key),
+      title: ScrollingText(
+          text: label ?? (upper ? stat.key.toUpperCase() : stat.key)),
+      onTap: onTap,
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,

@@ -19,11 +19,16 @@ class SpectrumWidget extends StatefulWidget {
   final double height;
   final bool fillHeight;
 
+  /// Tuile d'une disposition (viz_gl_ownership.dart): l'hôte tient la texture
+  /// et le rendu, ce widget ne garde que réglages, gestes et habillages.
+  final bool hosted;
+
   const SpectrumWidget({
     super.key,
     required this.audio,
     this.height     = 160,
     this.fillHeight = false,
+      this.hosted = false,
   });
 
   @override
@@ -64,11 +69,18 @@ class _SpectrumWidgetState extends State<SpectrumWidget>
   void _onTick(Duration _) {
     // Lecteur en pause et rien qui bouge: on ne redessine pas (voir
     // src/rewamp_viz_idle.h). Le réveil vient du `build` et des gestes.
-    if (!widget.audio.vizFrameDue) return;
+    if (!(!widget.hosted && widget.audio.vizFrameDue)) return;
     if (_gpuTextureId >= 0) widget.audio.spectrumRenderAndNotify();
   }
 
   void _initGpu(Size size) {
+    if (widget.hosted) {
+      if (!mounted) return;
+      if (size != _gpuSize || _gpuTextureId < 0) {
+        setState(() { _gpuTextureId = kVizHostedTextureId; _gpuSize = size; });
+      }
+      return;
+    }
     if (size == _gpuSize && _gpuTextureId >= 0) return;
     if (_gpuTextureId >= 0) {
       widget.audio.vizResizeRegister(size.width.toInt(), size.height.toInt());
@@ -86,7 +98,7 @@ class _SpectrumWidgetState extends State<SpectrumWidget>
     _ticker.dispose();
     // Not on a visualizer SWITCH — the GL context is shared and owned by the
     // selector while it is on screen (see OscilloscopeWidget.dispose).
-    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector) {
+    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector && !widget.hosted) {
       widget.audio.vizUnregister();
     }
     super.dispose();
@@ -96,6 +108,7 @@ class _SpectrumWidgetState extends State<SpectrumWidget>
   Widget build(BuildContext context) {
     if (!kIsWeb &&
         Platform.isAndroid &&
+        !widget.hosted &&
         widget.audio.vizGpuAvailable &&
         !kVizForceTextureOnAndroid) {
       return const RewampVizPlatformView(mode: 5);
@@ -111,7 +124,7 @@ class _SpectrumWidgetState extends State<SpectrumWidget>
         return SizedBox(
           width:  double.infinity,
           height: widget.fillHeight ? double.infinity : widget.height,
-          child: Texture(textureId: _gpuTextureId),
+          child: (widget.hosted ? kVizHostedFill : Texture(textureId: _gpuTextureId)),
         );
       }
       return widget.fillHeight

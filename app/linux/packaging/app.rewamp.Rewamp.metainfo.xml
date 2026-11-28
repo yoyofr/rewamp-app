@@ -118,6 +118,43 @@
   </screenshots>
 
   <releases>
+    <release version="1.2.0" date="2026-11-28">
+      <description>
+        <ul>
+          <li>Blind test in the app: the daily quiz and your own blind tests, built from the catalogue</li>
+          <li>Several visualizers at once, in tiles you move, add or remove</li>
+          <li>Richer statistics: listening rhythm, discoveries, platforms, eras, podiums, devices and demoscene groups</li>
+          <li>Live: who is listening right now, this hour and today</li>
+          <li>Resume a session on another device</li>
+          <li>The Mod Archive data and charts</li>
+          <li>Artists: country names in your language, full-screen picture</li>
+          <li>Nine new launch intro effects</li>
+          <li>Faster linked folders: a quiet background scan and a refresh when a folder is opened</li>
+          <li>Crossfade and gapless across engines, albums and mono tracks</li>
+          <li>Fixed: archives downloaded again for nothing, tags on album and subsong screens</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.1.0" date="2026-11-18">
+      <description>
+        <ul>
+          <li>Autoplay: when the queue ends, playback goes on with related tracks (same artist, group, collection)</li>
+          <li>Linked folders: your files play where they are, without copying</li>
+          <li>"Play with…": choose the engine of a file or album, as well as its SoundFont, MT-32 model or FM bank (WOPL/WOPN banks can be imported)</li>
+          <li>New engines: MIDI on OPL3 (libADLMIDI) and OPN2/OPNA (libOPNMIDI), Beatnik .rmf, ZX Spectrum .tap tapes and Amstrad CPC .dsk disks on emulated machines, Amiga Mark II modules</li>
+          <li>Engines up to date: Rewamp's own VGM engine with Namco WSG chips, Furnace, AtariAudio 1.27 (default for .ym), libxmp as an option for Amiga modules, adjustable end fade on VGM</li>
+          <li>Sleep timer: the music fades out and stops after the chosen duration</li>
+          <li>Slow or unreachable server: a clear message and a banner, and screens reload when it is back</li>
+          <li>Desktop: keyboard shortcuts (list with ?), a Help tab linking to the online documentation, a command line (rewamp --mini --play …) and a single app instance</li>
+          <li>The artists in your library sync with your account</li>
+          <li>Long press on a track: play it now, next or last</li>
+          <li>Composers are clickable on every album and subsong screen; album notes and videos</li>
+          <li>Hindi (19 languages), and the interface is ready for right-to-left languages</li>
+          <li>Visualizers: up to 64 voices in the oscilloscopes, one colour per MIDI drum instrument, instrument names from FM banks, patterns for CHIPNSFX songs</li>
+          <li>Fixed: some SSF files were refused, some WonderSwan rips were silent, albums split over several archives were incomplete</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-10-24">
       <description>
         <p>Out of beta.</p>

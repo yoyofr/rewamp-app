@@ -4,7 +4,7 @@ publish_to: 'none'
 # The part after "+" is the build number. TestFlight and the Play Console both
 # refuse an upload whose build number is not strictly greater than the last one
 # they accepted — bump it on EVERY upload, even when 0.1.0 does not move.
-version: 1.1.0+19
+version: 1.2.0+23
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -139,6 +139,15 @@ flutter:
     - shaders/splash_fx_starfield.frag
     - shaders/splash_fx_laser.frag
     - shaders/splash_fx_rotozoom.frag
+    - shaders/splash_fx_plasma.frag
+    - shaders/splash_fx_tunnel.frag
+    - shaders/splash_fx_grid.frag
+    - shaders/splash_fx_fire.frag
+    - shaders/splash_fx_moire.frag
+    - shaders/splash_fx_metaballs.frag
+    - shaders/splash_fx_glenz.frag
+    - shaders/splash_fx_dotsphere.frag
+    - shaders/splash_fx_wobble.frag
   assets:
     # Internal data for playback libraries (copied to the app data dir at
     # startup, then loaded natively via rewamp_set_data_dir). C64 ROMs are

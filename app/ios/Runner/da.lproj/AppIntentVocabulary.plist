@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Phrases d'exemple Siri, une par intent déclaré dans INIntentsSupported.
+     Sans elles, App Store Connect signale ITMS-90626 pour chaque <langue>.lproj. -->
+<plist version="1.0">
+<dict>
+	<key>IntentPhrases</key>
+	<array>
+		<dict>
+			<key>IntentName</key>
+			<string>INPlayMediaIntent</string>
+			<key>IntentExamples</key>
+			<array>
+				<string>Afspil Rob Hubbard i Rewamp</string>
+			</array>
+		</dict>
+		<dict>
+			<key>IntentName</key>
+			<string>INSearchForMediaIntent</string>
+			<key>IntentExamples</key>
+			<array>
+				<string>Søg efter Rob Hubbard i Rewamp</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

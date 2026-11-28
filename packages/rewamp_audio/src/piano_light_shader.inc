@@ -17,6 +17,7 @@
 static const char* k_lfrag =
     "precision highp float;\n"
     "uniform highp vec2 uView;\n"
+    "uniform highp vec2 uOrg;\n"     /* tile origin in window px: gl_FragCoord is SURFACE-relative */
     "uniform highp vec3 uKey;\n"     /* keyW px, offX px, keyH px */
     "uniform highp float uBase;\n"   /* px, bottom of this keyboard's keys */
     "uniform int uNL;\n"
@@ -92,11 +93,11 @@ static const char* k_lfrag =
     "}\n"
     "void main() {\n"
 #if REWAMP_GL_Y_FLIPPED
-    "  float py = gl_FragCoord.y;\n"
+    "  float py = gl_FragCoord.y - uOrg.y;\n"
 #else
-    "  float py = uView.y - gl_FragCoord.y;\n"
+    "  float py = uView.y - (gl_FragCoord.y - uOrg.y);\n"
 #endif
-    "  float xf = (gl_FragCoord.x - uKey.y) / uKey.x;\n"
+    "  float xf = (gl_FragCoord.x - uOrg.x - uKey.y) / uKey.x;\n"
     "  float df = (py - (uBase - uKey.z)) / uKey.z;\n"   /* 0 felt line .. 1 key bottom */
     "  float A  = uKey.z / uKey.x;\n"                  /* key length in width units */
     /* surface under the fragment: a black key's (tilted) top, or a white

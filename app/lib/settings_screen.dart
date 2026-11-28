@@ -771,6 +771,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         trailing: const Icon(Icons.chevron_right),
         onTap: () => openHomeSectionsOrder(context),
       ),
+      SwitchListTile(
+        secondary: const _ResetDot('quizHome'),
+        title: Text(l10n.quizSetHome),
+        subtitle: Text(l10n.quizSetHomeHelp),
+        value: _settings.quizHome,
+        onChanged: (v) => _settings.quizHome = v,
+      ),
       // L'onglet d'ouverture. Une LISTE et non un menu déroulant: sept entrées
       // avec leur icône se lisent mieux, et un déroulant Material devient
       // scrollable dès qu'il déborde — sa première cellule perd alors ~8 px de
@@ -975,6 +982,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
           onChanged: (v) { if (v != null) _settings.vizMaxFps = v; },
         ),
+      ),
+      // Disposition à plusieurs visualiseurs: le geste n'est écrit nulle part
+      // ailleurs, et c'est d'ici qu'on revient à un seul.
+      ListTile(
+        leading: const Icon(Icons.dashboard_customize_outlined),
+        title: Text(l10n.settingsVizLayoutReset),
+        subtitle: Text(l10n.settingsVizLayoutHint),
+        isThreeLine: true,
+        enabled: _settings.hasVizLayout,
+        onTap: _settings.resetVizLayouts,
       ),
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1376,6 +1393,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
         subtitle: Text(_autoplayModeLabel(l10n, _settings.queueAutoplayMode)),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => _pickAutoplayMode(context),
+      ),
+      const Divider(height: 24, indent: 16, endIndent: 16),
+      // « En direct » (live_service.dart): log_play p_public + le morceau
+      // annoncé par live_ping.
+      _SubHeader(label: l10n.liveTitle, cs: cs, textTheme: textTheme),
+      SwitchListTile(
+        secondary: const _ResetDot('shareListening'),
+        title: Text(l10n.settingsShareListeningTitle),
+        subtitle: Text(l10n.settingsShareListeningSubtitle),
+        value: _settings.shareListening,
+        onChanged: (v) => _settings.shareListening = v,
       ),
       const Divider(height: 24, indent: 16, endIndent: 16),
       // Déclic de début de piste des rips CD — voir UserSettings.cdRipDeclick.

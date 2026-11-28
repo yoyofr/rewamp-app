@@ -16,7 +16,11 @@ import 'viz_platform_view.dart';
 /// GPU-only: shown only where the native GL path + projectM are available.
 class ProjectMWidget extends StatefulWidget {
   final RewampAudio audio;
-  const ProjectMWidget({super.key, required this.audio});
+  /// Tuile d'une disposition (viz_gl_ownership.dart): l'hôte tient la texture
+  /// et le rendu, ce widget ne garde que réglages, gestes et habillages.
+  final bool hosted;
+
+  const ProjectMWidget({super.key, required this.audio, this.hosted = false});
 
   @override
   State<ProjectMWidget> createState() => _ProjectMWidgetState();
@@ -36,6 +40,7 @@ class _ProjectMWidgetState extends State<ProjectMWidget>
 
   late final bool _useSurfaceView = !kIsWeb &&
       Platform.isAndroid &&
+      !widget.hosted &&
       widget.audio.vizGpuAvailable &&
       !kVizForceTextureOnAndroid;
 
@@ -47,6 +52,13 @@ class _ProjectMWidgetState extends State<ProjectMWidget>
   }
 
   void _initGpu(Size physicalSize) {
+    if (widget.hosted) {
+      if (!mounted) return;
+      if (physicalSize != _gpuSize || _gpuTextureId < 0) {
+        setState(() { _gpuTextureId = kVizHostedTextureId; _gpuSize = physicalSize; });
+      }
+      return;
+    }
     if (!widget.audio.vizGpuAvailable || !widget.audio.hasProjectM) return;
     if (physicalSize == _gpuSize && _gpuTextureId >= 0) return;
     if (_gpuTextureId >= 0) {
@@ -69,7 +81,7 @@ class _ProjectMWidgetState extends State<ProjectMWidget>
       if (_gpuTextureId < 0) return;
       // Voir src/rewamp_viz_idle.h. La veille du preset, plus bas, continue:
       // c'est le natif qui le change, et la bannière doit suivre.
-      if (widget.audio.vizFrameDue) widget.audio.projectmRenderAndNotify();
+      if ((!widget.hosted && widget.audio.vizFrameDue)) widget.audio.projectmRenderAndNotify();
     }
     // Usage stats: accumulate the preset id on every change (server-known
     // presets only), pushed in BATCHES by the manager — never one POST per
@@ -89,7 +101,7 @@ class _ProjectMWidgetState extends State<ProjectMWidget>
     // tearing it down here made the next one rebuild it from scratch (context,
     // buffers, shaders, Metal pipeline) — the delay after tapping a viz button.
     // VizSelectorWidget owns the teardown while it is on screen.
-    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector) {
+    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector && !widget.hosted) {
       widget.audio.vizUnregister();
     }
     super.dispose();
@@ -112,6 +124,7 @@ class _ProjectMWidgetState extends State<ProjectMWidget>
     // iOS/macOS.
     if (!kIsWeb &&
         Platform.isAndroid &&
+        !widget.hosted &&
         widget.audio.vizGpuAvailable &&
         !kVizForceTextureOnAndroid) {
       return const RewampVizPlatformView(mode: 3);
@@ -126,7 +139,7 @@ class _ProjectMWidgetState extends State<ProjectMWidget>
       if (_gpuTextureId < 0) {
         return const ColoredBox(color: Colors.black);
       }
-      return Texture(textureId: _gpuTextureId);
+      return (widget.hosted ? kVizHostedFill : Texture(textureId: _gpuTextureId));
     });
   }
 }

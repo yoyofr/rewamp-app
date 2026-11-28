@@ -388,27 +388,6 @@ Future<void> drainOpenedFiles() async {
 
 typedef LocalOpenReporter = void Function(LocalOpenNotice notice);
 
-/// Extensions qui n'existent QUE pour être chargées par un autre fichier: la
-/// moitié « bibliothèque » d'un jeu PSF, dont le `.mini*sf` porte la musique.
-///
-/// ⚠️ Elles sont dans `kExtractedAudioExts` **à raison** — une archive DOIT les
-/// extraire, sinon le `.minigsf` qui les référence ne joue pas. « Faut-il
-/// extraire ce fichier ? » et « faut-il le METTRE EN FILE ? » sont deux
-/// questions différentes, et c'est la seconde que ce jeu tranche.
-const kCompanionOnlyExts = <String>{
-  'psflib', 'psf2lib', 'gsflib', '2sflib', 'ncsflib',
-  'usflib', 'ssflib', 'dsflib', 'snsflib', 'qsflib',
-  // Kits de percussions de FAC Soundtracker: un `.mus` nomme son kit à
-  // l'offset `taille - 124` et le moteur va chercher `<NOM>.SM1` + `.SM2` à
-  // côté. Ce sont des BANQUES D'ÉCHANTILLONS, jamais des morceaux — les mettre
-  // en file donnerait des pistes muettes portant le nom du kit.
-  'sm1', 'sm2',
-  // Banque MT-32 d'un jeu (dump brut de sysex Roland: Sierra, Prince of
-  // Persia, Betrayal at Krondor…): le greffon MT-32 l'envoie avant les
-  // morceaux de son dossier. Sans cette ligne, vgmstream — qui réclame toute
-  // extension inconnue — en faisait une piste.
-  'syx',
-};
 
 /// Ce qui n'est JAMAIS de la musique: images, textes, documents, fichiers de
 /// contrôle. Règle NÉGATIVE absolue, posée AVANT la seconde chance du moteur:

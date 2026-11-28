@@ -328,8 +328,7 @@ REWAMP_EXPORT void rewamp_noteviz_render(void) {
                                g_nv_hz, g_nv_vol, g_nv_instr, g_nv_pos, NV_MAXCOLS)
         : 0;
 
-    glBindFramebuffer(GL_FRAMEBUFFER, rewamp_gl_get_fbo());
-    glViewport(0, 0, rewamp_gl_width(), rewamp_gl_height());
+    rewamp_gl_bind_target();
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     glEnable(GL_BLEND);
@@ -338,13 +337,13 @@ REWAMP_EXPORT void rewamp_noteviz_render(void) {
     // sit here blended the artwork twice on Android (opacity a became a·(2−a),
     // so 50% looked like 75%). See rewamp_scope_render.cpp.
     art_upload_if_dirty();
-    art_render(rewamp_gl_width(), rewamp_gl_height());
+    art_render(rewamp_gl_view_width(), rewamp_gl_view_height());
 
     if (n <= 0 || vc <= 0) {
 #ifdef __ANDROID__
         rewamp_gl_force_opaque();
 #endif
-        rewamp_gl_flush(); return;
+        rewamp_gl_present(); return;
     }
 
     // Soft vertical calibration targeting ~75% of the height used by the
@@ -401,8 +400,8 @@ REWAMP_EXPORT void rewamp_noteviz_render(void) {
      * 0.5% of the height) — exaggerate so ±0.75 semitone ≈ 60% of the block's
      * half-height. Applied only to the ACTIVE block (see below). */
     const float  vibGain = 0.03f;
-    const float  Wf = (float)rewamp_gl_width();
-    const float  Hf = (float)rewamp_gl_height();
+    const float  Wf = (float)rewamp_gl_view_width();
+    const float  Hf = (float)rewamp_gl_view_height();
     const float  exB = (Wf > 0 ? 4.0f / Wf : 0.005f);   /* ~2px edge */
     const float  eyB = (Hf > 0 ? 4.0f / Hf : 0.005f);
     /* The range maps block CENTRES; inset it by the tallest a block can reach
@@ -564,7 +563,7 @@ REWAMP_EXPORT void rewamp_noteviz_render(void) {
 #ifdef __ANDROID__
     rewamp_gl_force_opaque();
 #endif
-    rewamp_gl_flush();
+    rewamp_gl_present();
 }
 
 REWAMP_EXPORT void rewamp_noteviz_uninit(void) {

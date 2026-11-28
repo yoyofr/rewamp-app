@@ -1122,9 +1122,11 @@ bool collectionIsAlbumGrain(String slug) =>
 /// demozoo/zxart author metadata). No longer a ROUTE of their own — they land
 /// on the CollectionHubScreen like every unstructured collection (the hub's
 /// first card is the same A–Z artist list their direct landing used to be).
-/// Kept for callers that want the distinction.
+/// Kept for callers that want the distinction. modarchive: one module = one
+/// song, never an album, and its `path` (FORMAT/<letter>/<id>_<file>) is a
+/// technical layout — NOT a folder tree to browse.
 bool collectionIsArtistGrain(String slug) =>
-    slug == 'zxart' || slug == 'sceneorg';
+    slug == 'zxart' || slug == 'sceneorg' || slug == 'modarchive';
 
 /// One-call profile of a collection (`get_collection_overview`, server
 /// 275a58a) — what drives the collection hub: a card only exists for an axis
@@ -1738,6 +1740,26 @@ class LibraryBatchResult {
   const LibraryBatchResult(this.applied, this.rejected);
 }
 
+/// Comptes de `live_ping`: personnes avec Rewamp ouvert, et parmi elles
+/// celles qui écoutent.
+class LiveCounts {
+  final int online;
+  final int listening;
+  const LiveCounts({required this.online, required this.listening});
+}
+
+/// Une ligne de `live_feed`.
+class LiveFeedRow {
+  final String songId;
+  final int    subsongIndex;
+  /// `now` · `hour` · `today`.
+  final String bucket;
+  final int    listening;
+  final int    plays;
+  const LiveFeedRow({required this.songId, required this.subsongIndex,
+      required this.bucket, required this.listening, required this.plays});
+}
+
 class RewampRpcException implements Exception {
   final String code;
   final String message;
@@ -1938,6 +1960,11 @@ class UserPlayEvent {
   /// avec `p_backend`). Null = écoute antérieure, ou jamais déclarée: le
   /// serveur ne le déduit pas de l'extension et n'invente rien.
   final String? backend;
+  /// Appareil de l'écoute (`ios`, `android`, `macos`, `linux`, `windows`,
+  /// `web`; colonne `client_platform` de `user_play_history`, proposée dans
+  /// docs/stats_lot2_proposal.md). Null tant que le serveur ne la rend pas,
+  /// et pour une écoute d'un client ancien.
+  final String? client;
 
   const UserPlayEvent({
     this.kind = '',
@@ -1948,6 +1975,7 @@ class UserPlayEvent {
     this.durationMs = 0,
     this.playedAt,
     this.backend,
+    this.client,
   });
 
   factory UserPlayEvent.fromJson(Map<String, dynamic> j) => UserPlayEvent(
@@ -1964,6 +1992,7 @@ class UserPlayEvent {
             (j['played_ms'] as num?)?.toInt() ?? 0,
         playedAt:     DateTime.tryParse(j['played_at'] as String? ?? ''),
         backend:      j['backend'] as String?,
+        client:       j['client_platform'] as String?,
       );
 }
 
@@ -2569,13 +2598,96 @@ class MusicFormat {
 class Artist {
   final String id;
   final String name;
+  /// `get_song_context.artists[].guessed`: the credit is DEDUCED (The Mod
+  /// Archive's guess from the file name or the module's texts — right about
+  /// 90 % of the time) and must be shown as such. Listings never carry it.
+  final bool guessed;
+  /// Where the credit comes from (index, gd3, stil, split, modarchive-guess…);
+  /// informative only.
+  final String? source;
 
-  const Artist({required this.id, required this.name});
+  const Artist(
+      {required this.id, required this.name, this.guessed = false, this.source});
 
   factory Artist.fromJson(Map<String, dynamic> j) => Artist(
         id: j['id'] as String,
         name: j['name'] as String,
+        guessed: j['guessed'] == true,
+        source: j['source'] as String?,
       );
+}
+
+/// The Mod Archive's profile of an artist (`get_artist_details.modarchive`).
+/// Every figure is null outside its top 200 — and a null is shown as NOTHING,
+/// never as 0. Ratings are out of 10.
+class ArtistModArchive {
+  final int? id;
+  final String? alias;
+  final String? url;
+  final int? chartPosition;
+  final int? modules;
+  final int? downloads;
+  final double? memberRating;
+  final double? reviewerRating;
+
+  const ArtistModArchive({this.id, this.alias, this.url, this.chartPosition,
+      this.modules, this.downloads, this.memberRating, this.reviewerRating});
+
+  static ArtistModArchive? fromJson(Object? v) {
+    if (v is! Map) return null;
+    int? i(Object? x) => x is num ? x.toInt() : null;
+    double? d(Object? x) => x is num ? x.toDouble() : null;
+    final u = v['url'];
+    return ArtistModArchive(
+      id:             i(v['id']),
+      alias:          v['alias'] is String ? v['alias'] as String : null,
+      url:            u is String && u.isNotEmpty ? u : null,
+      chartPosition:  i(v['chart_position']),
+      modules:        i(v['modules']),
+      downloads:      i(v['downloads']),
+      memberRating:   d(v['member_rating']),
+      reviewerRating: d(v['reviewer_rating']),
+    );
+  }
+}
+
+/// The Mod Archive's record of one module (`modarchive_modules`, by md5).
+/// A rating only means something when its `_total` is above 0.
+class ModArchiveModule {
+  final int id;
+  final int? hits;
+  final int? favoured;
+  final bool featured;
+  final double? commentRating;
+  final int commentTotal;
+  final double? reviewRating;
+  final int reviewTotal;
+  final String? license;
+
+  const ModArchiveModule({required this.id, this.hits, this.favoured,
+      this.featured = false, this.commentRating, this.commentTotal = 0,
+      this.reviewRating, this.reviewTotal = 0, this.license});
+
+  String get url => 'https://modarchive.org/module.php?$id';
+
+  static ModArchiveModule? fromJson(Object? v) {
+    if (v is! Map || v['id'] is! num) return null;
+    int? i(Object? x) => x is num ? x.toInt() : null;
+    double? d(Object? x) => x is num ? x.toDouble() : null;
+    final lic = v['license_id'];
+    return ModArchiveModule(
+      id:            (v['id'] as num).toInt(),
+      hits:          i(v['hits']),
+      favoured:      i(v['favoured']),
+      featured:      v['featured'] == true,
+      commentRating: d(v['comment_rating']),
+      commentTotal:  i(v['comment_total']) ?? 0,
+      reviewRating:  d(v['review_rating']),
+      reviewTotal:   i(v['review_total']) ?? 0,
+      // « default » = the site's default terms: says nothing worth a line.
+      license:       lic is String && lic.isNotEmpty && lic != 'default' ? lic : null,
+    );
+  }
 }
 
 /// One row of the `search_artists` RPC (Artistes tab of cross-entity search,
@@ -3035,9 +3147,13 @@ class SongContext {
   /// Observed subsongs of a multi-subsong file, keyed by subsong index
   /// (`subsong_scores`, files with track_count>1 only; empty otherwise).
   final Map<int, SubsongScore> subsongScores;
+  /// md5 of the file — the key of its The Mod Archive record. Null for an
+  /// archive or a non-tracker format.
+  final String? md5;
 
   const SongContext(
       {required this.song,
+      this.md5,
       this.artists = const [],
       this.tags = const {},
       this.videos = const [],
@@ -3081,8 +3197,10 @@ class SongContext {
     // (context has artists[{id,name}] instead of artist_names).
     final m = Map<String, dynamic>.of(j);
     m['artist_names'] = artists.map((a) => a.name).toList();
+    final md5 = j['md5'];
     return SongContext(
         song: SearchResult.fromJson(m),
+        md5: md5 is String && md5.isNotEmpty ? md5 : null,
         artists: artists,
         tags: tags,
         videos: SongVideo.listFrom(j['videos']),
@@ -3138,6 +3256,8 @@ class ArtistDetails {
   final List<String>  groups;
   final String?       interviewUrl;
   final List<ArtistAmp> amp;
+  /// The Mod Archive profile, or null (see [ArtistModArchive]).
+  final ArtistModArchive? modarchive;
   final int           songCount;
   final List<String>  collections;
   final List<ArtistTag> tags;
@@ -3169,6 +3289,7 @@ class ArtistDetails {
     this.groups      = const [],
     this.interviewUrl,
     this.amp         = const [],
+    this.modarchive,
     this.songCount   = 0,
     this.collections = const [],
     this.tags        = const [],
@@ -3237,6 +3358,7 @@ class ArtistDetails {
       groups:       _nameList(j['groups']),
       interviewUrl: _str(j['interview_url']),
       amp:          amp,
+      modarchive:   ArtistModArchive.fromJson(j['modarchive']),
       songCount:    (j['song_count'] as num?)?.toInt() ?? 0,
       collections:  _nameList(j['collections']),
       tags:         _tagList(j['tags']),
@@ -3257,6 +3379,7 @@ class ArtistDetails {
       countries.isEmpty &&
       groups.isEmpty &&
       amp.isEmpty &&
+      modarchive == null &&
       collections.isEmpty &&
       tags.isEmpty &&
       notes == null;
@@ -3553,6 +3676,8 @@ class AlbumDetails {
   final List<String> developerNames;
   final List<String> publisherNames;
   final List<String> chipNames;
+  /// Genres de jeu (mig serveur 314), ORDONNÉS: le premier est le principal.
+  final List<String> genres;
   final double? rating;
   final int? ratingCount;
   final String? artworkUrl;
@@ -3596,6 +3721,7 @@ class AlbumDetails {
     required this.developerNames,
     required this.publisherNames,
     required this.chipNames,
+    this.genres = const [],
     this.rating,
     this.ratingCount,
     this.artworkUrl,
@@ -3623,6 +3749,7 @@ class AlbumDetails {
         developerNames: _toStrList(j['developer_names']),
         publisherNames: _toStrList(j['publisher_names']),
         chipNames: _toStrList(j['chip_names']),
+        genres: _toStrList(j['genres']),
         rating: (j['rating'] as num?)?.toDouble(),
         ratingCount: (j['rating_count'] as num?)?.toInt(),
         artworkUrl: j['artwork_url'] as String?,
@@ -7241,6 +7368,34 @@ class RewampDb {
       return cached.path;
     }
 
+    // La ligne NOMME L'ARCHIVE elle-même (scene.org: `lisbon_nights.zip`,
+    // format `zip`) et le dossier a déjà été extrait: l'exact-hit cherche un
+    // `.zip` que l'extraction ne garde pas, le cache-hit un fichier de format
+    // `zip` — tous deux ratent, et l'archive était RETÉLÉCHARGÉE à chaque
+    // lecture et chaque préchargement (11 à 24 Mo pièce, constaté sur une
+    // playlist Inércia) pour qu'au bout le pick générique serve le MÊME
+    // fichier. Ce pick se fait donc ici, avant le réseau, sous les mêmes
+    // gardes que le repli d'après extraction (une ligne qui désigne un
+    // membre ou un conteneur ne devine jamais).
+    final rowExt = p.extension(r.filename).replaceFirst('.', '').toLowerCase();
+    if (!force &&
+        !namesMember &&
+        kLocalArchiveExts.contains(rowExt) &&
+        // Le dossier est celui de CETTE archive (voir _dirSegments), pas un
+        // dossier d'album partagé où le pick servirait une voisine.
+        stem != null && p.basename(audioDir) == stem &&
+        !(r.resolvedSubsong && r.trackPosition != null && r.subsongCount == null) &&
+        r.subsongs.isEmpty &&
+        await _dirHoldsPlayableFile(audioDir)) {
+      final picked =
+          await _findExtractedAudio(audioDir, r.formatExt, preferStem: stem);
+      if (picked != null) {
+        debugPrint('[extract] ${r.displayTitle}: archive déjà extraite → '
+            '${picked.path} (sans réseau)');
+        return picked.path;
+      }
+    }
+
     // Téléchargement + extraction sous le VERROU du dossier (voir _withDirLock):
     // les autres pistes du même album attendent, puis retrouvent leur fichier
     // par l'exact-hit sans réseau.
@@ -8791,7 +8946,7 @@ class RewampDb {
     // clés sur le .rsn, jamais sur un chemin par piste.
     final tracklists = <String, (String, Set<String>)>{};
     for (final r in rows) {
-      if (r.subsongs.isNotEmpty) {
+      if (hasServerTracklist(r)) {
         final kids = subsongRowsFromServer(r);
         expanded.addAll(kids);
         if (r.collection != 'snesmusic' &&
@@ -9871,7 +10026,29 @@ class RewampDb {
   /// ligne déjà résolue (`<uuid>#<i>` ou `resolvedSubsong`) ne se redéplie
   /// jamais.
   static bool expandsFromServerTracklist(SearchResult r) =>
-      !(r.songId.contains('#') || r.resolvedSubsong) && r.subsongs.isNotEmpty;
+      !(r.songId.contains('#') || r.resolvedSubsong) && hasServerTracklist(r);
+
+  /// La tracklist serveur ne fait que NOMMER le fichier dans l'archive: UNE
+  /// entrée, sans numéro de sous-chanson, d'un format CONTENEUR (KSS, NSF…).
+  /// Ce n'est pas une liste — « une liste d'un élément est le fichier » —, et
+  /// la prendre pour telle jouait la sous-chanson 0 d'Ikari (MSX) jw_msx, qui
+  /// est VIDE, alors que le même `.kss` importé en local dépliait ses morceaux
+  /// par la sonde. La ligne garde `subsongs` (l'extraction y lit le NOM du
+  /// fichier, qui diffère de `filename`); seul le DÉPLIAGE passe à la sonde.
+  static bool isFileOnlyTracklist(SearchResult r) {
+    if (r.subsongs.length != 1 || r.subsongs.first.subsong != null) {
+      return false;
+    }
+    final f = r.subsongs.first.file ?? '';
+    final ext = f.contains('.')
+        ? f.substring(f.lastIndexOf('.') + 1).toLowerCase()
+        : r.formatExt.toLowerCase();
+    return kContainerFormats.contains(ext);
+  }
+
+  /// Le serveur porte une VRAIE tracklist (voir [isFileOnlyTracklist]).
+  static bool hasServerTracklist(SearchResult r) =>
+      r.subsongs.isNotEmpty && !isFileOnlyTracklist(r);
 
   /// Rangs des entrées de tracklist qui sont des DOSSIERS de l'archive et non
   /// des pistes: l'import liste parfois le dossier lui-même (« music » de
@@ -10205,6 +10382,7 @@ class RewampDb {
     // every row at its own extracted file (works for single-file subsong
     // containers AND multi-file archives like GSF/2SF where each entry is a
     // distinct .minigsf/.mini2sf).
+    String? probedPath;
     if (container.subsongs.isNotEmpty) {
       final rows = subsongRowsFromServer(container);
       String? extractedDir;
@@ -10282,10 +10460,19 @@ class RewampDb {
         }
         await downloadToLibrary(rows.first, force: force);
       } catch (_) {}
-      return dropNoSoundSubsongs(
+      final listed = await dropNoSoundSubsongs(
           subsongRowsFromServer(container, extractedDir: extractedDir));
+      // L'entrée ne fait que nommer le fichier: c'est la SONDE qui déplie,
+      // sur le fichier qu'on vient d'extraire (voir isFileOnlyTracklist).
+      final only = listed.length == 1 ? listed.first.localPath : null;
+      if (!isFileOnlyTracklist(container) ||
+          only == null ||
+          !await File(only).exists()) {
+        return listed;
+      }
+      probedPath = only;
     }
-    final localPath = await downloadToLibrary(container);
+    final localPath = probedPath ?? await downloadToLibrary(container);
     final subs      = await probeContainerFile(localPath);
     // Archive PSF SANS M3U: la sonde ne voit que le fichier extrait choisi
     // (une entrée), alors que l'album en compte des dizaines. Rendre la ligne
@@ -10868,6 +11055,13 @@ class RewampDb {
     throw RewampRpcException(code, message, resp.statusCode);
   }
 
+  /// Un appel RPC brut, en JSON décodé — pour le blind test (quiz_core.dart
+  /// lit les lignes du palmarès telles quelles, comme le web). Mêmes en-têtes
+  /// que le reste (jeton du compte s'il y en a un), mêmes erreurs
+  /// ([RewampRpcException]).
+  static Future<dynamic> rpcJson(String rpc, Map<String, dynamic> body) =>
+      _rpc(rpc, body);
+
   /// Emails a 6-digit login code. The answer is deliberately IDENTICAL whether
   /// the address is known or not (account enumeration) — never tell the user
   /// "no such account" here. Limits: 3 per 15 min per address, the code lives
@@ -11334,6 +11528,11 @@ class RewampDb {
     /// donc c'est le vocabulaire du client qui fait foi. Null/vide = non
     /// déclaré, le serveur n'invente rien.
     String? backend,
+    /// Faux = « ne pas montrer mes écoutes dans En direct » (mig serveur
+    /// 306): l'écoute compte toujours pour les stats et les palmarès. Envoyé
+    /// SEULEMENT quand il vaut faux, et retiré si le serveur ne le connaît
+    /// pas (404 PostgREST sur un paramètre inconnu).
+    bool public = true,
   }) async {
     final sent = playLogSongId(songId);
     if (sent == null) {
@@ -11343,20 +11542,68 @@ class RewampDb {
     try {
       final uri = Uri.parse('$_baseUrl/rpc/log_play');
       debugPrint('[RewampDb] logPlay → songId=$sent durationMs=$durationMs');
-      final resp = await http.post(uri,
-        headers: _headers,
-        body: jsonEncode({
+      final resp = await _postJsonOptional(uri, {
           'p_song_id':     sent,
           'p_duration_ms': durationMs,
           if (backend != null && backend.isNotEmpty) 'p_backend': backend,
-        }),
-      ).timeout(const Duration(seconds: 20));
+          if (!public) 'p_public': false,
+        },
+        optional: const {'p_public'},
+        headers: _headers,
+      );
       debugPrint('[RewampDb] logPlay ← ${resp.statusCode} ${resp.body}');
       return resp.statusCode >= 200 && resp.statusCode < 300;
     } catch (e) {
       debugPrint('[RewampDb] logPlay ERROR: $e');
       return false;
     }
+  }
+
+  // ── « En direct » (mig serveur 306, docs/live_listening_proposal.md) ──────
+
+  /// Battement de présence: [sid] identifie cette INSTANCE de l'app (tiré au
+  /// hasard au lancement, lié à aucun compte), [songId] le morceau qui joue
+  /// (forme de `log_play`: `uuid` / `uuid#N`), null si rien ne joue. Rend les
+  /// comptes du moment. Lève [RewampRpcException] — un 404 veut dire que le
+  /// serveur n'a pas la fonction.
+  static Future<LiveCounts?> livePing(String sid, String? songId) async {
+    final j = await _rpc('live_ping', {
+      'p_sid': sid,
+      if (songId != null) 'p_song_id': songId,
+    });
+    if (j is! Map) return null;
+    return LiveCounts(
+      online:    (j['online'] as num?)?.toInt() ?? 0,
+      listening: (j['listening'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// Le flux « En direct »: une ligne par (morceau, tranche), tranche `now`
+  /// (≥ 3 personnes en écoute), `hour` (heure UTC en cours) ou `today` (les
+  /// 23 précédentes). Dans une tranche, l'ordre du serveur (nombre
+  /// d'écoutes) fait foi. Aucune heure d'écoute n'est rendue, exprès.
+  ///
+  /// [sid] = NOTRE identifiant de présence (celui de [livePing]): avec lui et
+  /// le jeton du compte (dans `_headers`), le serveur retire l'appelant du
+  /// flux — sans eux on se verrait soi-même dans « en écoute maintenant »
+  /// (mig 308, seuil à 1). Retiré si le serveur ne le connaît pas (404).
+  static Future<List<LiveFeedRow>> liveFeed({int limit = 60, String? sid}) async {
+    final j = await _rpcOptional('live_feed', {
+      'p_limit': limit,
+      if (sid != null) 'p_sid': sid,
+    }, const {'p_sid'});
+    if (j is! List) return const [];
+    return [
+      for (final r in j)
+        if (r is Map && r['song_id'] is String && r['bucket'] is String)
+          LiveFeedRow(
+            songId:       r['song_id'] as String,
+            subsongIndex: (r['subsong_index'] as num?)?.toInt() ?? 0,
+            bucket:       r['bucket'] as String,
+            listening:    (r['listening'] as num?)?.toInt() ?? 0,
+            plays:        (r['plays'] as num?)?.toInt() ?? 0,
+          ),
+    ];
   }
 
   /// Reports a problem with a song to the server (report_song RPC). Fire-and-
@@ -11972,10 +12219,19 @@ class RewampDb {
   /// positions non résolues — l'appelant doit savoir LAQUELLE a échoué. Une
   /// erreur réseau laisse son tronçon à null: chaque position retombe sur son
   /// chemin individuel, rien n'est perdu.
+  ///
+  /// [raw], s'il est donné, reçoit la fiche JSON BRUTE à la même position
+  /// (champs que [SearchResult] ne porte pas: `group_names`, mig serveur 309).
   static Future<List<SearchResult?>> getSongEntries(
       List<({String songId, int? subsongIndex, String? fileName,
-          int? entryRank})> refs) async {
+          int? entryRank})> refs,
+      {List<Map<String, dynamic>?>? raw}) async {
     final out = List<SearchResult?>.filled(refs.length, null);
+    if (raw != null) {
+      raw
+        ..clear()
+        ..addAll(List<Map<String, dynamic>?>.filled(refs.length, null));
+    }
     for (var start = 0; start < refs.length; start += 50) {
       final chunk = refs.sublist(
           start, (start + 50 > refs.length) ? refs.length : start + 50);
@@ -12003,6 +12259,9 @@ class RewampDb {
         if (j is! List) continue;
         for (var i = 0; i < chunk.length && i < j.length; i++) {
           out[start + i] = _songEntryFromJson(j[i]);
+          if (raw != null && j[i] is Map) {
+            raw[start + i] = Map<String, dynamic>.from(j[i] as Map);
+          }
         }
       } catch (_) {/* tronçon à null, replis individuels */}
     }
@@ -12023,6 +12282,25 @@ class RewampDb {
       final m = j is List ? (j.isEmpty ? null : j.first) : j;
       if (m is! Map<String, dynamic>) return null;
       return SongContext.fromJson(m);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The Mod Archive record of the file whose md5 is [md5]
+  /// (`modarchive_modules`), or null: not there, or any error. Only our API —
+  /// never modarchive.org (no ModArchive key in the client).
+  static Future<ModArchiveModule?> getModArchiveModule(String md5) async {
+    if (!RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(md5)) return null;
+    try {
+      final uri = Uri.parse('$_baseUrl/modarchive_modules').replace(
+          queryParameters: {'md5': 'eq.${md5.toLowerCase()}', 'limit': '1'});
+      final resp = await http
+          .get(uri, headers: _headers)
+          .timeout(const Duration(seconds: 15));
+      if (resp.statusCode != 200) return null;
+      final j = jsonDecode(resp.body);
+      return ModArchiveModule.fromJson(j is List && j.isNotEmpty ? j.first : null);
     } catch (_) {
       return null;
     }

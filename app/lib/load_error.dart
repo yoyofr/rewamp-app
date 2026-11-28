@@ -163,7 +163,21 @@ class NetworkBanner extends StatelessWidget {
             // Le bandeau a pris la zone sûre du haut: l'app en dessous ne
             // doit pas la réserver une seconde fois.
             child: MediaQuery.removePadding(
-                context: context, removeTop: shown, child: child!),
+              context: context,
+              removeTop: shown,
+              // ⚠️ Et sa TAILLE est la place qui reste, pas l'écran: le
+              // lecteur plein écran (et tout ce qui se dimensionne sur
+              // MediaQuery.size) se calculait sur la hauteur ENTIÈRE, donc
+              // débordait de la hauteur du bandeau — sur iPhone hors ligne,
+              // la rangée de boutons du bas sortait de l'écran (2026-11-18).
+              // Sans bandeau la contrainte vaut l'écran: rien ne change.
+              child: LayoutBuilder(
+                builder: (context, constraints) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(size: constraints.biggest),
+                  child: child!,
+                ),
+              ),
+            ),
           ),
         ]);
       },

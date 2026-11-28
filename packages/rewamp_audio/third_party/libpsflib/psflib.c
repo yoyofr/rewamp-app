@@ -426,6 +426,9 @@ static int psf_load_internal( psf_load_state * state, const char * file_name )
        connaisse la chaîne complète — et un `.psflib` porte le nom du JEU, pas
        celui du morceau: aucune heuristique de nom ne peut le retrouver. */
     if ( file ) rewamp_loaded_files_add( full_path );
+    /* rewamp: un `_lib` absent est NOTÉ — dossier lié partiellement mis en
+       scène (Android): l'app le copie et recharge. */
+    else rewamp_missed_files_add( full_path );
 
     free( full_path );
 

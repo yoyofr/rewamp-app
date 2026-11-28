@@ -241,6 +241,7 @@ class SyncService extends ChangeNotifier {
       // tous les appareils sur une période donnée.
       await _pullPlayHistoryMirror();
       await _nameAccountTracks();
+      await _enrichAccountMeta();
       // Le ♥ N'EST PLUS synchronisé ici: depuis la migration serveur 206 c'est
       // une COLONNE des tables de bibliothèque, appliquée par _pullLibrary avec
       // le reste. Le blob `user_state.favourites` n'est plus ni lu ni écrit —
@@ -957,6 +958,9 @@ class SyncService extends ChangeNotifier {
       collection: song.collection,
       platform:   song.platform,
       formatExt:  song.formatExt,
+      // La durée du morceau: sans elle « écoutés jusqu'au bout »
+      // (stats_insights.dart) n'a rien à quoi comparer l'écoute.
+      durationS:  (song.durationMs ?? 0) > 0 ? song.durationMs! / 1000.0 : null,
     );
   }
 
@@ -1001,6 +1005,71 @@ class SyncService extends ChangeNotifier {
   /// boucle si le serveur répond systématiquement null.
   static const _kContextConcurrency = 6;
   static const _kContextHardCap = 5000;
+
+  /// Fiches CATALOGUE des morceaux du compte (`get_song_entries`, 50 par
+  /// appel): durée, année de sortie, podium, et l'artiste quand il manquait —
+  /// ce que les stats COMPTENT (« écoutés jusqu'au bout », par époque,
+  /// morceaux primés; stats_insights.dart). `_nameAccountTracks` ne donnait
+  /// la durée qu'à 15 % des écoutes et ni l'année ni le podium.
+  ///
+  /// Borné par passe (le limiteur de l'API compte les requêtes): les plus
+  /// récemment écoutés d'abord, le reste aux passes suivantes. Une fiche
+  /// introuvable (retirée du catalogue, appel raté — get_song_entries ne les
+  /// distingue pas) n'est redemandée qu'à l'exécution suivante de l'app.
+  static const _kEnrichBatches = 6;
+  final _enrichTried = <String>{};
+
+  Future<void> _enrichAccountMeta() async {
+    if (!UserSettings.instance.hasAuthToken) return;
+    try {
+      final todo = [
+        for (final (id, sub) in await LocalDb.instance
+            .accountSongsToEnrich(limit: 2000))
+          if (!_enrichTried.contains('$id#$sub')) (id, sub),
+      ].take(_kEnrichBatches * 50).toList();
+      if (todo.isEmpty) return;
+      final raw = <Map<String, dynamic>?>[];
+      final found = await RewampDb.getSongEntries([
+        for (final (id, sub) in todo)
+          (songId: id, subsongIndex: sub, fileName: null, entryRank: null),
+      ], raw: raw);
+      var done = 0;
+      for (var i = 0; i < todo.length && i < found.length; i++) {
+        final (id, sub) = todo[i];
+        _enrichTried.add('$id#$sub');
+        final r = found[i];
+        if (r == null) continue;
+        final ms = r.durationMs ?? 0;
+        await LocalDb.instance.enrichAccountTrackMeta(
+          songId:     id,
+          subsongIdx: sub,
+          title:      r.title ?? r.filename,
+          artist:     r.artistNames.isEmpty ? null : r.artistNames.join(' & '),
+          album:      r.album,
+          albumId:    r.albumId,
+          artworkUrl: r.artworkUrl,
+          collection: r.collection,
+          platform:   r.platform,
+          formatExt:  r.formatExt,
+          durationS:  ms > 0 ? ms / 1000.0 : null,
+          year:       r.year,
+          podium:     r.podium?.rank,
+          // Groupes du morceau ∪ de son album (mig serveur 309); `[]` = aucun.
+          groups:     i < raw.length && raw[i]?['group_names'] is List
+              ? [for (final g in raw[i]!['group_names'] as List)
+                  if ('$g'.trim().isNotEmpty) '$g'.trim()]
+              : null,
+        );
+        done++;
+      }
+      if (done > 0) {
+        debugPrint('[SyncService] account meta: $done enriched');
+        LocalDb.instance.notifyBatchChanged();
+      }
+    } catch (e) {
+      debugPrint('[SyncService] account meta enrich failed: $e');
+    }
+  }
 
   Future<void> _nameAccountTracks() async {
     if (!UserSettings.instance.hasAuthToken) return;
@@ -1058,6 +1127,7 @@ class SyncService extends ChangeNotifier {
     final cursor = UserSettings.instance.playHistoryCursor;
     var maxSeen = cursor;
     var added = 0;
+    var sawClient = false;
     try {
       for (var offset = 0;; offset += _kHistoryPage) {
         final page = await RewampDb.userPlayHistory(
@@ -1074,13 +1144,23 @@ class SyncService extends ChangeNotifier {
             'played_at':   at.millisecondsSinceEpoch ~/ 1000,
             'played_ms':   e.durationMs > 0 ? e.durationMs : null,
             'backend':     e.backend,
+            'client':      e.client,
           });
+          if (e.client != null) sawClient = true;
           if (maxSeen == null || at.isAfter(maxSeen)) maxSeen = at;
         }
         added += await LocalDb.instance.upsertAccountPlayEvents(rows);
         if (page.length < _kHistoryPage) break;
       }
       if (maxSeen != cursor) UserSettings.instance.playHistoryCursor = maxSeen;
+      // Le serveur rend désormais l'APPAREIL de chaque écoute: les lignes déjà
+      // dans le miroir n'en portent pas. Une fois, et une seule, la timeline
+      // repart de zéro — la passe suivante complète les lignes existantes
+      // (upsertAccountPlayEvents) sans rien dupliquer.
+      if (sawClient && !UserSettings.instance.playHistoryClientPass) {
+        UserSettings.instance.playHistoryClientPass = true;
+        if (cursor != null) UserSettings.instance.playHistoryCursor = null;
+      }
       if (added > 0) {
         debugPrint('[SyncService] account timeline: +$added events '
             '(cursor $maxSeen)');

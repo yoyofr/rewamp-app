@@ -149,6 +149,7 @@ static GLuint   g_pk_fvao = 0, g_pk_fvbo = 0;
 static GLfloat* g_pk_fverts = NULL;
 #define PK_FVERTS_MAX (PK_MAXROWS * PK_NOTES * 6)
 static GLuint   g_pk_lprog = 0;                 /* lighting pass (one quad per keyboard) */
+static GLint    g_pk_luOrg = -1;
 static GLint    g_pk_luView = -1, g_pk_luKey = -1, g_pk_luBase = -1, g_pk_luN = -1;
 static GLint    g_pk_luPos = -1, g_pk_luCol = -1, g_pk_luPress = -1, g_pk_luPass = -1;
 static GLuint   g_pk_lvao = 0, g_pk_lvbo = 0;
@@ -740,6 +741,7 @@ REWAMP_EXPORT int rewamp_pianoviz_init(int width, int height) {
         if (!g_pk_lprog) return -15;
         g_pk_luView = glGetUniformLocation(g_pk_lprog, "uView");
         g_pk_luKey  = glGetUniformLocation(g_pk_lprog, "uKey");
+        g_pk_luOrg  = glGetUniformLocation(g_pk_lprog, "uOrg");
         g_pk_luBase = glGetUniformLocation(g_pk_lprog, "uBase");
         g_pk_luN    = glGetUniformLocation(g_pk_lprog, "uNL");
         g_pk_luPos  = glGetUniformLocation(g_pk_lprog, "uLPos");
@@ -1071,7 +1073,7 @@ REWAMP_EXPORT void rewamp_pianoviz_render(void) {
     if (!pk_ensure_buffers()) return;
     if (!g_pk_tables_ready) pk_build_tables();
 
-    const int W = rewamp_gl_width(), H = rewamp_gl_height();
+    const int W = rewamp_gl_view_width(), H = rewamp_gl_view_height();
     const int vc = rewamp_notes_voice_count();
     const int mode = g_pk_mode;
     const double now = nv_now();
@@ -1096,8 +1098,7 @@ REWAMP_EXPORT void rewamp_pianoviz_render(void) {
                                g_pk_hz, g_pk_vol, g_pk_instr, g_pk_pos, PK_MAXCOLS)
         : 0;
 
-    glBindFramebuffer(GL_FRAMEBUFFER, rewamp_gl_get_fbo());
-    glViewport(0, 0, W, H);
+    rewamp_gl_bind_target();
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     glEnable(GL_BLEND);
@@ -1114,7 +1115,7 @@ REWAMP_EXPORT void rewamp_pianoviz_render(void) {
 #ifdef __ANDROID__
         rewamp_gl_force_opaque();
 #endif
-        rewamp_gl_flush(); return;
+        rewamp_gl_present(); return;
     }
 
     pk_rebase_clock(now);
@@ -1447,6 +1448,11 @@ REWAMP_EXPORT void rewamp_pianoviz_render(void) {
     if (g_pk_light && g_pk_lprog) {
         glUseProgram(g_pk_lprog);
         glUniform2f(g_pk_luView, (float)W, (float)H);
+        {   /* gl_FragCoord compte depuis la SURFACE, pas depuis la tuile */
+            int tx = 0, ty = 0;
+            rewamp_gl_tile_rect(&tx, &ty, NULL, NULL);
+            glUniform2f(g_pk_luOrg, (float)tx, (float)ty);
+        }
         glUniform3f(g_pk_luKey, keyW, offX, L->keyH);
         glBindVertexArray(g_pk_lvao);
         glBindBuffer(GL_ARRAY_BUFFER, g_pk_lvbo);
@@ -1538,7 +1544,7 @@ REWAMP_EXPORT void rewamp_pianoviz_render(void) {
 #ifdef __ANDROID__
     rewamp_gl_force_opaque();
 #endif
-    rewamp_gl_flush();
+    rewamp_gl_present();
 }
 
 REWAMP_EXPORT void rewamp_pianoviz_uninit(void) {

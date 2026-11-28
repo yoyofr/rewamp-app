@@ -244,6 +244,13 @@ static void kss_prepare_mbk(const char* cleanPath) {
         char full[4096];
         snprintf(full, sizeof(full), "%s/%s", dir, kit);
         rewamp_loaded_files_add(full);
+    } else {
+        // Kit absent: noté sous le DERNIER nom cherché (celui de l'en-tête
+        // s'il y en a un, sinon celui du morceau) — dossier lié partiellement
+        // mis en scène (Android).
+        char full[4096];
+        snprintf(full, sizeof(full), "%s/%s", dir, want);
+        rewamp_missed_files_add(full);
     }
 }
 
@@ -383,7 +390,7 @@ static KSS* kss_load_any(const char* cleanPath) {
             snprintf(dirEnd, sizeof(base) - (size_t)(dirEnd - base), "%s%s",
                      drumkit, kExts[c][0]);
             sm1 = kss_read_all(base, &sm1Size);
-            if (!sm1) continue;
+            if (!sm1) { rewamp_missed_files_add(base); continue; }
             rewamp_loaded_files_add(base);
             snprintf(dirEnd, sizeof(base) - (size_t)(dirEnd - base), "%s%s",
                      drumkit, kExts[c][1]);
@@ -572,9 +579,93 @@ static void kss_close(RewampDecoder* dec) {
 static KSS* g_probe_kss    = NULL;
 static int  g_probe_trkmin = 0;
 static char g_probe_title[KSS_TITLE_MAX * 3];
+// Liste CREUSE quand le fichier n'annonce rien (voir kss_scan_tracks):
+// numéros ABSOLUS gardés, et la durée mesurée d'un morceau qui s'arrête seul.
+static std::vector<int> g_probe_tracks;
+static std::vector<int> g_probe_scan_ms;
+
+// « Cette machine produit-elle du son, là, maintenant ? » lu dans les
+// REGISTRES des puces, sans calculer un seul échantillon.
+static bool kss_audible_now(KSSPLAY* play, int32_t* lastDac) {
+    VM* vm = play->vm;
+    bool on = false;
+    if (vm->psg) {
+        const uint8_t* r = vm->psg->reg;
+        for (int c = 0; c < 3; c++) {
+            const bool routed = !((r[7] >> c) & 1) || !((r[7] >> (c + 3)) & 1);
+            if (routed && (r[8 + c] & 0x1f)) on = true;
+        }
+    }
+    if (vm->scc)
+        for (int c = 0; c < 5; c++)
+            if (((vm->scc->ch_enable_next >> c) & 1) && vm->scc->volume[c]) on = true;
+    if (play->kss->fmpac && vm->opll && vm->opll->slot_key_status) on = true;
+    if (play->kss->msx_audio && vm->opl && vm->opl->slot_key_status) on = true;
+    if (play->kss->sn76489 && vm->sng) {
+        for (int c = 0; c < 3; c++) if ((vm->sng->volume[c] & 15) != 15) on = true;
+        if ((vm->sng->noise_volume & 15) != 15) on = true;
+    }
+    // N/A 1 bit et 8 bits: c'est le MOUVEMENT qui s'entend.
+    if (vm->DA1 != lastDac[0] || vm->DA8 != lastDac[1]) on = true;
+    lastDac[0] = vm->DA1; lastDac[1] = vm->DA8;
+    return on;
+}
+
+// Un KSS sans table de morceaux annonce sa plage ENTIÈRE (0..255 pour un KSCC
+// nu): Ikari (MSX) dépliait 256 sous-chansons, presque toutes muettes. On
+// fait donc tourner chaque numéro quelques secondes de temps MACHINE et on ne
+// garde que ceux qui font parler une puce.
+//
+// ⚠️ Z80 SEUL (KSSPLAY_calc_silent): aucun cœur de puce n'est cadencé, donc
+// rien n'écrit dans les tampons de voix GLOBAUX — la sonde tourne pendant
+// qu'un autre morceau joue. C'est aussi ce qui la rend rapide.
+//
+// Un morceau qui se tait de lui-même (bruitage, jingle) reçoit sa durée
+// MESURÉE: le seuil « sous-chansons trop courtes » s'y applique. Un morceau
+// encore audible au bout de la fenêtre garde une durée inconnue.
+static void kss_scan_tracks(KSS* kss) {
+    g_probe_tracks.clear();
+    g_probe_scan_ms.clear();
+    const int lo = (int)kss->trk_min, hi = (int)kss->trk_max;
+    if (hi <= lo || (kss->info && kss->info_num > 0)) return;
+    enum { RATE = 1000, STEP = 16, FIRST_MS = 4000, WINDOW_MS = 12000, TAIL_MS = 1500 };
+    KSSPLAY* play = KSSPLAY_new(RATE, 1, 16);
+    if (!play) return;
+    KSSPLAY_set_data(play, kss);
+    std::vector<int> tracks, lens;
+    for (int t = lo; t <= hi; t++) {
+        KSSPLAY_reset(play, (uint32_t)t, 0);
+        int32_t dac[2] = { play->vm->DA1, play->vm->DA8 };
+        int first = -1, last = -1;
+        for (int ms = 0; ms < WINDOW_MS; ms += STEP) {
+            KSSPLAY_calc_silent(play, STEP);
+            if (kss_audible_now(play, dac)) { if (first < 0) first = ms; last = ms; }
+            if (first < 0 && ms >= FIRST_MS) break;          // rien: muet
+            if (last >= 0 && ms - last >= TAIL_MS) break;    // s'est tu
+        }
+        if (first < 0) continue;
+        tracks.push_back(t);
+        // Durée MESURÉE, sans marge: c'est elle que le seuil « sous-chansons
+        // trop courtes » compare (0-10 s), une marge ferait passer un bruitage.
+        lens.push_back(last + STEP < WINDOW_MS - TAIL_MS ? last + STEP : -1);
+    }
+    KSSPLAY_delete(play);
+    // Un filtre qui viderait la liste ne s'applique pas.
+    if (tracks.empty() || (int)tracks.size() == hi - lo + 1) return;
+    g_probe_tracks.swap(tracks);
+    g_probe_scan_ms.swap(lens);
+}
+
+static int kss_probe_track(int idx) {
+    if (!g_probe_tracks.empty())
+        return idx >= 0 && idx < (int)g_probe_tracks.size() ? g_probe_tracks[idx] : -1;
+    return g_probe_trkmin + idx;
+}
 
 extern "C" int rewamp_kss_probe_subsong_count(const char* path) {
     if (g_probe_kss) { KSS_delete(g_probe_kss); g_probe_kss = NULL; }
+    g_probe_tracks.clear();
+    g_probe_scan_ms.clear();
     if (!path) return 0;
     char clean[4096];
     strncpy(clean, path, sizeof(clean) - 1);
@@ -586,8 +677,13 @@ extern "C" int rewamp_kss_probe_subsong_count(const char* path) {
     if (!kss) return 0;
     g_probe_kss    = kss;
     g_probe_trkmin = (int)kss->trk_min;
+    kss_scan_tracks(kss);
+    if (!g_probe_tracks.empty()) return (int)g_probe_tracks.size();
     return (int)kss->trk_max - (int)kss->trk_min + 1;
 }
+
+// Numéro ABSOLU du morceau à la position idx (liste creuse après le tri).
+extern "C" int rewamp_kss_probe_get_index(int idx) { return kss_probe_track(idx); }
 
 // The first song number (trk_min). The native-probe path adds this to its 0-based
 // position so the subsong index it advertises is the ABSOLUTE KSS song number,
@@ -597,7 +693,7 @@ extern "C" int rewamp_kss_probe_base(void) { return g_probe_trkmin; }
 extern "C" const char* rewamp_kss_probe_get_title(int idx) {
     KSS* kss = g_probe_kss;
     if (!kss) return "";
-    int track = g_probe_trkmin + idx;
+    int track = kss_probe_track(idx);
     if (kss->info && track >= 0 && track < (int)kss->info_num && kss->info[track].title[0]) {
         return kss_text_utf8(kss->info[track].title, g_probe_title, sizeof(g_probe_title));
     }
@@ -607,9 +703,10 @@ extern "C" const char* rewamp_kss_probe_get_title(int idx) {
 extern "C" int rewamp_kss_probe_get_duration_ms(int idx) {
     KSS* kss = g_probe_kss;
     if (!kss) return -1;
-    int track = g_probe_trkmin + idx;
+    int track = kss_probe_track(idx);
     if (kss->info && track >= 0 && track < (int)kss->info_num && kss->info[track].time_in_ms > 0)
         return kss->info[track].time_in_ms;
+    if (idx >= 0 && idx < (int)g_probe_scan_ms.size()) return g_probe_scan_ms[idx];
     return -1;
 }
 

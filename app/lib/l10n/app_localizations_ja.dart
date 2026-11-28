@@ -5159,83 +5159,45 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sleepTimerNothingToPlay => '最近再生した曲がありません';
 
   @override
-  String get releaseNotesV11Autoplay =>
-      '自動再生（∞）：キューが終わると、関連する曲（同じアーティスト、グループ、コレクション）で再生が続きます。';
+  String get releaseNotesV12BlindTest =>
+      'アプリでブラインドテスト：デイリークイズと、カタログから作る自分だけのブラインドテスト。';
 
   @override
-  String get releaseNotesV11LinkedFolders =>
-      'リンクしたフォルダー：ファイルをコピーせず、その場所のまま再生できます。デスクトップのフォルダー、iOSの「ファイル」アプリとiCloud、Androidの任意のフォルダーに対応。';
+  String get releaseNotesV12VizLayout =>
+      '複数のビジュアライザーを同時に表示：タイルをジェスチャーで移動・追加・削除できるレイアウト、ソロ表示つき。';
 
   @override
-  String get releaseNotesV11PlayWith =>
-      '「再生エンジンを選ぶ…」：ファイルやアルバムごとにエンジン、SoundFont、MT-32モデル、FMバンクを選べます（独自のWOPL/WOPNバンクも読み込めます）。';
+  String get releaseNotesV12Stats =>
+      '充実した統計：聴取リズム、新しい発見、プラットフォーム、年代、入賞、デバイス、よく聴くデモシーングループを前の期間と比較 — 各値から検索できます。';
 
   @override
-  String get releaseNotesV11NewEngines =>
-      '新しいエンジン：OPL3（libADLMIDI）とOPN2/OPNA（libOPNMIDI）によるMIDI、Beatnik .rmf、エミュレートしたマシンで動くZX Spectrumの.tapテープとAmstrad CPCの.dskディスク、Amiga Mark IIモジュール（mii.*）。';
+  String get releaseNotesV12Live =>
+      'ライブ：いま、この1時間、今日だれが聴いているか。アカウントの再生履歴が「最近再生した項目」に表示されます。';
 
   @override
-  String get releaseNotesV11EngineUpdates =>
-      'エンジンを更新：Namco WSGチップ対応の独自VGMエンジン（libvgmのフォーク）、Furnace、AtariAudio 1.27（.ymの既定に）、Amigaモジュールにlibxmpを選択可能、VGMの終わりのフェードを調整可能。';
+  String get releaseNotesV12Resume => '別のデバイスで続きから再開：セッションがアカウントについてきます。';
 
   @override
-  String get releaseNotesV11Sleep =>
-      'スリープタイマー：時間を選ぶと音楽がフェードアウトして止まります。空のキューは自動で埋まります。';
+  String get releaseNotesV12ModArchive => 'The Mod Archive：そのデータとチャートをアプリで。';
 
   @override
-  String get releaseNotesV11Desktop =>
-      'デスクトップ：キーボードショートカット（?で一覧）、オンラインドキュメントへのリンクを含むヘルプタブ、コマンドライン（rewamp --mini --play …）、アプリは常に1つだけ起動。';
+  String get releaseNotesV12Artists => 'アーティスト：国名をあなたの言語で表示、写真はタップで全画面に。';
 
   @override
-  String get releaseNotesV11ArtistSync =>
-      'ライブラリのアーティストがアカウントと同期され、アートワークも表示されます。';
+  String get releaseNotesV12Intro =>
+      '起動イントロに9つの新エフェクト：プラズマ、トンネル、ネオングリッド、炎、モアレ、メタボール、グレンツ、ドットの球、ウェーブ。';
 
   @override
-  String get releaseNotesV11PlayNext =>
-      '曲を長押し：今すぐ、次に、最後に再生。「すべて再生」「ラジオ」「サプライズ」の横に「…」メニュー。';
+  String get releaseNotesV12LinkedFolders =>
+      'リンクしたフォルダが高速に：バックグラウンドで目立たずスキャンし、フォルダを開くと更新。Androidではコピーせずにその場で読み込みます。';
 
   @override
-  String get releaseNotesV11Composers =>
-      'すべてのアルバム画面とサブソング画面で作曲者をタップできます。読み込んだファイルからタイトルと作者を読み取ります。';
+  String get releaseNotesV12Transitions =>
+      'トランジション：エンジン、アルバム、モノラル曲が混在するキューでも、曲から曲へのクロスフェードとギャップレスが機能するようになりました。';
 
   @override
-  String get releaseNotesV11AlbumNotes =>
-      'アルバム：アルバム画面にノートと動画（ゲームプレイ、スーパープレイ…）を表示。プレーヤーでも曲のノート・動画と一緒に表示します。';
-
-  @override
-  String get releaseNotesV11Hindi =>
-      'ヒンディー語に対応（19言語）。右から左に書く言語にもインターフェースが対応しました。';
-
-  @override
-  String get releaseNotesV11Loops =>
-      '再生中に無限ループをオンにすると、曲は自身のループポイントで続き、ループのない曲は最初から再生されます。';
-
-  @override
-  String get releaseNotesV11Visualizers =>
-      'ビジュアライザー：オシロスコープは最大64ボイス、MIDIのドラム楽器ごとに色分け、2SFファイルの音符、FMバンクの楽器名、メガドライブで素早く連打される音符。';
-
-  @override
-  String get releaseNotesV11AndroidTv =>
-      'Android TV：全画面表示、リモコン操作（矢印キーとOK、OK長押しでメニュー）、32ビットのTVボックス向けビルド。';
-
-  @override
-  String get releaseNotesV11CarPlay =>
-      'CarPlay と Siri（iPhone）：キュー、ライブラリ、カタログを車の画面に表示し、Siri が頼んだ曲を再生します — Heine Kastbjerg（bstrr）氏の最初の貢献をもとにしています。';
-
-  @override
-  String get releaseNotesV11Network =>
-      'サーバーが遅い・つながらない場合：技術的なエラーではなく分かりやすいメッセージ、その間はバナーを表示し、復旧すると画面が自動で再読み込みされます。';
-
-  @override
-  String get releaseNotesV11ArtistFilter => 'アーティストページ：長いリストから曲やアルバムを探せるフィルター。';
-
-  @override
-  String get releaseNotesV11ChpPatterns =>
-      'CHIPNSFX（.chp、Amstrad CPC）の曲にパターン表示、楽器名つき。';
-
-  @override
-  String get releaseNotesV11Fixes =>
-      '修正：一部のSSFファイルが拒否される問題、無音のWonderSwanリップ、複数のアーカイブに分かれたアルバムが不完全になる問題、一部のアルバムでフォルダーが曲として表示され再生に失敗する問題、プレーヤーを閉じた後のprojectMプリセット。';
+  String get releaseNotesV12Fixes =>
+      '修正：Android 13以前でのアカウント同期とプレイリスト作成、アーカイブの不要な再ダウンロード、アルバムとサブソング画面のタグ、無音のKSSトラックのスキップ。';
 
   @override
   String get settingsRenderBackend => 'レンダリングエンジン';
@@ -5274,4 +5236,733 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsCarPlayCreditSubtitle => '最初の貢献：Heine Kastbjerg（bstrr）';
+
+  @override
+  String get liveTitle => 'ライブ';
+
+  @override
+  String livePill(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人がオンライン',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSubOnline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '現在$count人がRewampを利用中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSubListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人が再生中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveBucketNow => '再生中';
+
+  @override
+  String get liveBucketHour => 'この1時間';
+
+  @override
+  String get liveBucketToday => '今日のこれまで';
+
+  @override
+  String liveNListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人が再生中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveNPlays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count回再生',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveEmpty => 'まだ表示できるものはありません。';
+
+  @override
+  String get livePrivacy => '匿名：表示されるのは曲だけで、誰が聴いているかは表示されません。';
+
+  @override
+  String get liveUnavailable => 'まだ利用できません。';
+
+  @override
+  String get settingsShareListeningTitle => 'ライブに自分の再生を表示';
+
+  @override
+  String get settingsShareListeningSubtitle =>
+      '再生は引き続き統計とチャートに反映されます。ライブに表示されないだけです。';
+
+  @override
+  String get shortcutVizInfo => '曲名とプリセット名を表示';
+
+  @override
+  String get handoffTitle => '続きから再生';
+
+  @override
+  String get handoffResume => 'ここで再開';
+
+  @override
+  String get handoffDismiss => '閉じる';
+
+  @override
+  String get handoffGone => 'これらの曲は利用できなくなりました。';
+
+  @override
+  String get statsRhythm => '再生のリズム';
+
+  @override
+  String get statsFavHour => 'よく聴く時間帯';
+
+  @override
+  String get statsFavDay => 'よく聴く曜日';
+
+  @override
+  String get statsRecordDay => '最多再生日';
+
+  @override
+  String get statsStreakCurrent => '現在の連続日数';
+
+  @override
+  String get statsStreakLongest => '最長連続日数';
+
+  @override
+  String statsDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsDiscovery => '新しい出会い';
+
+  @override
+  String get statsNewTracks => '新しい曲';
+
+  @override
+  String get statsNewArtists => '新しいアーティスト';
+
+  @override
+  String get statsNewAlbums => '新しいアルバム';
+
+  @override
+  String get statsDiscoveryShare => '新しい曲の再生';
+
+  @override
+  String get statsByPlatform => 'プラットフォーム別';
+
+  @override
+  String get statsVsPrevious => '前の期間との比較';
+
+  @override
+  String get statsHabits => '聴き方';
+
+  @override
+  String get statsAvgPlay => '平均再生時間';
+
+  @override
+  String get statsCompleted => '最後まで再生';
+
+  @override
+  String get statsOnRepeat => 'リピート再生';
+
+  @override
+  String get statsTop10Share => '上位10アーティストの割合';
+
+  @override
+  String get statsByEra => '年代別';
+
+  @override
+  String get statsByDevice => 'デバイス別';
+
+  @override
+  String get statsPodiumPlays => '入賞曲の再生';
+
+  @override
+  String get liveOnlyYou => 'あなたです';
+
+  @override
+  String get liveIncludingYou => 'あなたを含む';
+
+  @override
+  String get vizLayoutSolo => 'このビジュアライザーのみ表示';
+
+  @override
+  String get vizLayoutShowAll => 'すべてのビジュアライザーを表示';
+
+  @override
+  String get settingsVizLayoutReset => 'ビジュアライザーの配置をリセット';
+
+  @override
+  String get settingsVizLayoutHint =>
+      '複数のビジュアライザーを組み合わせるには、ビジュアライザーのボタンを画面にドラッグします。長押しで移動、画面の外にドラッグすると削除できます。';
+
+  @override
+  String get quizTitle => 'イントロクイズ';
+
+  @override
+  String get quizPlay => 'プレイ';
+
+  @override
+  String get quizStart => 'スタート';
+
+  @override
+  String get quizNext => '次へ';
+
+  @override
+  String get quizSeeResult => '結果を見る';
+
+  @override
+  String quizRules(int count, int seconds) {
+    return '全 $count 問。1 問あたり $seconds 秒：早く答えるほど高得点です。1〜4 キーで回答、Enter で次へ。';
+  }
+
+  @override
+  String quizIntroShort(int count, int seconds) {
+    return '$seconds 秒のクリップが $count 問、それぞれ 4 択。早く答えるほど高得点です。';
+  }
+
+  @override
+  String get quizSeriesGames => 'レトロゲーム';
+
+  @override
+  String get quizSeriesScene => 'デモシーンとトラッカー';
+
+  @override
+  String get quizSeriesMicro8 => '8 ビットパソコン';
+
+  @override
+  String get quizSeriesMicro16 => '16 ビットパソコン';
+
+  @override
+  String get quizSeriesHintGames => 'ゲーム機とアーケード：ゲームを当てよう';
+
+  @override
+  String get quizSeriesHintScene => 'デモパーティーの入賞曲：曲名、作曲者、デモを当てよう';
+
+  @override
+  String get quizSeriesHintMicro8 => 'C64、Atari XL、ZX Spectrum：曲名か作曲者を当てよう';
+
+  @override
+  String get quizSeriesHintMicro16 => 'Atari ST と Amiga：ゲーム、曲名、作曲者を当てよう';
+
+  @override
+  String get quizNoStats => 'デイリーシリーズをプレイすると統計が始まります。';
+
+  @override
+  String quizStGood(int correct, int total) {
+    return '正解（$correct / $total）';
+  }
+
+  @override
+  String get quizStPoints => 'ポイント';
+
+  @override
+  String get quizStDone => 'プレイしたデイリーシリーズ';
+
+  @override
+  String quizStStreak(int best) {
+    return '連続日数（最高：$best）';
+  }
+
+  @override
+  String get quizStPerfect => 'パーフェクト';
+
+  @override
+  String quizNGames(int count) {
+    return '$count 回プレイ';
+  }
+
+  @override
+  String get quizPreparing => 'クリップを準備中…';
+
+  @override
+  String quizPrepStep(int done, int total, String mb) {
+    return '$done / $total · $mb MB';
+  }
+
+  @override
+  String get quizJudgeFail => 'サーバーから応答がありません。';
+
+  @override
+  String get quizRetry => '再試行';
+
+  @override
+  String get quizRankedNote => 'このゲームはランキングに反映されます。';
+
+  @override
+  String get quizUnranked => 'ランキング対象外：このシリーズはサーバーで判定されていません。';
+
+  @override
+  String get quizToday => '今日';
+
+  @override
+  String get quizBackToday => '今日';
+
+  @override
+  String quizNum(int number) {
+    return '#$number';
+  }
+
+  @override
+  String get quizPrevDay => '前日';
+
+  @override
+  String get quizNextDay => '翌日';
+
+  @override
+  String quizDayDone(int done, int total) {
+    return '$done / $total プレイ済み';
+  }
+
+  @override
+  String quizRankOf(int rank, int players) {
+    return '$players 人中 $rank 位';
+  }
+
+  @override
+  String quizCrowd(int players, int pct) {
+    return '$players 人 · 平均 $pct %';
+  }
+
+  @override
+  String get quizBoard => 'ランキング';
+
+  @override
+  String get quizTabToday => '今日';
+
+  @override
+  String get quizTabDay => 'その日';
+
+  @override
+  String get quizTabWeek => '7 日間';
+
+  @override
+  String get quizTabAll => '全期間';
+
+  @override
+  String get quizBoardSoon => 'ランキングは近日公開です。';
+
+  @override
+  String get quizBoardEmpty => 'まだ誰もプレイしていません。一番乗りしよう！';
+
+  @override
+  String quizBoardFoot(int players, int pct) {
+    return '$players 人 · 平均 $pct %';
+  }
+
+  @override
+  String quizBetterThan(int pct) {
+    return 'プレイヤーの $pct % を上回りました';
+  }
+
+  @override
+  String get quizAnonPlayer => '匿名プレイヤー';
+
+  @override
+  String get quizYou => '（あなた）';
+
+  @override
+  String quizShadowRank(int rank) {
+    return '$rank位に相当します。ランキングに載るにはログインしてください。';
+  }
+
+  @override
+  String get quizSignInBoard => 'ランキングに載るにはログインしてください。';
+
+  @override
+  String get quizMyStats => '自分の成績';
+
+  @override
+  String get quizTraining => '練習';
+
+  @override
+  String get quizTrainingHint => '選んだテーマからランダムに出題します。記録はされません。';
+
+  @override
+  String quizDaily(int number) {
+    return 'デイリーシリーズ #$number';
+  }
+
+  @override
+  String get quizFree => 'フリープレイ';
+
+  @override
+  String get quizAllSeries => 'すべてのシリーズ';
+
+  @override
+  String get quizAskAlbum => 'どのゲームまたはアルバムの曲？';
+
+  @override
+  String get quizAskArtist => '作曲者は誰？';
+
+  @override
+  String get quizAskTitle => 'この曲の名前は？';
+
+  @override
+  String get quizAskProduction => 'どのデモのサウンドトラック？';
+
+  @override
+  String quizRight(int points) {
+    return '正解！ +$points';
+  }
+
+  @override
+  String get quizWrong => '不正解';
+
+  @override
+  String get quizTimeUp => '時間切れ';
+
+  @override
+  String get quizPts => 'pt';
+
+  @override
+  String quizScore(int correct, int total) {
+    return '$total 問中 $correct 問正解';
+  }
+
+  @override
+  String get quizAlreadyDone => 'プレイ済み：このスコアが記録されます。';
+
+  @override
+  String get quizPractice => 'もう一度プレイ（練習）';
+
+  @override
+  String get quizPracticeNote => '練習プレイ：最初の挑戦のスコアが記録されます。';
+
+  @override
+  String get quizShare => '共有';
+
+  @override
+  String get quizCopied => '結果をコピーしました';
+
+  @override
+  String get quizSkipped => 'クリップを利用できないためスキップしました';
+
+  @override
+  String get quizTooFew => '現在このシリーズには再生できるクリップが足りません。';
+
+  @override
+  String get quizSignInHint => 'ログインすると、スコアをアカウントに保存してデバイス間で共有できます。';
+
+  @override
+  String quizNudge(int count) {
+    return '今日のイントロクイズ：未プレイのシリーズが $count 件あります';
+  }
+
+  @override
+  String get quizSetHome => 'ホームにデイリーリマインダー';
+
+  @override
+  String get quizSetHomeHelp =>
+      '未プレイのデイリーシリーズがある間、ホームに小さなリンクを表示します。イントロクイズはナビゲーションバーにも残ります。';
+
+  @override
+  String get quizPrevMonth => '前の月';
+
+  @override
+  String get quizNextMonth => '次の月';
+
+  @override
+  String get quizCalAllDone => '今月はすべてプレイ済み';
+
+  @override
+  String quizCalTodo(int count) {
+    return '今月の未プレイのシリーズ：$count';
+  }
+
+  @override
+  String get quizLegendTodo => '未プレイ';
+
+  @override
+  String get quizLegendDone => 'プレイ済み（スコア）';
+
+  @override
+  String get quizCustom => 'カスタムクイズ';
+
+  @override
+  String get quizCustomHint =>
+      'シリーズ、プラットフォーム、年、問題の種類を選んでリンクを共有すると、全員が同じクイズに挑戦できます。';
+
+  @override
+  String get quizCreate => 'クイズを作成';
+
+  @override
+  String get quizAnother => '引き直す';
+
+  @override
+  String get quizEditCriteria => '条件を変更';
+
+  @override
+  String get quizWholeCatalogue => 'カタログ全体';
+
+  @override
+  String get quizPodiumOnly => '入賞曲のみ';
+
+  @override
+  String get quizAnyPlatform => '未選択 = すべてのプラットフォーム';
+
+  @override
+  String get quizFSeries => 'シリーズ';
+
+  @override
+  String get quizFSeriesHint => '何も選ばない = カタログ全体。';
+
+  @override
+  String get quizFPlatform => 'プラットフォーム';
+
+  @override
+  String get quizFYears => '年';
+
+  @override
+  String get quizFPodium => 'コンペティション';
+
+  @override
+  String get quizFKinds => '問題';
+
+  @override
+  String get quizFLength => '長さ';
+
+  @override
+  String get quizKindNameAlbum => 'ゲームまたはアルバム';
+
+  @override
+  String get quizKindNameArtist => '作曲者';
+
+  @override
+  String get quizKindNameTitle => '曲名';
+
+  @override
+  String get quizKindNameProduction => 'デモ';
+
+  @override
+  String quizNClips(int count) {
+    return '$count 問';
+  }
+
+  @override
+  String get quizFCollections => 'またはコレクションを個別に選ぶ';
+
+  @override
+  String get quizPickArtists => 'アーティスト';
+
+  @override
+  String get quizPickAlbums => 'ゲーム / アルバム';
+
+  @override
+  String get quizPickGroups => 'グループ';
+
+  @override
+  String get quizPickParties => 'パーティー';
+
+  @override
+  String get quizPickChips => '音源チップ';
+
+  @override
+  String get quizPickPublishers => 'パブリッシャー';
+
+  @override
+  String get quizPickGenres => 'ゲームジャンル';
+
+  @override
+  String get quizPickSearch => '検索…(Enter ですべて追加)';
+
+  @override
+  String quizPickAdded(int count) {
+    return '追加: $count';
+  }
+
+  @override
+  String quizPickCapped(int max) {
+    return '1リストの上限 $max に達しました';
+  }
+
+  @override
+  String get quizPickNone => '見つかりませんでした';
+
+  @override
+  String get quizPickHint => '同じ一覧内：いずれか。一覧の間：すべてに一致。選んだアルバムはそのまま追加されます。';
+
+  @override
+  String get quizCounting => '集計中…';
+
+  @override
+  String quizPoolSize(int count) {
+    return '$count 曲が一致：十分な数です。よく再生される曲から出題されます。';
+  }
+
+  @override
+  String quizPoolThin(int count) {
+    return '一致するのは $count 曲のみ：数が少ないため、同じクリップがよく出題されます。';
+  }
+
+  @override
+  String quizTooNarrow(int count) {
+    return '一致は $count 曲：クイズには足りません。';
+  }
+
+  @override
+  String get quizTooMany => '組み合わせが多すぎます。一覧を短くしてください（最大 12 通り）。';
+
+  @override
+  String get quizSave => '保存';
+
+  @override
+  String get quizQuizName => 'クイズ名';
+
+  @override
+  String quizSavedAs(String name) {
+    return '「$name」として保存しました';
+  }
+
+  @override
+  String get quizSavedToast => 'クイズを保存しました';
+
+  @override
+  String get quizShareLink => 'リンクを共有';
+
+  @override
+  String get quizLinkCopied => 'リンクをコピーしました';
+
+  @override
+  String get quizMyQuizzes => 'マイクイズ';
+
+  @override
+  String get quizRemove => '削除';
+
+  @override
+  String get quizFSize => 'ダウンロードサイズ';
+
+  @override
+  String get quizFSizeHint =>
+      'クリップ1つあたりの最大ダウンロード量（ファイルまたはゲームのアーカイブ）。これより重い曲は除外されます。';
+
+  @override
+  String quizSizeMax(int size) {
+    return 'クリップ1つあたり最大 $size MB';
+  }
+
+  @override
+  String get quizSizeNoLimit => '制限なし';
+
+  @override
+  String quizSizeConfirm(int count, String mb) {
+    return 'このクイズは $count 個のクリップで $mb MB をダウンロードします。最初の問題の前にすべて読み込みます。';
+  }
+
+  @override
+  String quizSizeUnknown(int count) {
+    return '$count 個のクリップはサイズ不明です：読み込み時にわかります。';
+  }
+
+  @override
+  String get quizMbUnit => 'MB';
+
+  @override
+  String get quizMakeTitle => 'イントロクイズを作成';
+
+  @override
+  String get searchCategoryMusicGenre => '音楽ジャンル';
+
+  @override
+  String get searchCategoryGameGenre => 'ゲームジャンル';
+
+  @override
+  String songGuessedArtists(String names) {
+    return '推定される作者: $names';
+  }
+
+  @override
+  String get songGuessedArtistsNote =>
+      'The Mod Archive がファイル名またはモジュール内のテキストから推定しました。';
+
+  @override
+  String modarchiveChartRank(int rank) {
+    return 'The Mod Archive で $rank 位';
+  }
+
+  @override
+  String modarchiveDownloads(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ダウンロード',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modarchiveFavoured(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'お気に入り $countString',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modarchiveMemberRating(String rating) {
+    return 'メンバー: $rating/10';
+  }
+
+  @override
+  String modarchiveReviewerRating(String rating) {
+    return 'レビュアー: $rating/10';
+  }
+
+  @override
+  String modarchiveReviewCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'レビュー $countString 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get modarchiveFeatured => 'サイトチームのおすすめ';
+
+  @override
+  String modarchiveLicense(String license) {
+    return 'ライセンス: $license';
+  }
 }

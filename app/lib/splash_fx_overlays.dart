@@ -21,7 +21,7 @@
 // no texel lights).
 
 import 'dart:math' as math;
-import 'dart:typed_data' show Float32List, Int32List, Uint8List;
+import 'dart:typed_data' show Float32List, Float64List, Int32List, Uint8List;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -656,6 +656,325 @@ void splashLaserOverlay(Canvas canvas, Size size, SplashFrame f) {
       }
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// Shared by the two 3D overlays below: a rotation, and the order of drawing.
+//
+// Both put the SUN between the far and the near half of their object (the
+// shader leaves it out): far half, splashPaintSunBand, near half. That is all
+// the depth sorting a convex object around a flat disc needs.
+// ---------------------------------------------------------------------------
+
+/// Rotation about X, then Y, then Z, applied to (x, y, z) in place of a
+/// matrix class: 24 corners and 420 points a frame do not need one.
+class _Rot {
+  final double cx, sx, cy, sy, cz, sz;
+  _Rot(double ax, double ay, double az)
+      : cx = math.cos(ax), sx = math.sin(ax),
+        cy = math.cos(ay), sy = math.sin(ay),
+        cz = math.cos(az), sz = math.sin(az);
+  double x = 0, y = 0, z = 0;
+  void apply(double px, double py, double pz) {
+    final y1 = py * cx - pz * sx, z1 = py * sx + pz * cx;
+    final x2 = px * cy + z1 * sy, z2 = -px * sy + z1 * cy;
+    x = x2 * cz - y1 * sz;
+    y = x2 * sz + y1 * cz;
+    z = z2;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Glenz — a translucent two-tone solid around the sun (the "glenz vector" of
+// the Amiga and Atari demos: the far faces show through the near ones), which
+// MORPHS from a cube into a regular dodecahedron.
+//
+// A true morph, one mesh from start to end. A regular dodecahedron contains a
+// cube: 8 of its 20 vertices ARE the cube's, the other 12 are ridges standing
+// on the cube's six faces, (0, ±(1−h²), ±(1+h)) and their cyclic
+// permutations. At h = 0 every ridge lies flat in its face — the dodecahedron
+// squashed into the cube, each square face made of two flat half-pentagons —
+// and at h = 1/φ it is the regular solid (the pyritohedra in between).
+//
+// Colours: at the start, each face shows the classic glenz cube checker (four
+// triangles meeting at the face centre, alternately red and white, which
+// across the whole cube is a proper two-colouring). Each pentagon is fanned
+// from a point that starts at its ridge's midpoint — the cube face's centre —
+// and slides to the pentagon's centre; its triangles turn, progressively and
+// only where they must, to the pentagon's own colour, so the dodecahedron
+// ends with plain faces (each roof's two pentagons in opposite colours).
+//
+// No edges are drawn — the era never stroked a glenz, the tone change IS the
+// edge. The faces go out as ONE non-antialiased triangle mesh per half
+// (drawVertices): antialiased paths each cover a shared edge partially, so two
+// translucent neighbours leave a seam that flickers as the shape turns.
+//
+// Timeline (progress 0..1, ~4.4s):
+//   0.00        sun only (the cube has no size yet)
+//   0.04..0.24  the cube grows out of the sun's centre, turning slowly
+//   0.30..0.64  the ridges rise: cube → dodecahedron; colours follow
+//   0.64..1.00  the dodecahedron turns on
+//   0.82..1.00  shared dissolve
+// ---------------------------------------------------------------------------
+
+const double _gzPhiInv = 0.6180339887498949;
+
+/// Pure colours, held back in brightness: in a glenz the near faces ADD to the
+/// far ones seen through them. Red is tone 0, white tone 1.
+const int _gzRedNear = 0xFFC8102E, _gzWhiteNear = 0xFFD9D9E0;
+const int _gzRedFar = 0xFF6E0A1C, _gzWhiteFar = 0xFF7A7A86;
+
+/// The tone of the glenz cube's triangle on face axis [n] pointing toward
+/// axis [e]: a proper two-colouring of the 24 triangles (neighbours across a
+/// cube edge differ because the rule is CYCLIC in the axes, not symmetric).
+double _gzCubeTone(int n, int e) => e == (n + 1) % 3 ? 0.0 : 1.0;
+
+int _gzLerpColor(int c0, int c1, double t, double light, double alpha) {
+  int ch(int sh) {
+    final a = (c0 >> sh) & 0xff, b = (c1 >> sh) & 0xff;
+    return ((a + (b - a) * t) * light).round().clamp(0, 255);
+  }
+  return ((alpha * 255).round().clamp(0, 255) << 24) |
+      (ch(16) << 16) | (ch(8) << 8) | ch(0);
+}
+
+List<double> _gzVec(int n, double vn, int r, double vr, int s, double vs) {
+  final v = [0.0, 0.0, 0.0];
+  v[n] = vn;
+  v[r] = vr;
+  v[s] = vs;
+  return v;
+}
+
+void splashGlenzOverlay(Canvas canvas, Size size, SplashFrame f) {
+  final a = splashDissolveAlpha(f.progress);
+  final p = f.progress;
+  final grow = _smooth(0.04, 0.24, p);
+  final w = f.logoRect.width;
+  // Half-edge of the cube in pixels. At 0 nothing is drawn, which is frame 0.
+  // The dodecahedron's corners are the cube's: same circumradius, no jump.
+  final half = w * 0.27 * grow;
+  if (half < 0.5 || a <= 0) {
+    splashPaintSunBand(canvas, f.image, f.logoRect, a);
+    return;
+  }
+
+  final m = _smooth(0.30, 0.64, p);      // the morph
+  final h = _gzPhiInv * m;
+  final ra = 1.0 - h * h, rb = 1.0 + h;   // ridge vertex: (0, ±ra, ±rb)
+  final tonesTurn = _smooth(0.36, 0.62, p);
+
+  // Slow: a glenz is watched, not flung.
+  final dir = f.seed < 0.5 ? 1.0 : -1.0;
+  final rot = _Rot(0.55 + p * 1.6 + f.seed * 3.0, p * 2.4 * dir, 0.25 + p * 0.8);
+  const focal = 5.0; // camera distance, in half-edges
+  final c = f.sunPos;
+  const lx = -0.45, ly = -0.55, lz = 0.70; // light: upper left, toward us
+
+  // 12 pentagons x 5 fan triangles x 3 vertices.
+  final pos = [Float32List(12 * 5 * 6), Float32List(12 * 5 * 6)];
+  final col = [Int32List(12 * 5 * 3), Int32List(12 * 5 * 3)];
+  final cnt = [0, 0];
+  final sx = Float64List(3), sy = Float64List(3);
+  final rx = Float64List(3), ry = Float64List(3), rz = Float64List(3);
+
+  for (var n = 0; n < 3; n++) {
+    // On the face of axis n the ridge runs along r and splits the face across
+    // s — the cyclic permutation that makes the 12 ridge vertices.
+    final s = (n + 1) % 3, r = (n + 2) % 3;
+    for (final sn in const [1.0, -1.0]) {
+      for (final ss in const [1.0, -1.0]) {
+        final r1 = _gzVec(n, sn * rb, r, ra, s, 0);
+        final r2 = _gzVec(n, sn * rb, r, -ra, s, 0);
+        final c1 = _gzVec(n, sn, r, -1, s, ss);
+        final c2 = _gzVec(n, sn, r, 1, s, ss);
+        // The ridge vertex of the NEIGHBOUR face (axis s): its ridge runs
+        // along n. At h = 0 it is the midpoint of the cube edge.
+        final x = _gzVec(n, sn * ra, r, 0, s, ss * rb);
+        final ring = [r1, r2, c1, x, c2];
+        // Fan centre: the ridge midpoint (= cube face centre at the start)
+        // sliding to the pentagon's centre.
+        final mid = _gzVec(n, sn * rb, r, 0, s, 0);
+        final cen = [0.0, 0.0, 0.0];
+        for (final v in ring) {
+          for (var k = 0; k < 3; k++) {
+            cen[k] += v[k] / 5;
+          }
+        }
+        final fan = [for (var k = 0; k < 3; k++) mid[k] + (cen[k] - mid[k]) * m];
+        // Tones: the cube checker at the start (toward r = white, toward
+        // s = red; the ridge triangle has no area yet), the pentagon's own
+        // colour at the end.
+        final face = sn * ss > 0 ? 0.0 : 1.0;
+        final start = [face, _gzCubeTone(n, r), _gzCubeTone(n, s),
+            _gzCubeTone(n, s), _gzCubeTone(n, r)];
+        for (var t = 0; t < 5; t++) {
+          final pts = [fan, ring[t], ring[(t + 1) % 5]];
+          for (var k = 0; k < 3; k++) {
+            rot.apply(pts[k][0], pts[k][1], pts[k][2]);
+            rx[k] = rot.x;
+            ry[k] = rot.y;
+            rz[k] = rot.z;
+            final q = focal / (focal - rot.z);
+            sx[k] = c.dx + rot.x * half * q;
+            sy[k] = c.dy + rot.y * half * q;
+          }
+          final ux = rx[1] - rx[0], uy = ry[1] - ry[0], uz = rz[1] - rz[0];
+          final vx = rx[2] - rx[0], vy = ry[2] - ry[0], vz = rz[2] - rz[0];
+          var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+          final nl = math.sqrt(nx * nx + ny * ny + nz * nz);
+          if (nl < 1e-9) continue; // the flat ridge triangle of the cube
+          // Outward: the solid is convex around the origin.
+          final gx = rx[0] + rx[1] + rx[2], gy = ry[0] + ry[1] + ry[2];
+          final gz = rz[0] + rz[1] + rz[2];
+          final out = (nx * gx + ny * gy + nz * gz) < 0 ? -1.0 : 1.0;
+          nx *= out / nl;
+          ny *= out / nl;
+          nz *= out / nl;
+          // Facing the CAMERA, not « normal toward +z »: under perspective
+          // a face nearly edge-on can have nz > 0 and still look away — it
+          // then landed in the near mesh ON TOP of a real near face, and
+          // the double blend flickered as the solid turned.
+          final front = nx * (0 - rx[0]) + ny * (0 - ry[0]) +
+                  nz * (focal - rz[0]) > 0;
+          final hh = front ? 1 : 0;
+          final lit = (nx * lx + ny * ly + nz * lz).abs();
+          final tone = start[t] + (face - start[t]) * tonesTurn;
+          final argb = front
+              ? _gzLerpColor(_gzRedNear, _gzWhiteNear, tone, 0.62 + 0.38 * lit, 0.50 * a)
+              : _gzLerpColor(_gzRedFar, _gzWhiteFar, tone, 0.75 + 0.25 * lit, 0.80 * a);
+          final i = cnt[hh];
+          for (var k = 0; k < 3; k++) {
+            pos[hh][(i + k) * 2] = sx[k];
+            pos[hh][(i + k) * 2 + 1] = sy[k];
+            col[hh][i + k] = argb;
+          }
+          cnt[hh] = i + 3;
+        }
+      }
+    }
+  }
+
+  // BlendMode.dst: the colours come from the vertices, not from the paint.
+  final paint = Paint();
+  void mesh(int hh) {
+    if (cnt[hh] == 0) return;
+    canvas.drawVertices(
+        ui.Vertices.raw(ui.VertexMode.triangles,
+            Float32List.sublistView(pos[hh], 0, cnt[hh] * 2),
+            colors: Int32List.sublistView(col[hh], 0, cnt[hh])),
+        BlendMode.dst,
+        paint);
+  }
+
+  mesh(0);
+  splashPaintSunBand(canvas, f.image, f.logoRect, a);
+  mesh(1);
+}
+
+// ---------------------------------------------------------------------------
+// Dot sphere — 420 points on a Fibonacci sphere around the sun: it opens out
+// of the sun's centre, spins, breathes into a lumpy shape and back, then
+// INFLATES past the camera, which flies through it as through a tunnel.
+//
+// Timeline (progress 0..1, ~4.0s):
+//   0.00        sun only (radius 0, points invisible)
+//   0.04..0.32  the sphere opens, spinning
+//   0.30..0.60  it breathes: a travelling bulge rolls over its surface
+//   0.55..0.95  it inflates past the camera — the tunnel
+//   0.82..1.00  shared dissolve
+// ---------------------------------------------------------------------------
+
+const int _dsPoints = 420;
+const int _dsBands = 6;            // point-size bands per half (far / near)
+final Float32List _dsX = Float32List(_dsPoints),
+    _dsY = Float32List(_dsPoints),
+    _dsZ = Float32List(_dsPoints);
+bool _dsBuilt = false;
+final List<Float32List> _dsBuf =
+    List<Float32List>.generate(_dsBands * 2, (_) => Float32List(_dsPoints * 2));
+final Int32List _dsCount = Int32List(_dsBands * 2);
+
+void _dsBuild() {
+  // Fibonacci sphere: the even spread every point-sphere demo used.
+  const golden = 2.399963229728653; // pi * (3 - sqrt 5)
+  for (var i = 0; i < _dsPoints; i++) {
+    final y = 1.0 - 2.0 * (i + 0.5) / _dsPoints;
+    final r = math.sqrt(1.0 - y * y);
+    final phi = i * golden;
+    _dsX[i] = r * math.cos(phi);
+    _dsY[i] = y;
+    _dsZ[i] = r * math.sin(phi);
+  }
+  _dsBuilt = true;
+}
+
+void splashDotSphereOverlay(Canvas canvas, Size size, SplashFrame f) {
+  final a = splashDissolveAlpha(f.progress);
+  final p = f.progress;
+  final vis = _smooth(0.04, 0.12, p) * a;
+  if (vis <= 0) {
+    splashPaintSunBand(canvas, f.image, f.logoRect, a);
+    return;
+  }
+  if (!_dsBuilt) _dsBuild();
+
+  final w = f.logoRect.width;
+  final open = _smooth(0.04, 0.32, p);
+  final breathe = _smooth(0.30, 0.42, p) * (1.0 - _smooth(0.50, 0.62, p));
+  final infl = _smooth(0.55, 0.95, p);
+  final dir = f.seed < 0.5 ? 1.0 : -1.0;
+  final rot = _Rot(0.45 + p * 1.9, p * 6.5 * dir + f.seed * 6.28, 0.2 * p);
+  const focal = 3.0;                       // camera distance, in radii
+  final radius3 = 1.0 + 5.5 * infl * infl;  // the sphere grows past the camera
+  final radPx = w * 0.55 * open;
+  final t = p * 9.0;
+  final c = f.sunPos;
+
+  for (var i = 0; i < _dsBands * 2; i++) {
+    _dsCount[i] = 0;
+  }
+  for (var i = 0; i < _dsPoints; i++) {
+    var px = _dsX[i], py = _dsY[i], pz = _dsZ[i];
+    // The bulge: a wave in latitude and longitude rolling over the surface.
+    final bump = 1.0 + 0.22 * breathe * math.sin(py * 7.0 + t) *
+        math.cos(math.atan2(pz, px) * 3.0 - t * 0.7);
+    rot.apply(px * bump * radius3, py * bump * radius3, pz * bump * radius3);
+    final dz = focal - rot.z;
+    if (dz < 0.15) continue;               // behind the camera, or on it
+    final k = focal / dz;
+    final x = c.dx + rot.x * radPx * k, y = c.dy + rot.y * radPx * k;
+    if (x < -8 || y < -8 || x > size.width + 8 || y > size.height + 8) continue;
+    // Size band from the perspective factor: nearer = bigger.
+    final band = ((k - 0.4) / 1.6 * _dsBands).floor().clamp(0, _dsBands - 1);
+    final b = (rot.z > 0 ? _dsBands : 0) + band;
+    final n = _dsCount[b];
+    _dsBuf[b][n * 2] = x;
+    _dsBuf[b][n * 2 + 1] = y;
+    _dsCount[b] = n + 1;
+  }
+
+  final paint = Paint()..strokeCap = StrokeCap.round;
+  void half(bool nearHalf) {
+    for (var band = 0; band < _dsBands; band++) {
+      final b = (nearHalf ? _dsBands : 0) + band;
+      final n = _dsCount[b];
+      if (n == 0) continue;
+      final depth = (band + 0.5) / _dsBands;
+      paint.strokeWidth = (1.6 + 4.2 * depth * depth) * (0.6 + 0.4 * open);
+      // Far half: cold violet, dim. Near half: from pink to white.
+      paint.color = nearHalf
+          ? Color.lerp(const Color(0xFFFF6FB5), const Color(0xFFFFFFFF), depth)!
+              .withValues(alpha: vis * (0.65 + 0.35 * depth))
+          : const Color(0xFF7C6BFF).withValues(alpha: vis * (0.35 + 0.25 * depth));
+      canvas.drawRawPoints(ui.PointMode.points,
+          Float32List.sublistView(_dsBuf[b], 0, n * 2), paint);
+    }
+  }
+
+  half(false);
+  splashPaintSunBand(canvas, f.image, f.logoRect, a);
+  half(true);
 }
 
 // --- small helpers ---------------------------------------------------------

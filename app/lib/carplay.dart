@@ -1,3 +1,4 @@
+import 'quiz_service.dart' show quizActive;
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
@@ -691,7 +692,7 @@ class CarPlaySession {
 
   void _downloadChanged() {
     if (!_connected || _disposed || !playback.ownsCurrent) return;
-    final status = RewampDb.downloadStatus.value;
+    final status = quizActive.value ? null : RewampDb.downloadStatus.value;
     // Global download banners also describe background prefetch. Only the
     // currently-owned playback operation is allowed to update the car screen.
     if (status?.error != null) return;

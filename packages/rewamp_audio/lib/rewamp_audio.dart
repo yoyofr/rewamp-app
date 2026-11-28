@@ -401,6 +401,7 @@ class RewampAudio {
   _SidMd5Dart?       _mt32IdentifyRomFn;
   _TrackMessageDart?  _outputDevicesFn;
   _TrackMessageDart?  _loadedFilesFn;
+  _TrackMessageDart?  _missedFilesFn;
   int Function(int)?  _setOutputDeviceFn;
 
   static const int waveformCount = 256;
@@ -510,6 +511,10 @@ class RewampAudio {
   int _instrNameCacheGen = -1;
   _VizResizeRegisterDart?    _vizResizeRegisterFn;
   _VizRenderAndNotifyDart?   _vizRenderAndNotifyFn;
+  // Disposition: plusieurs visualiseurs dans la surface (docs/viz_layout_plan.md).
+  void Function(Pointer<Int32>, Pointer<Int32>, int)? _vizSetLayoutFn;
+  _VizRegisterDart?          _vizLayoutRegisterFn;
+  _VizRenderAndNotifyDart?   _vizLayoutRenderAndNotifyFn;
   _VizUnregisterDart?        _vizUnregisterFn;
   void Function(Pointer<Utf8>, Pointer<Utf8>, double)? _setEngineParamFn;
   int _vizWidth  = 0;
@@ -645,6 +650,10 @@ class RewampAudio {
       _loadedFilesFn = _lib.lookupFunction<_TrackMessageNative, _TrackMessageDart>(
           'rewamp_loaded_files_json');
     } catch (_) {/* binaire natif antérieur — le panneau ⓘ n'a pas la section */}
+    try {
+      _missedFilesFn = _lib.lookupFunction<_TrackMessageNative, _TrackMessageDart>(
+          'rewamp_missed_files_json');
+    } catch (_) {/* binaire natif antérieur — pas de rattrapage des compagnons */}
     _probeSubsongCount = _lib.lookupFunction<_ProbeSubsongNative, _ProbeSubsongDart>('rewamp_probe_subsong_count');
 
     // Optionnel: un binaire natif antérieur ne l'a pas. L'appelant retombe
@@ -870,6 +879,13 @@ class RewampAudio {
       } catch (_) {
         // GPU texture path not available on this platform (Android/desktop).
       }
+      try {
+        _vizSetLayoutFn = _lib.lookupFunction<
+            Void Function(Pointer<Int32>, Pointer<Int32>, Int32),
+            void Function(Pointer<Int32>, Pointer<Int32>, int)>('rewamp_viz_set_layout');
+        _vizLayoutRegisterFn = _lib.lookupFunction<_VizRegisterNative, _VizRegisterDart>('rewamp_viz_layout_register');
+        _vizLayoutRenderAndNotifyFn = _lib.lookupFunction<_VizRenderAndNotifyNative, _VizRenderAndNotifyDart>('rewamp_viz_layout_render_and_notify');
+      } catch (_) {/* binaire antérieur à la disposition */}
       try {
         _vizSetArtworkFn    = _lib.lookupFunction<_VizSetArtworkNative,     _VizSetArtworkDart>    ('rewamp_viz_set_artwork');
         _vizSetArtworkOpacFn = _lib.lookupFunction<_VizSetArtworkOpacNative, _VizSetArtworkOpacDart>('rewamp_viz_set_artwork_opacity');
@@ -1316,6 +1332,66 @@ class RewampAudio {
     }
   }
 
+  /// Les chemins que le chargement en cours a DEMANDÉS sans les trouver (un
+  /// `smpl.NOM`, un `.psflib`, un `.pdx`…), tels que le moteur les a formés.
+  /// Sert à aller chercher un compagnon qu'un dossier lié partiellement mis
+  /// en scène n'a pas encore (Android), puis à recharger. Vide si rien n'a
+  /// manqué, ou si le binaire natif est antérieur.
+  /// Native diagnostics on stderr ([crossfade] lines). The app turns them on
+  /// in debug builds only; a binary without the export ignores the call.
+  void setDiagLogs(bool on) {
+    try {
+      _lib.lookupFunction<Void Function(Int32), void Function(int)>(
+          'rewamp_set_diag_logs')(on ? 1 : 0);
+    } catch (_) {}
+  }
+
+  // ── Android: direct SAF reads (src/android/rewamp_vfs_android.cpp) ──────
+  void Function(Pointer<Utf8>, Pointer<Utf8>)? _vfsSetRootFn;
+  bool? _vfsAvailable;
+
+  /// True when the engine can read SAF linked folders in place (Android build
+  /// with the `--wrap` file-access layer, and its JNI bridge attached).
+  bool get vfsAvailable {
+    if (_vfsAvailable != null) return _vfsAvailable!;
+    if (!Platform.isAndroid) return _vfsAvailable = false;
+    try {
+      final avail = _lib.lookupFunction<Int32 Function(), int Function()>(
+          'rewamp_vfs_available');
+      _vfsSetRootFn = _lib.lookupFunction<
+          Void Function(Pointer<Utf8>, Pointer<Utf8>),
+          void Function(Pointer<Utf8>, Pointer<Utf8>)>('rewamp_vfs_set_root');
+      return _vfsAvailable = avail() != 0;
+    } catch (_) {
+      return _vfsAvailable = false;
+    }
+  }
+
+  /// Serves engine file access under [dir] (a SAF root's staging dir) from the
+  /// tree [uri]; null unregisters.
+  void setVfsRoot(String dir, String? uri) {
+    if (!vfsAvailable) return;
+    final d = dir.toNativeUtf8();
+    final u = (uri ?? '').toNativeUtf8();
+    try {
+      _vfsSetRootFn!(d, u);
+    } finally {
+      calloc.free(d);
+      calloc.free(u);
+    }
+  }
+
+  List<String> missedFiles() {
+    final fn = _missedFilesFn;
+    if (fn == null) return const [];
+    try {
+      final j = jsonDecode(fn().toDartString());
+      return j is List ? [for (final e in j) if (e is String) e] : const [];
+    } catch (_) {
+      return const [];
+    }
+  }
+
   /// Playback output devices for the desktop route picker. Empty when the
   /// native lib predates the feature or enumeration failed.
   List<AudioOutputDevice> outputDevices() {
@@ -1688,6 +1764,43 @@ class RewampAudio {
 
   /// GPU path: render one frame + notify Flutter. Call from Ticker at ~60 Hz.
   void vizRenderAndNotify() => _vizRenderAndNotifyFn?.call();
+
+  /// Disposition (plusieurs visualiseurs dans la surface) disponible ?
+  bool get hasVizLayout =>
+      _vizSetLayoutFn != null &&
+      _vizLayoutRegisterFn != null &&
+      _vizLayoutRenderAndNotifyFn != null;
+
+  /// Pose la disposition: [modes] = numéros de mode du greffon (0 stéréo,
+  /// 1 voies, 2 notation, 3 projectM, 4 motifs, 5 spectre, 6 piano), [zones] =
+  /// 0 plein, 1/2 gauche/droite, 3/4 bas/haut, 5-8 quarts. À appeler AVANT
+  /// [vizLayoutRegister], et à chaque changement de disposition.
+  void vizSetLayout(List<int> modes, List<int> zones) {
+    final fn = _vizSetLayoutFn;
+    if (fn == null) return;
+    final n = modes.length < zones.length ? modes.length : zones.length;
+    final m = calloc<Int32>(n == 0 ? 1 : n);
+    final z = calloc<Int32>(n == 0 ? 1 : n);
+    for (var i = 0; i < n; i++) {
+      m[i] = modes[i];
+      z[i] = zones[i];
+    }
+    fn(m, z, n);
+    calloc.free(m);
+    calloc.free(z);
+  }
+
+  /// Enregistre la texture pour la disposition posée par [vizSetLayout].
+  int vizLayoutRegister(int width, int height) {
+    final fn = _vizLayoutRegisterFn;
+    if (fn == null) return -99;
+    _vizWidth  = width;
+    _vizHeight = height;
+    return fn(width, height);
+  }
+
+  /// Rend la disposition (une image publiée pour toutes les tuiles).
+  void vizLayoutRenderAndNotify() => _vizLayoutRenderAndNotifyFn?.call();
 
   /// GPU path: register multi-voice scope texture. Returns textureId (> 0) or error.
   int scopeRegister(int width, int height) {

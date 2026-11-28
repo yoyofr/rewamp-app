@@ -5352,84 +5352,48 @@ class AppLocalizationsNo extends AppLocalizations {
       'Ingen nylig avspilte spor å starte med';
 
   @override
-  String get releaseNotesV11Autoplay =>
-      'Autoavspilling (∞): når køen er tom, fortsetter avspillingen med lignende spor (samme artist, gruppe, samling).';
+  String get releaseNotesV12BlindTest =>
+      'Blindtest i appen: dagens quiz og dine egne blindtester, laget fra katalogen.';
 
   @override
-  String get releaseNotesV11LinkedFolders =>
-      'Koblede mapper: filene dine spilles der de ligger, uten kopiering — mapper på datamaskinen, Filer-appen og iCloud på iOS, hvilken som helst mappe på Android.';
+  String get releaseNotesV12VizLayout =>
+      'Flere visualiseringer samtidig: en visning med fliser du flytter, legger til eller fjerner med bevegelser, med solomodus.';
 
   @override
-  String get releaseNotesV11PlayWith =>
-      '«Spill av med…»: velg motoren for en fil eller et album, og også SoundFont, MT-32-modell eller FM-bank (du kan importere egne WOPL/WOPN-banker).';
+  String get releaseNotesV12Stats =>
+      'Rikere statistikk: lytterytme, oppdagelser, plattformer, epoker, pallplasser, enheter og mest spilte demoscene-grupper, sammenlignet med forrige periode — hver verdi fører til et søk.';
 
   @override
-  String get releaseNotesV11NewEngines =>
-      'Nye motorer: MIDI på OPL3 (libADLMIDI) og OPN2/OPNA (libOPNMIDI), Beatnik .rmf, ZX Spectrum-kassetter .tap og Amstrad CPC-disketter .dsk på emulerte maskiner, Amiga Mark II-moduler (mii.*).';
+  String get releaseNotesV12Live =>
+      'Direkte: hvem som lytter akkurat nå, denne timen og i dag; avspillingene fra kontoen din vises under «Nylig spilt».';
 
   @override
-  String get releaseNotesV11EngineUpdates =>
-      'Oppdaterte motorer: egen VGM-motor (fork av libvgm) med Namco WSG-brikker, Furnace, AtariAudio 1.27 (nå standard for .ym), libxmp som valg for Amiga-moduler, justerbar uttoning på slutten av VGM.';
+  String get releaseNotesV12Resume =>
+      'Fortsett der du slapp på en annen enhet: økten følger kontoen din.';
 
   @override
-  String get releaseNotesV11Sleep =>
-      'Sovetimer: velg en varighet, musikken tones ut og stopper — og en tom kø fyller seg selv.';
+  String get releaseNotesV12ModArchive =>
+      'The Mod Archive: dataene og listene derfra i appen.';
 
   @override
-  String get releaseNotesV11Desktop =>
-      'Datamaskin: hurtigtaster (liste med ?), en Hjelp-fane med lenke til nettdokumentasjonen, kommandolinje (rewamp --mini --play …) og én appinstans.';
+  String get releaseNotesV12Artists =>
+      'Artister: landet skrevet ut på ditt språk, og bildet i fullskjerm med ett trykk.';
 
   @override
-  String get releaseNotesV11ArtistSync =>
-      'Artistene i biblioteket ditt synkroniseres med kontoen din, med omslag.';
+  String get releaseNotesV12Intro =>
+      'Ni nye introeffekter ved oppstart: plasma, tunnel, neonrutenett, ild, moaré, metaballer, glenz, punktkule og bølger.';
 
   @override
-  String get releaseNotesV11PlayNext =>
-      'Langt trykk på et spor: spill nå, som neste eller til slutt; en «…»-meny ved siden av Spill alle, Radio og Overraskelse.';
+  String get releaseNotesV12LinkedFolders =>
+      'Raskere koblede mapper: en diskret skanning i bakgrunnen, en oppdatering når en mappe åpnes, og på Android leses filene der de ligger, uten kopiering.';
 
   @override
-  String get releaseNotesV11Composers =>
-      'Komponister kan trykkes på i alle album- og underspor-skjermer; tittel og opphav leses fra importerte filer.';
+  String get releaseNotesV12Transitions =>
+      'Overganger: krysstoning og gapless fungerer nå fra spor til spor i en kø som blander motorer, album og monospor.';
 
   @override
-  String get releaseNotesV11AlbumNotes =>
-      'Album: notater og videoer (gameplay, superplays…) på albumskjermen, også i spilleren sammen med sporets egne.';
-
-  @override
-  String get releaseNotesV11Hindi =>
-      'Appen snakker hindi (19 språk), og grensesnittet er klart for språk som skrives fra høyre mot venstre.';
-
-  @override
-  String get releaseNotesV11Loops =>
-      'Uendelig løkke slått på under avspilling: sporet fortsetter gjennom sitt eget løkkepunkt, og et spor uten løkke starter på nytt.';
-
-  @override
-  String get releaseNotesV11Visualizers =>
-      'Visualiseringer: opptil 64 stemmer i oscilloskopene, én farge per MIDI-trommeinstrument, noter for 2SF-filer, instrumentnavn fra FM-banker, raskt gjentatte noter på Mega Drive.';
-
-  @override
-  String get releaseNotesV11AndroidTv =>
-      'Android TV: fullskjermvisning, navigering med fjernkontrollen (piler og OK, hold inne OK for menyen) og en versjon for 32-biters TV-bokser.';
-
-  @override
-  String get releaseNotesV11CarPlay =>
-      'CarPlay og Siri (iPhone): køen, biblioteket og katalogen på bilens skjerm, og Siri spiller sporet du ber om — basert på det opprinnelige bidraget fra Heine Kastbjerg (bstrr).';
-
-  @override
-  String get releaseNotesV11Network =>
-      'Treg eller utilgjengelig server: en tydelig melding i stedet for en teknisk feil, et banner så lenge det varer, og skjermene lastes inn på nytt av seg selv når den er tilbake.';
-
-  @override
-  String get releaseNotesV11ArtistFilter =>
-      'Artistsiden: et filter for å finne et spor eller et album i en lang liste.';
-
-  @override
-  String get releaseNotesV11ChpPatterns =>
-      'Mønstervisualisering for CHIPNSFX-låter (.chp, Amstrad CPC), med instrumentnavn.';
-
-  @override
-  String get releaseNotesV11Fixes =>
-      'Rettet: noen avviste SSF-filer, stille WonderSwan-ripper, ufullstendige album fordelt på flere arkiver, mislykkede oppføringer i noen album (en mappe oppført som spor) og projectM-forhåndsinnstillinger etter at spilleren er lukket.';
+  String get releaseNotesV12Fixes =>
+      'Rettet: kontosynkronisering og oppretting av spillelister på Android 13 og eldre, arkiver som ble lastet ned på nytt unødvendig, tagger på album- og delspor-skjermer, stille KSS-spor hoppes over.';
 
   @override
   String get settingsRenderBackend => 'Gjengivelsesmotor';
@@ -5469,4 +5433,791 @@ class AppLocalizationsNo extends AppLocalizations {
   @override
   String get settingsCarPlayCreditSubtitle =>
       'Opprinnelig bidrag: Heine Kastbjerg (bstrr)';
+
+  @override
+  String get liveTitle => 'Direkte';
+
+  @override
+  String livePill(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pålogget',
+      one: '$count pålogget',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSubOnline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personer på Rewamp akkurat nå',
+      one: '$count person på Rewamp akkurat nå',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSubListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lytter',
+      one: '$count lytter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveBucketNow => 'Spilles nå';
+
+  @override
+  String get liveBucketHour => 'Denne timen';
+
+  @override
+  String get liveBucketToday => 'Tidligere i dag';
+
+  @override
+  String liveNListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lytter',
+      one: '$count lytter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveNPlays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avspillinger',
+      one: '$count avspilling',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveEmpty => 'Ingenting å vise ennå.';
+
+  @override
+  String get livePrivacy => 'Anonymt: bare spor, aldri hvem som lytter.';
+
+  @override
+  String get liveUnavailable => 'Ikke tilgjengelig ennå.';
+
+  @override
+  String get settingsShareListeningTitle => 'Vis avspillingene mine i Direkte';
+
+  @override
+  String get settingsShareListeningSubtitle =>
+      'Avspillingene dine teller fortsatt i statistikken og listene; de vises bare aldri i Direkte.';
+
+  @override
+  String get shortcutVizInfo => 'Vis navnet på sporet og forhåndsinnstillingen';
+
+  @override
+  String get handoffTitle => 'Fortsett der du slapp';
+
+  @override
+  String get handoffResume => 'Gjenoppta her';
+
+  @override
+  String get handoffDismiss => 'Avvis';
+
+  @override
+  String get handoffGone => 'Disse sporene er ikke lenger tilgjengelige.';
+
+  @override
+  String get statsRhythm => 'Lytterytme';
+
+  @override
+  String get statsFavHour => 'Favoritt-time';
+
+  @override
+  String get statsFavDay => 'Favorittdag';
+
+  @override
+  String get statsRecordDay => 'Rekorddag';
+
+  @override
+  String get statsStreakCurrent => 'Gjeldende rekke';
+
+  @override
+  String get statsStreakLongest => 'Lengste rekke';
+
+  @override
+  String statsDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dager',
+      one: '$count dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsDiscovery => 'Oppdagelser';
+
+  @override
+  String get statsNewTracks => 'Nye spor';
+
+  @override
+  String get statsNewArtists => 'Nye artister';
+
+  @override
+  String get statsNewAlbums => 'Nye album';
+
+  @override
+  String get statsDiscoveryShare => 'Avspillinger av nye spor';
+
+  @override
+  String get statsByPlatform => 'Etter plattform';
+
+  @override
+  String get statsVsPrevious => 'sammenlignet med forrige periode';
+
+  @override
+  String get statsHabits => 'Slik lytter du';
+
+  @override
+  String get statsAvgPlay => 'Gjennomsnittlig avspilling';
+
+  @override
+  String get statsCompleted => 'Spilt til slutten';
+
+  @override
+  String get statsOnRepeat => 'På repeat';
+
+  @override
+  String get statsTop10Share => 'Andel for dine 10 mest spilte artister';
+
+  @override
+  String get statsByEra => 'Etter epoke';
+
+  @override
+  String get statsByDevice => 'Etter enhet';
+
+  @override
+  String get statsPodiumPlays => 'Avspillinger av prisvinnende spor';
+
+  @override
+  String get liveOnlyYou => 'det er deg';
+
+  @override
+  String get liveIncludingYou => 'inkludert deg';
+
+  @override
+  String get vizLayoutSolo => 'Vis bare denne visualiseringen';
+
+  @override
+  String get vizLayoutShowAll => 'Vis alle visualiseringer';
+
+  @override
+  String get settingsVizLayoutReset =>
+      'Tilbakestill oppsettet for visualiseringer';
+
+  @override
+  String get settingsVizLayoutHint =>
+      'Kombiner flere visualiseringer: dra en visualiseringsknapp til visningen. Hold en visualisering inne for å flytte den, og dra den ut av visningen for å fjerne den.';
+
+  @override
+  String get quizTitle => 'Blindtest';
+
+  @override
+  String get quizPlay => 'Spill';
+
+  @override
+  String get quizStart => 'Start';
+
+  @override
+  String get quizNext => 'Neste';
+
+  @override
+  String get quizSeeResult => 'Se resultatet';
+
+  @override
+  String quizRules(int count, int seconds) {
+    return '$count klipp. Du har $seconds s per klipp: jo raskere du svarer, desto flere poeng. Tastene 1 til 4 svarer, Enter går videre.';
+  }
+
+  @override
+  String quizIntroShort(int count, int seconds) {
+    return '$count klipp på $seconds s, fire svar hver. Jo raskere du svarer, desto flere poeng.';
+  }
+
+  @override
+  String get quizSeriesGames => 'Retrospill';
+
+  @override
+  String get quizSeriesScene => 'Demoscene og trackere';
+
+  @override
+  String get quizSeriesMicro8 => '8-bits datamaskiner';
+
+  @override
+  String get quizSeriesMicro16 => '16-bits datamaskiner';
+
+  @override
+  String get quizSeriesHintGames => 'Konsoller og arkade: gjett spillet';
+
+  @override
+  String get quizSeriesHintScene =>
+      'Prisvinnende låter fra demopartyer: gjett låten, komponisten eller demoen';
+
+  @override
+  String get quizSeriesHintMicro8 =>
+      'C64, Atari XL, ZX Spectrum: gjett låten eller komponisten';
+
+  @override
+  String get quizSeriesHintMicro16 =>
+      'Atari ST og Amiga: gjett spillet, låten eller komponisten';
+
+  @override
+  String get quizNoStats =>
+      'Spill en daglig serie for å starte statistikken din.';
+
+  @override
+  String quizStGood(int correct, int total) {
+    return 'riktige svar ($correct / $total)';
+  }
+
+  @override
+  String get quizStPoints => 'poeng';
+
+  @override
+  String get quizStDone => 'daglige serier spilt';
+
+  @override
+  String quizStStreak(int best) {
+    return 'dager på rad (beste: $best)';
+  }
+
+  @override
+  String get quizStPerfect => 'perfekte runder';
+
+  @override
+  String quizNGames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count runder',
+      one: '$count runde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizPreparing => 'Forbereder klippene…';
+
+  @override
+  String quizPrepStep(int done, int total, String mb) {
+    return '$done / $total · $mb MB';
+  }
+
+  @override
+  String get quizJudgeFail => 'Serveren svarte ikke.';
+
+  @override
+  String get quizRetry => 'Prøv igjen';
+
+  @override
+  String get quizRankedNote => 'Denne runden teller på resultatlisten.';
+
+  @override
+  String get quizUnranked =>
+      'Ikke rangert: denne serien ble ikke bedømt av serveren.';
+
+  @override
+  String get quizToday => 'I dag';
+
+  @override
+  String get quizBackToday => 'I dag';
+
+  @override
+  String quizNum(int number) {
+    return '#$number';
+  }
+
+  @override
+  String get quizPrevDay => 'Forrige dag';
+
+  @override
+  String get quizNextDay => 'Neste dag';
+
+  @override
+  String quizDayDone(int done, int total) {
+    return '$done / $total spilt';
+  }
+
+  @override
+  String quizRankOf(int rank, int players) {
+    return 'plass $rank av $players';
+  }
+
+  @override
+  String quizCrowd(int players, int pct) {
+    String _temp0 = intl.Intl.pluralLogic(
+      players,
+      locale: localeName,
+      other: '$players spillere · snitt $pct %',
+      one: '$players spiller · snitt $pct %',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizBoard => 'Resultatliste';
+
+  @override
+  String get quizTabToday => 'I dag';
+
+  @override
+  String get quizTabDay => 'Den dagen';
+
+  @override
+  String get quizTabWeek => '7 dager';
+
+  @override
+  String get quizTabAll => 'Gjennom tidene';
+
+  @override
+  String get quizBoardSoon => 'Resultatlisten kommer snart.';
+
+  @override
+  String get quizBoardEmpty => 'Ingen har spilt ennå. Bli den første!';
+
+  @override
+  String quizBoardFoot(int players, int pct) {
+    String _temp0 = intl.Intl.pluralLogic(
+      players,
+      locale: localeName,
+      other: '$players spillere · gjennomsnitt $pct %',
+      one: '$players spiller · gjennomsnitt $pct %',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String quizBetterThan(int pct) {
+    return 'du slo $pct % av spillerne';
+  }
+
+  @override
+  String get quizAnonPlayer => 'Anonym spiller';
+
+  @override
+  String get quizYou => '(deg)';
+
+  @override
+  String quizShadowRank(int rank) {
+    return 'Du ville ligget på plass $rank. Logg inn for å komme med på resultatlisten.';
+  }
+
+  @override
+  String get quizSignInBoard => 'Logg inn for å vises på resultatlisten.';
+
+  @override
+  String get quizMyStats => 'Mine resultater';
+
+  @override
+  String get quizTraining => 'Øving';
+
+  @override
+  String get quizTrainingHint =>
+      'En tilfeldig trekning i temaet du velger. Ingenting lagres.';
+
+  @override
+  String quizDaily(int number) {
+    return 'Daglig serie #$number';
+  }
+
+  @override
+  String get quizFree => 'Fritt spill';
+
+  @override
+  String get quizAllSeries => 'Alle serier';
+
+  @override
+  String get quizAskAlbum => 'Hvilket spill eller album er dette fra?';
+
+  @override
+  String get quizAskArtist => 'Hvem komponerte dette?';
+
+  @override
+  String get quizAskTitle => 'Hvilken låt er dette?';
+
+  @override
+  String get quizAskProduction => 'Hvilken demo er dette lydsporet til?';
+
+  @override
+  String quizRight(int points) {
+    return 'Riktig! +$points';
+  }
+
+  @override
+  String get quizWrong => 'Feil';
+
+  @override
+  String get quizTimeUp => 'Tiden er ute';
+
+  @override
+  String get quizPts => 'poeng';
+
+  @override
+  String quizScore(int correct, int total) {
+    return '$correct / $total riktige';
+  }
+
+  @override
+  String get quizAlreadyDone =>
+      'Allerede spilt: det er dette resultatet som teller.';
+
+  @override
+  String get quizPractice => 'Spill igjen (øving)';
+
+  @override
+  String get quizPracticeNote =>
+      'Øvingsrunde: resultatet fra første forsøk beholdes.';
+
+  @override
+  String get quizShare => 'Del';
+
+  @override
+  String get quizCopied => 'Resultatet er kopiert';
+
+  @override
+  String get quizSkipped => 'Klippet er ikke tilgjengelig, hoppet over';
+
+  @override
+  String get quizTooFew =>
+      'Ikke nok spillbare klipp for denne serien akkurat nå.';
+
+  @override
+  String get quizSignInHint =>
+      'Logg inn for å beholde resultatene dine på kontoen, på alle enheter.';
+
+  @override
+  String quizNudge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dagens blindtest: $count serier igjen å spille',
+      one: 'Dagens blindtest: $count serie igjen å spille',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizSetHome => 'Daglig påminnelse på Hjem';
+
+  @override
+  String get quizSetHomeHelp =>
+      'En liten lenke på Hjem-siden så lenge en daglig serie gjenstår. Blindtest blir værende i navigasjonsfeltet.';
+
+  @override
+  String get quizPrevMonth => 'Forrige måned';
+
+  @override
+  String get quizNextMonth => 'Neste måned';
+
+  @override
+  String get quizCalAllDone => 'Alt er spilt denne måneden';
+
+  @override
+  String quizCalTodo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count serier igjen å spille denne måneden',
+      one: '$count serie igjen å spille denne måneden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizLegendTodo => 'å spille';
+
+  @override
+  String get quizLegendDone => 'spilt (resultat)';
+
+  @override
+  String get quizCustom => 'Egen quiz';
+
+  @override
+  String get quizCustomHint =>
+      'Velg serie, plattform, år og spørsmålstyper, og del så lenken: samme quiz for alle.';
+
+  @override
+  String get quizCreate => 'Lag quizen';
+
+  @override
+  String get quizAnother => 'Ny trekning';
+
+  @override
+  String get quizEditCriteria => 'Endre kriteriene';
+
+  @override
+  String get quizWholeCatalogue => 'Hele katalogen';
+
+  @override
+  String get quizPodiumOnly => 'Bare prisvinnende låter';
+
+  @override
+  String get quizAnyPlatform => 'Ingen valgt = alle plattformer.';
+
+  @override
+  String get quizFSeries => 'Serier';
+
+  @override
+  String get quizFSeriesHint => 'Ingen avkrysset = hele katalogen.';
+
+  @override
+  String get quizFPlatform => 'Plattformer';
+
+  @override
+  String get quizFYears => 'År';
+
+  @override
+  String get quizFPodium => 'Konkurranser';
+
+  @override
+  String get quizFKinds => 'Spørsmål';
+
+  @override
+  String get quizFLength => 'Lengde';
+
+  @override
+  String get quizKindNameAlbum => 'Spill eller album';
+
+  @override
+  String get quizKindNameArtist => 'Komponist';
+
+  @override
+  String get quizKindNameTitle => 'Låt';
+
+  @override
+  String get quizKindNameProduction => 'Demo';
+
+  @override
+  String quizNClips(int count) {
+    return '$count klipp';
+  }
+
+  @override
+  String get quizFCollections => 'Eller velg samlinger én etter én';
+
+  @override
+  String get quizPickArtists => 'Artister';
+
+  @override
+  String get quizPickAlbums => 'Spill / album';
+
+  @override
+  String get quizPickGroups => 'Grupper';
+
+  @override
+  String get quizPickParties => 'Partyer';
+
+  @override
+  String get quizPickChips => 'Lydbrikker';
+
+  @override
+  String get quizPickPublishers => 'Utgivere';
+
+  @override
+  String get quizPickGenres => 'Spillsjangre';
+
+  @override
+  String get quizPickSearch => 'Søk… (Enter: legg til alle)';
+
+  @override
+  String quizPickAdded(int count) {
+    return 'Lagt til: $count';
+  }
+
+  @override
+  String quizPickCapped(int max) {
+    return 'grensen på $max per liste er nådd';
+  }
+
+  @override
+  String get quizPickNone => 'Fant ingenting';
+
+  @override
+  String get quizPickHint =>
+      'Innenfor en liste: hvilken som helst av dem. Mellom lister: alle må stemme. Valgte album legges til som de er.';
+
+  @override
+  String get quizCounting => 'Teller…';
+
+  @override
+  String quizPoolSize(int count) {
+    return '$count låter passer: god dybde. Quizen trekker blant de mest spilte.';
+  }
+
+  @override
+  String quizPoolThin(int count) {
+    return 'Bare $count låter passer: lite dybde, de samme klippene kommer ofte igjen.';
+  }
+
+  @override
+  String quizTooNarrow(int count) {
+    return '$count låter passer: ikke nok til en quiz.';
+  }
+
+  @override
+  String get quizTooMany =>
+      'For mange kombinasjoner: kort ned listene (maks 12 kombinasjoner).';
+
+  @override
+  String get quizSave => 'Lagre';
+
+  @override
+  String get quizQuizName => 'Navn på quizen';
+
+  @override
+  String quizSavedAs(String name) {
+    return 'Lagret som «$name»';
+  }
+
+  @override
+  String get quizSavedToast => 'Quizen er lagret';
+
+  @override
+  String get quizShareLink => 'Del lenken';
+
+  @override
+  String get quizLinkCopied => 'Lenken er kopiert';
+
+  @override
+  String get quizMyQuizzes => 'Mine quizer';
+
+  @override
+  String get quizRemove => 'Fjern';
+
+  @override
+  String get quizFSize => 'Nedlastingsstørrelse';
+
+  @override
+  String get quizFSizeHint =>
+      'Største tillatte nedlasting per klipp (fil eller spillarkiv). Tyngre spor utelates.';
+
+  @override
+  String quizSizeMax(int size) {
+    return 'maks $size MB per klipp';
+  }
+
+  @override
+  String get quizSizeNoLimit => 'Ingen grense';
+
+  @override
+  String quizSizeConfirm(int count, String mb) {
+    return 'Denne quizen laster ned $mb MB for $count klipp. Alt lastes før første spørsmål.';
+  }
+
+  @override
+  String quizSizeUnknown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ukjent størrelse for $count klipp: den vises under lastingen.',
+      one: 'Ukjent størrelse for ett klipp: den vises under lastingen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quizMbUnit => 'MB';
+
+  @override
+  String get quizMakeTitle => 'Lag en blindtest';
+
+  @override
+  String get searchCategoryMusicGenre => 'Musikksjangre';
+
+  @override
+  String get searchCategoryGameGenre => 'Spillsjangre';
+
+  @override
+  String songGuessedArtists(String names) {
+    return 'Sannsynlig opphav: $names';
+  }
+
+  @override
+  String get songGuessedArtistsNote =>
+      'Utledet av The Mod Archive fra filnavnet eller modulens tekster.';
+
+  @override
+  String modarchiveChartRank(int rank) {
+    return 'Nr. $rank på The Mod Archive';
+  }
+
+  @override
+  String modarchiveDownloads(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString nedlastinger',
+      one: '$countString nedlasting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modarchiveFavoured(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString favoritter',
+      one: '$countString favoritt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modarchiveMemberRating(String rating) {
+    return 'Medlemmer: $rating/10';
+  }
+
+  @override
+  String modarchiveReviewerRating(String rating) {
+    return 'Anmeldere: $rating/10';
+  }
+
+  @override
+  String modarchiveReviewCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString anmeldelser',
+      one: '$countString anmeldelse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get modarchiveFeatured => 'Valgt av nettstedets team';
+
+  @override
+  String modarchiveLicense(String license) {
+    return 'Lisens: $license';
+  }
 }

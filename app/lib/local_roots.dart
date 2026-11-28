@@ -17,7 +17,7 @@
 // l'accès est perdu au redémarrage. iOS (signet de Fichiers) et Android
 // (arbre SAF + mise en scène) sont les phases suivantes: le modèle les
 // accueille par `kind`, rien d'autre ne les connaît.
-import 'dart:async' show unawaited;
+import 'dart:async' show Timer, unawaited;
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -28,6 +28,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'engines.dart' show kEngines;
+import 'formats.dart' show kCompanionOnlyExts;
 import 'local_db.dart';
 import 'local_ops.dart';
 import 'portable_path.dart';
@@ -129,11 +130,14 @@ class LinkedEntry {
 /// sait ouvrir, les playlists. Le reste (readme, images) n'entre pas dans la
 /// table: la recherche porte sur de la musique. Un nom à préfixe Amiga
 /// (`mdat.x`) se reconnaît à son PREMIER segment, règle du projet.
+/// Les COMPAGNONS (`.2sflib`, `.psflib`, kits `.sm1`…) en sont retirés: ils
+/// ne se jouent pas seuls, le moteur les trouve sur le disque, et la mise en
+/// scène Android lit le dossier réel, pas cette table.
 final Set<String> _kIndexedExts = {
   for (final e in kEngines) ...e.formats.map((x) => x.toLowerCase()),
   ...RewampDb.kLocalArchiveExts.map((x) => x.toLowerCase()),
   'm3u', 'm3u8',
-};
+}.difference(kCompanionOnlyExts);
 
 /// Un voisin dans le dossier d'un fichier SAF (Android).
 class SafSibling {
@@ -202,6 +206,73 @@ List<String> stagingSetFor(String fileName, List<SafSibling> siblings,
   return out;
 }
 
+/// Le lot MINIMAL à mettre en scène pour que [fileName] joue — pure, testée.
+/// C'est la règle du geste « lire CE fichier » (rewamp-app#1): copier un
+/// dossier entier pour un `.mod` faisait attendre l'utilisateur pour rien.
+///
+/// Le fichier, plus ses compagnons ÉVIDENTS:
+///   * nom à PRÉFIXE Amiga (`mdat.x`): tout ce qui partage la partie après le
+///     premier point (`smpl.x`);
+///   * sinon: même partie avant le dernier point (`a.mdx` ↔ `a.pdx`,
+///     `game.nsf` ↔ `game.m3u`), et ce qui s'accroche au nom entier
+///     (`a.mus.txth`);
+///   * `.mini*` (minipsf, mini2sf, minigsf…): les bibliothèques `*lib` du
+///     dossier — elles portent le nom du JEU, rien ne les relie au morceau;
+///   * les descripteurs `.txth` et les playlists globales `!*.m3u`.
+/// Tout le reste — une banque partagée d'un autre nom, une casse différente —
+/// est rattrapé APRÈS le chargement: le moteur dit ce qu'il a demandé sans le
+/// trouver ([missedStagingMatches], LocalRoots.stageMissed).
+List<String> minimalStagingSetFor(String fileName, List<SafSibling> siblings,
+    {Set<String>? exts}) {
+  final known = exts ?? _kIndexedExts;
+  final lower = fileName.toLowerCase();
+  String extOf(String n) {
+    final i = n.lastIndexOf('.');
+    return i < 0 ? '' : n.substring(i + 1);
+  }
+  final firstDot = lower.indexOf('.');
+  final lastDot = lower.lastIndexOf('.');
+  final ext = extOf(lower);
+  final prefixForm = firstDot > 0 &&
+      known.contains(lower.substring(0, firstDot)) &&
+      !known.contains(ext);
+  final amiga = firstDot < 0 ? '' : lower.substring(firstDot + 1);
+  final stem = lastDot <= 0 ? lower : lower.substring(0, lastDot);
+  final out = <String>[fileName];
+  for (final s in siblings) {
+    if (s.isDir || s.name == fileName) continue;
+    final n = s.name.toLowerCase();
+    final e = extOf(n);
+    final d = n.indexOf('.');
+    final l = n.lastIndexOf('.');
+    final keep = prefixForm
+        ? (amiga.isNotEmpty && d >= 0 && n.substring(d + 1) == amiga)
+        : ((l > 0 && n.substring(0, l) == stem) || n.startsWith('$lower.'));
+    if (keep ||
+        (ext.startsWith('mini') && e.endsWith('lib')) ||
+        e == 'txth' ||
+        (n.startsWith('!') && (e == 'm3u' || e == 'm3u8'))) {
+      out.add(s.name);
+    }
+  }
+  return out;
+}
+
+/// Parmi les noms que le moteur a demandés sans les trouver ([missed], noms
+/// nus), ceux que le dossier RÉEL possède — pure, testée. La casse est
+/// indifférente (SoundPlayer écrit `SMP.` en dur, modland livre `smp.`) et
+/// `-` vaut `_` (mdxplay compare ainsi le nom du `.pdx`). Rend les noms tels
+/// que le dossier les écrit.
+List<String> missedStagingMatches(
+    Iterable<String> missed, List<SafSibling> siblings) {
+  String fold(String n) => n.toLowerCase().replaceAll('-', '_');
+  final want = {for (final m in missed) fold(m)};
+  return [
+    for (final s in siblings)
+      if (!s.isDir && want.contains(fold(s.name))) s.name,
+  ];
+}
+
 /// `.nom.ext.icloud` → `nom.ext` (espace réservé iCloud), sinon null. Pur.
 String? icloudPlaceholderName(String name) {
   if (!name.startsWith('.') || !name.endsWith('.icloud')) return null;
@@ -227,6 +298,48 @@ class LocalRoots extends ChangeNotifier {
 
   static const _channel = MethodChannel('rewamp/bookmarks');
   static const _saf = MethodChannel('rewamp/saf_roots');
+
+  /// Android: lecture des racines SAF EN PLACE par le moteur (couche
+  /// `--wrap` de `src/android/rewamp_vfs_android.cpp`), posée par AppShell.
+  /// Sans elle (ou `--dart-define=REWAMP_SAF_DIRECT=false`), mise en scène
+  /// par copie comme avant.
+  static bool Function()? vfsAvailable;
+  static void Function(String dir, String? uri)? vfsSetRoot;
+  static const bool kSafDirectRead =
+      bool.fromEnvironment('REWAMP_SAF_DIRECT', defaultValue: true);
+
+  bool get _direct =>
+      Platform.isAndroid && kSafDirectRead && (vfsAvailable?.call() ?? false);
+
+  /// Racines déjà publiées au moteur: dossier de mise en scène → URI.
+  final _vfsPublished = <String, String>{};
+
+  void _publishVfs() {
+    final set = vfsSetRoot;
+    if (set == null || !_direct) return;
+    final want = <String, String>{
+      for (final r in _roots)
+        if (r.kind == LocalRootKind.saf && r.available && r.bookmark != null)
+          r.path: r.bookmark!,
+    };
+    for (final d in _vfsPublished.keys.toList()) {
+      if (want[d] != _vfsPublished[d]) {
+        set(d, null);
+        _vfsPublished.remove(d);
+      }
+    }
+    for (final e in want.entries) {
+      if (_vfsPublished[e.key] == e.value) continue;
+      set(e.key, e.value);
+      _vfsPublished[e.key] = e.value;
+    }
+  }
+
+  @override
+  void notifyListeners() {
+    _publishVfs();
+    super.notifyListeners();
+  }
 
   /// Taille maximale du cache de mise en scène Android (tous dossiers liés).
   static const int kSafCacheBytes = 500 * 1024 * 1024;
@@ -265,6 +378,40 @@ class LocalRoots extends ChangeNotifier {
   /// Les parcours en cours, par racine — un seul à la fois par racine.
   final Set<String> _scanning = {};
   bool isScanning(String rootId) => _scanning.contains(rootId);
+
+  /// Le parcours en cours de chaque racine, pour qui veut ATTENDRE sa fin
+  /// ([ensureFresh]); rend vrai quand la table des noms a changé.
+  final _scanJobs = <String, Future<bool>>{};
+
+  // ── L'utilisateur d'abord (rewamp-app#1) ──────────────────────────────────
+  // Un parcours ne doit jamais se mettre entre un geste et son résultat. Il
+  // CÈDE tant qu'un morceau se charge ou qu'un fichier se met en scène: avant
+  // de démarrer, et avant chaque lot écrit en base.
+
+  /// Posé par la coquille: vrai tant qu'un morceau est en cours de chargement.
+  static bool Function()? userBusy;
+  int _staging = 0;
+  bool get _busy => _staging > 0 || (userBusy?.call() ?? false);
+
+  /// Attend que l'utilisateur n'attende plus rien — borné: un chargement qui
+  /// n'en finit pas ne gèle pas l'index pour toujours.
+  Future<void> _yieldToUser() async {
+    for (var i = 0; i < 100 && _busy; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    }
+  }
+
+  /// Délai du parcours de LANCEMENT: le démarrage (base, file restaurée,
+  /// accueil, premier morceau) passe d'abord. L'écran d'une racine et la
+  /// recherche n'attendent pas ce délai: ils rafraîchissent à la demande.
+  static const kLaunchScanDelay = Duration(seconds: 20);
+
+  /// Âge au-delà duquel un retour au premier plan reparcourt une racine.
+  static const kResumeScanGap = Duration(hours: 1);
+
+  /// Âge au-delà duquel une RECHERCHE reparcourt avant de se fier à l'index.
+  static const kSearchScanGap = Duration(minutes: 10);
+  Timer? _launchTimer;
 
   static Future<File> _file() async {
     final dir = await getApplicationSupportDirectory();
@@ -316,11 +463,15 @@ class LocalRoots extends ChangeNotifier {
     _roots = resolved;
     notifyListeners();
     // Ce qui a changé dans chaque racine depuis le dernier lancement (dont
-    // Fichiers › Rewamp sur iOS). Un parcours à la fois par racine, en tâche
-    // de fond: l'écran montre l'instantané précédent en attendant.
-    for (final r in List.of(_roots)) {
-      if (r.available) unawaited(scan(r.id));
-    }
+    // Fichiers › Rewamp sur iOS) — mais PAS pendant le démarrage, et une
+    // racine après l'autre: l'écran montre l'instantané précédent en
+    // attendant, et quiconque a besoin d'un contenu à jour avant (écran d'une
+    // racine, recherche) le demande lui-même.
+    _launchTimer = Timer(kLaunchScanDelay, () async {
+      for (final r in List.of(_roots)) {
+        if (r.available && !_scannedAt.containsKey(r.id)) await scan(r.id);
+      }
+    });
   }
 
   /// Dernier parcours LANCÉ, par racine. La table des noms est un INSTANTANÉ:
@@ -348,10 +499,172 @@ class LocalRoots extends ChangeNotifier {
   /// plus d'un parcours par 30 s et par racine, un aller-retour rapide ne
   /// relance rien.
   void onResumed() {
+    // Pas avant le parcours de lancement: reprendre l'app dans ses vingt
+    // premières secondes ne doit pas l'avancer.
+    if (_launchTimer?.isActive ?? false) return;
     for (final r in List.of(_roots)) {
-      refresh(r.id);
+      // Fichiers › Rewamp (iOS) est le dossier où l'on vient de déposer
+      // quelque chose avant de revenir: il garde son délai court. Les autres
+      // sont rafraîchis à la demande (écran, recherche), le retour au premier
+      // plan n'est qu'un filet.
+      refresh(r.id,
+          minGap: r.id == appFolderId
+              ? const Duration(seconds: 30)
+              : kResumeScanGap);
     }
   }
+
+  /// Pour la RECHERCHE: reparcourt les racines dont l'index a plus de
+  /// [maxAge], attend la fin des parcours et rend vrai si la table a changé —
+  /// l'appelant relance alors sa requête. Les résultats de l'index courant
+  /// s'affichent AVANT: ceci ne retarde rien. Dans le délai, rend faux tout
+  /// de suite.
+  Future<bool> ensureFresh({Duration maxAge = kSearchScanGap}) async {
+    final jobs = <Future<bool>>[];
+    for (final r in List.of(_roots)) {
+      if (!r.available) continue;
+      final running = _scanJobs[r.id];
+      if (running != null) {
+        jobs.add(running);
+        continue;
+      }
+      final last = _scannedAt[r.id];
+      if (last != null && DateTime.now().difference(last) < maxAge) continue;
+      jobs.add(scan(r.id));
+    }
+    if (jobs.isEmpty) return false;
+    return (await Future.wait(jobs)).any((c) => c);
+  }
+
+  /// Dossiers d'un niveau où le dernier rafraîchissement n'a trouvé AUCUN
+  /// fichier indexable: la table ne les connaît pas (elle ne porte que des
+  /// fichiers), et sans cette mémoire chaque ouverture du niveau les
+  /// reparcourrait comme « nouveaux ». Vidée par un parcours complet.
+  final _emptyDirs = <String>{};
+  final _levelJobs = <String>{};
+
+  /// À la DEMANDE: aligne la table sur le contenu réel d'UN niveau — celui
+  /// qu'on regarde. Une seule lecture de dossier: ses fichiers sont comparés à
+  /// la table, un sous-dossier inconnu est parcouru (lui seul), un sous-dossier
+  /// disparu est retiré. Ce qui a changé PLUS BAS se verra en y entrant, ou au
+  /// prochain parcours complet. [relDir]: '' ou terminé par '/'.
+  Future<void> refreshLevel(String rootId, String relDir) async {
+    final r = byId(rootId);
+    if (r == null || !r.available) return;
+    final key = '$rootId|$relDir';
+    // Un parcours complet en cours couvre ce niveau; il en refera un s'il a
+    // pu manquer un changement.
+    if (_scanning.contains(rootId)) {
+      _again.add(rootId);
+      return;
+    }
+    if (!_levelJobs.add(key)) return;
+    try {
+      final exts = Set<String>.of(_kIndexedExts);
+      final files = <LinkedEntry>[];
+      final dirs = <String>{};
+      if (r.kind == LocalRootKind.saf) {
+        final list = await _saf.invokeListMethod<dynamic>('listDir', {
+          'uri': r.bookmark,
+          'rel': relDir.isEmpty ? '' : relDir.substring(0, relDir.length - 1),
+        });
+        if (list == null) return; // dossier disparu: le parcours complet tranchera
+        for (final e in list) {
+          if (e is! Map || e['name'] is! String) continue;
+          final name = e['name'] as String;
+          if (e['dir'] == true) {
+            dirs.add(name);
+          } else if (isIndexedFileName(name, exts: exts)) {
+            files.add(LinkedEntry('', '$relDir$name',
+                size: (e['size'] as num?)?.toInt(),
+                mtimeMs: (e['mtime'] as num?)?.toInt()));
+          }
+        }
+      } else {
+        final skip = (r.id == appFolderId && relDir.isEmpty)
+            ? _appFolderSkip
+            : const <String>{};
+        final level = await _runLevel(r.path, relDir, exts, skip);
+        if (level == null) return;
+        files.addAll(level.$1);
+        dirs.addAll(level.$2);
+      }
+      final db = LocalDb.instance;
+      await _yieldToUser();
+      await db.syncLinkedEntries(rootId, files,
+          underDir: relDir, directOnly: true);
+      final (known, _) = await db.linkedEntriesUnder(rootId, relDir);
+      for (final gone in known.keys.where((d) => !dirs.contains(d))) {
+        await db.syncLinkedEntries(rootId, const [], underDir: '$relDir$gone/');
+      }
+      final fresh = [
+        for (final d in dirs)
+          if (!known.containsKey(d) && !_emptyDirs.contains('$key$d')) d,
+      ];
+      if (fresh.isEmpty) return;
+      if (r.kind == LocalRootKind.saf) {
+        // Le parcours natif ne sait partir que de la racine de l'arbre.
+        refresh(rootId, minGap: Duration.zero);
+        return;
+      }
+      for (final d in fresh) {
+        final port = ReceivePort();
+        final sub = await _runWalk(r.path, exts, const {}, port.sendPort,
+            start: '$relDir$d/');
+        port.close();
+        if (sub.isEmpty) {
+          _emptyDirs.add('$key$d');
+          continue;
+        }
+        await _yieldToUser();
+        await db.syncLinkedEntries(rootId, sub, underDir: '$relDir$d/');
+      }
+    } catch (e) {
+      debugPrint('[roots] niveau ${r.label}/$relDir: $e');
+    } finally {
+      _levelJobs.remove(key);
+    }
+  }
+
+  /// Le contenu d'UN dossier (fichiers indexables, noms des sous-dossiers),
+  /// hors de l'isolate principal. null = dossier illisible ou disparu.
+  static Future<(List<LinkedEntry>, List<String>)?> _runLevel(String root,
+          String relDir, Set<String> exts, Set<String> skipTop) =>
+      Isolate.run(() {
+        final files = <LinkedEntry>[];
+        final dirs = <String>[];
+        List<FileSystemEntity> children;
+        try {
+          children = Directory(joinPortable(root, relDir))
+              .listSync(followLinks: false);
+        } catch (_) {
+          return null;
+        }
+        for (final e in children) {
+          var name = p.basename(e.path);
+          if (e is Directory) {
+            if (name.startsWith('.') || skipTop.contains(name.toLowerCase())) {
+              continue;
+            }
+            dirs.add(name);
+          } else if (e is File) {
+            final placeholder = icloudPlaceholderName(name);
+            if (placeholder != null) {
+              name = placeholder;
+            } else if (name.startsWith('.')) {
+              continue;
+            }
+            if (!isIndexedFileName(name, exts: exts)) continue;
+            FileStat? st;
+            if (placeholder == null) {
+              try { st = e.statSync(); } catch (_) {}
+            }
+            files.add(LinkedEntry('', '$relDir$name',
+                size: st?.size, mtimeMs: st?.modified.millisecondsSinceEpoch));
+          }
+        }
+        return (files, dirs);
+      });
 
   Future<LocalRoot> _reopen(LocalRoot r) async {
     if (r.kind == LocalRootKind.saf) {
@@ -547,20 +860,31 @@ class LocalRoots extends ChangeNotifier {
   /// Parcourt la racine dans un isolate et REMPLACE sa table des noms. Un
   /// parcours à la fois par racine; une racine injoignable n'efface pas ce
   /// qu'on savait d'elle.
-  Future<void> scan(String rootId) async {
+  Future<bool> scan(String rootId) {
+    final running = _scanJobs[rootId];
+    if (running != null) return running;
+    if (byId(rootId) == null) return Future.value(false);
+    final job = _scan(rootId);
+    _scanJobs[rootId] = job;
+    return job.whenComplete(() => _scanJobs.remove(rootId));
+  }
+
+  Future<bool> _scan(String rootId) async {
     final r = byId(rootId);
-    if (r == null || !_scanning.add(rootId)) return;
+    if (r == null || !_scanning.add(rootId)) return false;
     _scannedAt[rootId] = DateTime.now();
     notifyListeners();
     final ops = LocalOps.instance;
+    var changed = false;
     try {
+      // Un morceau se charge: il passe d'abord, le parcours démarre après.
+      await _yieldToUser();
       if (r.kind == LocalRootKind.saf) {
-        await _scanSaf(r);
-        return;
+        return changed = await _scanSaf(r);
       }
       if (!await Directory(r.path).exists()) {
         _roots = [for (final x in _roots) x.id == rootId ? x.copyWith(available: false) : x];
-        return;
+        return false;
       }
       ops.begin(LocalOpKind.scan, name: r.label, phase: LocalOpPhase.scanning);
       final port = ReceivePort();
@@ -579,12 +903,15 @@ class LocalRoots extends ChangeNotifier {
       final entries = await _runWalk(r.path, exts, skip, port.sendPort);
       port.close();
       ops.phase(LocalOpPhase.registering, total: entries.length);
-      await LocalDb.instance.replaceLinkedEntries(rootId, entries);
+      await _yieldToUser();
+      changed = await LocalDb.instance.syncLinkedEntries(rootId, entries);
+      _emptyDirs.removeWhere((k) => k.startsWith('$rootId|'));
       _roots = [
         for (final x in _roots)
           x.id == rootId ? x.copyWith(available: true, clearScanError: true) : x
       ];
-      debugPrint('[roots] ${r.label}: ${entries.length} entrées');
+      debugPrint('[roots] ${r.label}: ${entries.length} entrées'
+          '${changed ? '' : ' (inchangé)'}');
     } catch (e) {
       debugPrint('[roots] parcours ${r.label}: $e');
       _roots = [
@@ -595,20 +922,25 @@ class LocalRoots extends ChangeNotifier {
       ops.end();
       _scanning.remove(rootId);
       notifyListeners();
-      if (_again.remove(rootId)) unawaited(scan(rootId));
+      // Après la fin de CE travail: `scan` rendrait sinon le parcours en cours.
+      if (_again.remove(rootId)) {
+        Timer.run(() => refresh(rootId, minGap: Duration.zero));
+      }
     }
+    return changed;
   }
 
   /// Android: le parcours est NATIF (une requête `DocumentsContract` par
   /// dossier), hors du fil principal côté Kotlin.
-  Future<void> _scanSaf(LocalRoot r) async {
+  Future<bool> _scanSaf(LocalRoot r) async {
     final ops = LocalOps.instance;
+    var changed = false;
     ops.begin(LocalOpKind.scan, name: r.label, phase: LocalOpPhase.scanning);
     try {
       final ok = await _saf.invokeMethod<bool>('hasPermission', {'uri': r.bookmark});
       if (ok != true) {
         _roots = [for (final x in _roots) x.id == r.id ? x.copyWith(available: false) : x];
-        return;
+        return false;
       }
       final raw = await _saf.invokeListMethod<dynamic>('walk', {
         'uri': r.bookmark,
@@ -622,12 +954,15 @@ class LocalRoots extends ChangeNotifier {
                 mtimeMs: (e['mtime'] as num?)?.toInt()),
       ];
       ops.phase(LocalOpPhase.registering, total: entries.length);
-      await LocalDb.instance.replaceLinkedEntries(r.id, entries);
+      await _yieldToUser();
+      changed = await LocalDb.instance.syncLinkedEntries(r.id, entries);
+      _emptyDirs.removeWhere((k) => k.startsWith('${r.id}|'));
       _roots = [
         for (final x in _roots)
           x.id == r.id ? x.copyWith(available: true, clearScanError: true) : x
       ];
-      debugPrint('[roots] ${r.label}: ${entries.length} entrées (SAF)');
+      debugPrint('[roots] ${r.label}: ${entries.length} entrées (SAF)'
+          '${changed ? '' : ' (inchangé)'}');
     } catch (e) {
       debugPrint('[roots] parcours SAF ${r.label}: $e');
       _roots = [
@@ -636,6 +971,7 @@ class LocalRoots extends ChangeNotifier {
     } finally {
       ops.end();
     }
+    return changed;
   }
 
   /// Un chemin d'une racine SAF JOIGNABLE est « présent » même s'il n'est pas
@@ -646,6 +982,19 @@ class LocalRoots extends ChangeNotifier {
     return r != null && r.kind == LocalRootKind.saf && r.available;
   }
 
+  /// Le moteur peut-il ouvrir [absolute] ? Vrai s'il est sur le disque, ou
+  /// si c'est un fichier d'une racine SAF joignable que le moteur lit EN
+  /// PLACE (mode direct): il n'a alors jamais d'existence dans le cache, et
+  /// les gardes « le fichier est-il là ? » des chemins de lecture le
+  /// jetaient avant le moteur.
+  Future<bool> existsHere(String absolute) async =>
+      await File(absolute).exists() || readInPlace(absolute);
+
+  bool existsHereSync(String absolute) =>
+      File(absolute).existsSync() || readInPlace(absolute);
+
+  bool readInPlace(String absolute) => _direct && isVirtuallyPresent(absolute);
+
   /// ⚠️ Dans SA méthode, exprès: une fermeture capture le CONTEXTE de la
   /// fonction qui la contient, partagé avec les autres fermetures de cette
   /// fonction. Écrite dans [scan], à côté du `port.listen` qui touche
@@ -653,13 +1002,15 @@ class LocalRoots extends ChangeNotifier {
   /// widgets entier — et `Isolate.run` refusait: « object is unsendable ».
   /// Ici le contexte ne contient que trois valeurs envoyables.
   static Future<List<LinkedEntry>> _runWalk(String path, Set<String> exts,
-          Set<String> skipTop, SendPort progress) =>
-      Isolate.run(() => _walk(path, exts, skipTop, progress));
+          Set<String> skipTop, SendPort progress, {String start = ''}) =>
+      Isolate.run(() => _walk(path, exts, skipTop, progress, start: start));
 
   /// Le parcours lui-même, hors de l'isolate principal. Pas de liens
   /// symboliques (une boucle serait fatale), pas de dossiers cachés.
+  /// [start] ('' ou terminé par '/') borne le parcours à un sous-arbre; les
+  /// relatifs rendus restent ceux de la RACINE.
   static List<LinkedEntry> _walk(String root, Set<String> exts,
-      Set<String> skipTop, SendPort progress) {
+      Set<String> skipTop, SendPort progress, {String start = ''}) {
     final out = <LinkedEntry>[];
     var seen = 0;
     void visit(Directory d, {required bool top}) {
@@ -699,7 +1050,8 @@ class LocalRoots extends ChangeNotifier {
         if (++seen % 500 == 0) progress.send(seen);
       }
     }
-    visit(Directory(root), top: true);
+    visit(Directory(start.isEmpty ? root : joinPortable(root, start)),
+        top: start.isEmpty);
     return out;
   }
 
@@ -707,9 +1059,27 @@ class LocalRoots extends ChangeNotifier {
   /// l'état d'espace réservé est descendu d'abord (iOS). Rend les chemins qui
   /// existent, dans l'ordre; un fichier qui n'a pas pu venir est écarté (la
   /// file avance sans lui).
-  Future<List<String>> materialize(List<String> paths) async {
-    if (Platform.isAndroid) return _stageSaf(paths);
-    if (!Platform.isIOS) return paths;
+  ///
+  /// Android: le lot copié est MINIMAL par défaut — le fichier et ses
+  /// compagnons évidents ([minimalStagingSetFor]); ce qui manquerait encore
+  /// est rattrapé après le chargement ([stageMissed]). [generous] copie le
+  /// dossier comme avant ([stagingSetFor]): pour ce qui se prépare EN FOND
+  /// (le morceau suivant, armé pour le gapless), où personne n'attend et où
+  /// aucun rechargement ne pourra rattraper un compagnon manquant.
+  Future<List<String>> materialize(List<String> paths,
+      {bool generous = false}) async {
+    if (!Platform.isAndroid && !Platform.isIOS) return paths;
+    _staging++; // un parcours en cours cède: l'utilisateur attend ce fichier
+    try {
+      return Platform.isAndroid
+          ? await _stageSaf(paths, generous: generous)
+          : await _downloadPlaceholders(paths);
+    } finally {
+      _staging--;
+    }
+  }
+
+  Future<List<String>> _downloadPlaceholders(List<String> paths) async {
     final out = <String>[];
     for (final path in paths) {
       if (await File(path).exists()) {
@@ -733,7 +1103,8 @@ class LocalRoots extends ChangeNotifier {
   /// d'une racine SAF et n'y sont pas encore — avec leurs VOISINS, car le
   /// moteur va chercher ses compagnons par nom dans le dossier du fichier
   /// (samples Amiga, `_lib` PSF, `.pdx`, M3U…). Les autres chemins passent.
-  Future<List<String>> _stageSaf(List<String> paths) async {
+  Future<List<String>> _stageSaf(List<String> paths,
+      {bool generous = false}) async {
     final out = <String>[];
     final staged = <String>{};
     // Un dossier se met en scène UNE fois par appel, même pour cent fichiers.
@@ -747,8 +1118,21 @@ class LocalRoots extends ChangeNotifier {
       final (root, rel) = hit;
       final slash = rel.lastIndexOf('/');
       final relDir = slash < 0 ? '' : rel.substring(0, slash);
+      if (_direct) {
+        _publishVfs();
+        await _stageForDart(root, rel, relDir);
+        out.add(path);
+        continue;
+      }
       final dirKey = '${root.id}|$relDir';
-      if (!doneDirs.contains(dirKey) || !await File(path).exists()) {
+      // Le lot minimal dépend du FICHIER: seul le lot généreux vaut pour tout
+      // le dossier et se fait une fois par appel.
+      if (!generous || !doneDirs.contains(dirKey) || !await File(path).exists()) {
+        if (!generous && await File(path).exists()) {
+          try { await File(path).setLastModified(DateTime.now()); } catch (_) {}
+          out.add(path);
+          continue; // déjà en cache: ses compagnons y sont venus avec lui
+        }
         doneDirs.add(dirKey);
         try {
           final list = await _saf.invokeListMethod<dynamic>(
@@ -760,8 +1144,11 @@ class LocalRoots extends ChangeNotifier {
                     size: (e['size'] as num?)?.toInt() ?? 0,
                     isDir: e['dir'] == true),
           ];
-          final names = stagingSetFor(rel.substring(slash + 1), siblings,
-              wholeDirBytes: kStageWholeDirBytes);
+          final file = rel.substring(slash + 1);
+          final names = generous
+              ? stagingSetFor(file, siblings,
+                  wholeDirBytes: kStageWholeDirBytes)
+              : minimalStagingSetFor(file, siblings);
           final rels = [
             for (final n in names) relDir.isEmpty ? n : '$relDir/$n',
           ];
@@ -785,6 +1172,122 @@ class LocalRoots extends ChangeNotifier {
     }
     if (staged.isNotEmpty) unawaited(_pruneSafCache(keep: {...out, ...staged}));
     return out;
+  }
+
+  /// Mode direct: le moteur lit le dossier en place, mais DART lit lui-même
+  /// quelques fichiers — les M3U voisins (sous-chansons, titres) — et une
+  /// archive se déplie par libarchive, qui passe par `open()` et non par la
+  /// couche interceptée. Seuls ceux-là sont copiés.
+  Future<void> _stageForDart(LocalRoot root, String rel, String relDir) async {
+    final file = rel.substring(rel.lastIndexOf('/') + 1);
+    final lower = file.toLowerCase();
+    final isArchive = RewampDb.kLocalArchiveExts
+        .any((x) => lower.endsWith('.${x.toLowerCase()}'));
+    try {
+      final list = await _saf.invokeListMethod<dynamic>(
+          'listDir', {'uri': root.bookmark, 'rel': relDir});
+      final siblings = <SafSibling>[
+        for (final e in list ?? const [])
+          if (e is Map && e['name'] is String)
+            SafSibling(e['name'] as String,
+                size: (e['size'] as num?)?.toInt() ?? 0,
+                isDir: e['dir'] == true),
+      ];
+      final names = <String>{
+        if (isArchive || lower.endsWith('.m3u') || lower.endsWith('.m3u8')) file,
+        for (final n in minimalStagingSetFor(file, siblings))
+          if (n.toLowerCase().endsWith('.m3u') ||
+              n.toLowerCase().endsWith('.m3u8')) n,
+      };
+      final want = [
+        for (final n in names)
+          if (!File(joinPortable(root.path, relDir.isEmpty ? n : '$relDir/$n'))
+              .existsSync())
+            relDir.isEmpty ? n : '$relDir/$n',
+      ];
+      if (want.isEmpty) return;
+      await _saf.invokeListMethod<dynamic>('copy', {
+        'uri': root.bookmark,
+        'rels': want,
+        'dest': root.path,
+      });
+    } catch (e) {
+      debugPrint('[roots] lecture directe $rel: $e');
+    }
+  }
+
+  /// Dossiers où le filet généreux a déjà servi (session): pas deux fois.
+  final _generousDirs = <String>{};
+
+  /// Après un chargement: [missed] = les chemins que le moteur a demandés
+  /// sans les trouver (`RewampAudio.missedFiles`). Pour un fichier d'une
+  /// racine SAF, copie ceux que le dossier d'origine possède et rend VRAI —
+  /// l'appelant recharge alors le morceau. Faux = rien à faire de plus.
+  ///
+  /// Un nom demandé qui n'existe PAS tel quel n'est pas forcément une
+  /// fausse piste: UADE cherche ensuite un voisin par préfixe ou par casse
+  /// DANS le dossier, qu'un dossier partiel ne peut pas lui offrir. D'où le
+  /// filet: quand rien ne correspond, le dossier est mis en scène à
+  /// l'ancienne (entier s'il est petit), une fois par dossier et par session.
+  Future<bool> stageMissed(String mainPath, List<String> missed) async {
+    if (!Platform.isAndroid || missed.isEmpty) return false;
+    final hit = relPathOf(mainPath);
+    if (hit == null || hit.$1.kind != LocalRootKind.saf) return false;
+    final (root, rel) = hit;
+    final slash = rel.lastIndexOf('/');
+    final relDir = slash < 0 ? '' : rel.substring(0, slash);
+    final dirAbs = p.dirname(mainPath);
+    // Seulement ce que le moteur cherchait DANS le dossier du morceau.
+    final names = <String>{
+      for (final m in missed)
+        if (p.equals(p.dirname(m), dirAbs)) p.basename(m),
+    };
+    if (names.isEmpty) return false;
+    _staging++;
+    try {
+      final list = await _saf.invokeListMethod<dynamic>(
+          'listDir', {'uri': root.bookmark, 'rel': relDir});
+      final siblings = <SafSibling>[
+        for (final e in list ?? const [])
+          if (e is Map && e['name'] is String)
+            SafSibling(e['name'] as String,
+                size: (e['size'] as num?)?.toInt() ?? 0,
+                isDir: e['dir'] == true),
+      ];
+      var want = [
+        for (final n in missedStagingMatches(names, siblings))
+          if (!File(p.join(dirAbs, n)).existsSync()) n,
+      ];
+      final dirKey = '${root.id}|$relDir';
+      if (want.isEmpty) {
+        if (!_generousDirs.add(dirKey)) return false;
+        want = [
+          for (final n in stagingSetFor(p.basename(mainPath), siblings,
+              wholeDirBytes: kStageWholeDirBytes))
+            if (!File(p.join(dirAbs, n)).existsSync()) n,
+        ];
+        if (want.isEmpty) return false;
+      }
+      final copied = await _saf.invokeListMethod<dynamic>('copy', {
+        'uri': root.bookmark,
+        'rels': [for (final n in want) relDir.isEmpty ? n : '$relDir/$n'],
+        'dest': root.path,
+      });
+      final got = [
+        for (final c in copied ?? const [])
+          if (c is String) joinPortable(root.path, c),
+      ];
+      debugPrint('[roots] compagnons de ${p.basename(mainPath)}: '
+          '${got.length}/${want.length} copiés');
+      if (got.isEmpty) return false;
+      unawaited(_pruneSafCache(keep: {mainPath, ...got}));
+      return true;
+    } catch (e) {
+      debugPrint('[roots] compagnons de $rel: $e');
+      return false;
+    } finally {
+      _staging--;
+    }
   }
 
   /// Le cache de mise en scène reste sous [kSafCacheBytes]: les fichiers les

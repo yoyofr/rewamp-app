@@ -1,0 +1,5 @@
+/* Une ressource localisée PAR LANGUE: c'est la présence de ces dossiers
+   <langue>.lproj dans le bundle — pas CFBundleLocalizations — qui fait
+   la liste « Langues » de la page App Store. */
+"CFBundleDisplayName" = "Rewamp";
+"CFBundleName" = "Rewamp";

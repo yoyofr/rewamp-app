@@ -14,6 +14,7 @@ import 'play_start.dart';
 import 'engine_choices.dart';
 import 'play_with_sheet.dart';
 import 'sheet_handle.dart';
+import 'song_tag_chips.dart' show tagIconOf;
 import 'playlist_picker.dart';
 import 'production_screen.dart';
 import 'rewamp_db.dart';
@@ -277,22 +278,6 @@ class _TrackOptionsSheetState extends State<_TrackOptionsSheet> {
     AppSnack.showOn(messenger, l10n.trackOptionsDownloadDeleted, duration: const Duration(seconds: 2));
   }
 
-  static IconData _tagIcon(String category) => switch (category) {
-        'chip'            => Icons.memory,
-        'group'           => Icons.groups,
-        'party'           => Icons.celebration,
-        'year'            => Icons.calendar_today,
-        'production-type' => Icons.category_outlined,
-        'platform'        => Icons.devices_other,
-        'origin'          => Icons.public,
-        // Same glyphs as the browse landing's category cards
-        // (search_screen._categoryCardStyle) — one visual language.
-        'arcade-board'    => Icons.developer_board,
-        'publisher'       => Icons.storefront_outlined,
-        'developer'       => Icons.code,
-        _                 => Icons.sell_outlined,
-      };
-
   Future<void> _toggleLibrary() async {
     final next = !_inLibrary;
     // Garde d'identité: un AJOUT ne peut pas nommer un chemin jetable ni un
@@ -419,7 +404,7 @@ class _TrackOptionsSheetState extends State<_TrackOptionsSheet> {
                       for (final e in _ctx!.tags.entries)
                         for (final name in e.value)
                           ActionChip(
-                            avatar: Icon(_tagIcon(e.key), size: 14),
+                            avatar: Icon(tagIconOf(e.key), size: 14),
                             label: Text(name),
                             labelStyle: tt.bodySmall,
                             visualDensity: VisualDensity.compact,

@@ -27,6 +27,8 @@ class RewampAudioPlugin : FlutterPlugin {
         binding.platformViewRegistry.registerViewFactory(
             "rewamp_viz_surface", RewampVizViewFactory())
         nativeOnAttach()
+        SafVfs.context = binding.applicationContext
+        nativeVfsAttach()
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -119,6 +121,20 @@ class RewampAudioPlugin : FlutterPlugin {
 
         @JvmStatic
         external fun nativeOnAttach()
+
+        // Direct SAF reads for the engine (SafVfs.kt, rewamp_vfs_android.cpp).
+        @JvmStatic
+        external fun nativeVfsAttach()
+
+        @JvmStatic
+        fun vfsOpen(uri: String, rel: String, copyTo: String): Int =
+            SafVfs.open(uri, rel, copyTo)
+
+        @JvmStatic
+        fun vfsStat(uri: String, rel: String): LongArray = SafVfs.stat(uri, rel)
+
+        @JvmStatic
+        fun vfsList(uri: String, rel: String): Array<String>? = SafVfs.list(uri, rel)
 
         @JvmStatic
         external fun nativeVizShutdown()

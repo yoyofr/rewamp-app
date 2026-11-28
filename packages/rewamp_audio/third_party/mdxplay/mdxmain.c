@@ -261,6 +261,17 @@ _load_pdx_data(char* name, long* out_length)
       free(p);
   }
   if ( i == 0 ) {
+    /* rewamp: le .pdx demandé n'est pas dans le dossier — noté pour qu'un
+       dossier lié partiellement mis en scène (Android) aille le chercher. */
+    {
+      size_t mlen = strlen(path_name) + strlen(node_name) + 1;
+      char *miss = (char *)malloc(mlen);
+      if (miss) {
+        snprintf(miss, mlen, "%s%s", path_name, node_name);
+        rewamp_missed_files_add(miss);
+        free(miss);
+      }
+    }
     goto error_end;
   }
 

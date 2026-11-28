@@ -5122,77 +5122,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sleepTimerNothingToPlay => '没有可开始播放的最近收听记录';
 
   @override
-  String get releaseNotesV11Autoplay => '自动播放（∞）：队列播完后，继续播放相关曲目（同一艺术家、团体、合集）。';
+  String get releaseNotesV12BlindTest => '应用内盲听测试：每日竞猜，以及用曲库制作的自定义盲听测试。';
 
   @override
-  String get releaseNotesV11LinkedFolders =>
-      '关联文件夹：文件原地播放，无需复制——桌面上的文件夹、iOS 的“文件”App 和 iCloud、Android 上的任意文件夹。';
+  String get releaseNotesV12VizLayout =>
+      '同时显示多个可视化：由图块组成的视图，可用手势移动、添加或移除，并支持独奏模式。';
 
   @override
-  String get releaseNotesV11PlayWith =>
-      '“使用…播放”：为文件或专辑选择引擎，以及它的 SoundFont、MT-32 型号或 FM 音色库（可导入自己的 WOPL/WOPN 音色库）。';
+  String get releaseNotesV12Stats =>
+      '更丰富的统计：收听节奏、新发现、平台、年代、名次、设备以及收听最多的演示场景团体，并与上一时段对比——每项数值都可跳转到搜索。';
 
   @override
-  String get releaseNotesV11NewEngines =>
-      '新引擎：OPL3（libADLMIDI）和 OPN2/OPNA（libOPNMIDI）上的 MIDI、Beatnik .rmf、在模拟机器上运行的 ZX Spectrum .tap 磁带和 Amstrad CPC .dsk 磁盘、Amiga Mark II 模块（mii.*）。';
+  String get releaseNotesV12Live => '直播：此刻、本小时和今天谁在收听；你账户的播放记录会出现在“最近播放”中。';
 
   @override
-  String get releaseNotesV11EngineUpdates =>
-      '引擎更新：支持 Namco WSG 芯片的自定义 VGM 引擎（libvgm 分支）、Furnace、AtariAudio 1.27（现为 .ym 的默认引擎）、Amiga 模块可选 libxmp、VGM 结尾淡出可调。';
+  String get releaseNotesV12Resume => '在另一台设备上从中断处继续：会话随你的账户同步。';
 
   @override
-  String get releaseNotesV11Sleep => '睡眠定时器：选择时长，音乐淡出后停止——空队列会自动填充。';
+  String get releaseNotesV12ModArchive => 'The Mod Archive：其数据和排行榜现已进入应用。';
 
   @override
-  String get releaseNotesV11Desktop =>
-      '桌面版：键盘快捷键（按 ? 查看列表）、链接到在线文档的“帮助”标签页、命令行（rewamp --mini --play …）以及单实例运行。';
+  String get releaseNotesV12Artists => '艺术家：以你的语言显示国家全称，轻点即可全屏查看照片。';
 
   @override
-  String get releaseNotesV11ArtistSync => '资料库中的艺术家会与账户同步，并带有封面。';
+  String get releaseNotesV12Intro =>
+      '九种新的启动片头效果：等离子、隧道、霓虹网格、火焰、摩尔纹、元球、glenz、点阵球体和波动。';
 
   @override
-  String get releaseNotesV11PlayNext =>
-      '长按曲目：立即播放、下一首播放或最后播放；“全部播放”“电台”“惊喜”旁新增“…”菜单。';
+  String get releaseNotesV12LinkedFolders =>
+      '关联文件夹更快：后台低调扫描，打开文件夹时刷新；在 Android 上文件就地读取，无需复制。';
 
   @override
-  String get releaseNotesV11Composers => '所有专辑和子曲目页面中的作曲者都可点击；导入的文件会读取标题和作者。';
+  String get releaseNotesV12Transitions =>
+      '过渡：在混合多种引擎、专辑和单声道曲目的队列中，曲目之间的交叉淡入淡出和无缝播放现已正常工作。';
 
   @override
-  String get releaseNotesV11AlbumNotes =>
-      '专辑：专辑页面显示说明和视频（游戏实况、超级玩法…），播放器中也会与曲目的说明和视频一起显示。';
-
-  @override
-  String get releaseNotesV11Hindi => '新增印地语（19 种语言），界面已支持从右到左书写的语言。';
-
-  @override
-  String get releaseNotesV11Loops => '播放中开启无限循环：曲目会从自身的循环点继续，没有循环点的曲目则从头开始。';
-
-  @override
-  String get releaseNotesV11Visualizers =>
-      '可视化：示波器最多 64 个声部、每种 MIDI 打击乐器一种颜色、2SF 文件的音符、来自 FM 音色库的乐器名称、Mega Drive 上快速重复的音符。';
-
-  @override
-  String get releaseNotesV11AndroidTv =>
-      'Android TV：全屏显示、遥控器导航（方向键和 OK，长按 OK 打开菜单），并提供适用于 32 位电视盒的版本。';
-
-  @override
-  String get releaseNotesV11CarPlay =>
-      'CarPlay 与 Siri（iPhone）：在车载屏幕上查看播放队列、资料库和曲库，Siri 可播放你点名的曲目 —— 基于 Heine Kastbjerg（bstrr）的最初贡献。';
-
-  @override
-  String get releaseNotesV11Network =>
-      '服务器缓慢或无法访问时：显示清晰的提示而不是技术错误，期间显示横幅，恢复后页面会自动重新加载。';
-
-  @override
-  String get releaseNotesV11ArtistFilter => '艺术家页面：用于在长列表中查找曲目或专辑的筛选框。';
-
-  @override
-  String get releaseNotesV11ChpPatterns =>
-      '为 CHIPNSFX 歌曲（.chp，Amstrad CPC）提供乐谱视图，并显示乐器名称。';
-
-  @override
-  String get releaseNotesV11Fixes =>
-      '已修复：部分被拒绝的 SSF 文件、无声的 WonderSwan 音轨、分成多个压缩包的专辑不完整、部分专辑中文件夹被列为曲目而播放失败，以及关闭播放器后的 projectM 预设。';
+  String get releaseNotesV12Fixes =>
+      '已修复：Android 13 及更早版本上的账户同步和播放列表创建、压缩包无故重复下载、专辑和子曲目页面的标签、跳过无声的 KSS 曲目。';
 
   @override
   String get settingsRenderBackend => '渲染引擎';
@@ -5230,4 +5196,728 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsCarPlayCreditSubtitle => '最初贡献：Heine Kastbjerg（bstrr）';
+
+  @override
+  String get liveTitle => '实时';
+
+  @override
+  String livePill(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人在线',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSubOnline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此刻有 $count 人在使用 Rewamp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveSubListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人正在收听',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveBucketNow => '正在播放';
+
+  @override
+  String get liveBucketHour => '本小时';
+
+  @override
+  String get liveBucketToday => '今天稍早';
+
+  @override
+  String liveNListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人在听',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveNPlays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次播放',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveEmpty => '暂无内容。';
+
+  @override
+  String get livePrivacy => '匿名：只显示曲目，从不显示谁在听。';
+
+  @override
+  String get liveUnavailable => '暂不可用。';
+
+  @override
+  String get settingsShareListeningTitle => '在“实时”中显示我的播放';
+
+  @override
+  String get settingsShareListeningSubtitle => '你的播放仍会计入你的统计和排行榜，只是不会在“实时”中列出。';
+
+  @override
+  String get shortcutVizInfo => '显示曲目和预设名称';
+
+  @override
+  String get handoffTitle => '从上次停下的地方继续';
+
+  @override
+  String get handoffResume => '在此继续';
+
+  @override
+  String get handoffDismiss => '忽略';
+
+  @override
+  String get handoffGone => '这些曲目已不可用。';
+
+  @override
+  String get statsRhythm => '收听节奏';
+
+  @override
+  String get statsFavHour => '最常收听的时段';
+
+  @override
+  String get statsFavDay => '最常收听的日子';
+
+  @override
+  String get statsRecordDay => '最高纪录日';
+
+  @override
+  String get statsStreakCurrent => '当前连续天数';
+
+  @override
+  String get statsStreakLongest => '最长连续天数';
+
+  @override
+  String statsDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsDiscovery => '新发现';
+
+  @override
+  String get statsNewTracks => '新曲目';
+
+  @override
+  String get statsNewArtists => '新艺术家';
+
+  @override
+  String get statsNewAlbums => '新专辑';
+
+  @override
+  String get statsDiscoveryShare => '新曲目的播放';
+
+  @override
+  String get statsByPlatform => '按平台';
+
+  @override
+  String get statsVsPrevious => '与上一时段相比';
+
+  @override
+  String get statsHabits => '收听方式';
+
+  @override
+  String get statsAvgPlay => '平均播放时长';
+
+  @override
+  String get statsCompleted => '完整听完';
+
+  @override
+  String get statsOnRepeat => '循环播放';
+
+  @override
+  String get statsTop10Share => '前 10 位艺术家的占比';
+
+  @override
+  String get statsByEra => '按年代';
+
+  @override
+  String get statsByDevice => '按设备';
+
+  @override
+  String get statsPodiumPlays => '获奖曲目的播放';
+
+  @override
+  String get liveOnlyYou => '就是你';
+
+  @override
+  String get liveIncludingYou => '包括你';
+
+  @override
+  String get vizLayoutSolo => '仅显示此可视化效果';
+
+  @override
+  String get vizLayoutShowAll => '显示所有可视化效果';
+
+  @override
+  String get settingsVizLayoutReset => '重置可视化布局';
+
+  @override
+  String get settingsVizLayoutHint =>
+      '组合多个可视化效果：将可视化按钮拖到视图上。长按某个可视化效果可移动它，将其拖出视图即可移除。';
+
+  @override
+  String get quizTitle => '猜歌挑战';
+
+  @override
+  String get quizPlay => '开始玩';
+
+  @override
+  String get quizStart => '开始';
+
+  @override
+  String get quizNext => '下一题';
+
+  @override
+  String get quizSeeResult => '查看结果';
+
+  @override
+  String quizRules(int count, int seconds) {
+    return '共 $count 段片段。每段有 $seconds 秒：答得越快，得分越高。按 1 到 4 作答，按 Enter 继续。';
+  }
+
+  @override
+  String quizIntroShort(int count, int seconds) {
+    return '$count 段 $seconds 秒的片段，每段四个选项。答得越快，得分越高。';
+  }
+
+  @override
+  String get quizSeriesGames => '复古游戏';
+
+  @override
+  String get quizSeriesScene => '演示场景与音轨器';
+
+  @override
+  String get quizSeriesMicro8 => '8 位电脑';
+
+  @override
+  String get quizSeriesMicro16 => '16 位电脑';
+
+  @override
+  String get quizSeriesHintGames => '游戏机与街机：猜出游戏';
+
+  @override
+  String get quizSeriesHintScene => '演示聚会的获奖曲目：猜出曲名、作曲者或演示';
+
+  @override
+  String get quizSeriesHintMicro8 => 'C64、Atari XL、ZX Spectrum：猜出曲名或作曲者';
+
+  @override
+  String get quizSeriesHintMicro16 => 'Atari ST 与 Amiga：猜出游戏、曲名或作曲者';
+
+  @override
+  String get quizNoStats => '玩一次每日系列即可开始统计。';
+
+  @override
+  String quizStGood(int correct, int total) {
+    return '答对（$correct / $total）';
+  }
+
+  @override
+  String get quizStPoints => '分';
+
+  @override
+  String get quizStDone => '已玩的每日系列';
+
+  @override
+  String quizStStreak(int best) {
+    return '连续天数（最佳：$best）';
+  }
+
+  @override
+  String get quizStPerfect => '全对局数';
+
+  @override
+  String quizNGames(int count) {
+    return '$count 局';
+  }
+
+  @override
+  String get quizPreparing => '正在准备片段…';
+
+  @override
+  String quizPrepStep(int done, int total, String mb) {
+    return '$done / $total · $mb MB';
+  }
+
+  @override
+  String get quizJudgeFail => '服务器没有响应。';
+
+  @override
+  String get quizRetry => '重试';
+
+  @override
+  String get quizRankedNote => '本局计入排行榜。';
+
+  @override
+  String get quizUnranked => '不计排名：此系列未经服务器评判。';
+
+  @override
+  String get quizToday => '今天';
+
+  @override
+  String get quizBackToday => '今天';
+
+  @override
+  String quizNum(int number) {
+    return '#$number';
+  }
+
+  @override
+  String get quizPrevDay => '前一天';
+
+  @override
+  String get quizNextDay => '后一天';
+
+  @override
+  String quizDayDone(int done, int total) {
+    return '已玩 $done / $total';
+  }
+
+  @override
+  String quizRankOf(int rank, int players) {
+    return '第 $rank 名，共 $players 人';
+  }
+
+  @override
+  String quizCrowd(int players, int pct) {
+    return '$players 位玩家 · 平均 $pct %';
+  }
+
+  @override
+  String get quizBoard => '排行榜';
+
+  @override
+  String get quizTabToday => '今天';
+
+  @override
+  String get quizTabDay => '当天';
+
+  @override
+  String get quizTabWeek => '7 天';
+
+  @override
+  String get quizTabAll => '全部时间';
+
+  @override
+  String get quizBoardSoon => '排行榜即将推出。';
+
+  @override
+  String get quizBoardEmpty => '还没有人玩过。来当第一个吧！';
+
+  @override
+  String quizBoardFoot(int players, int pct) {
+    return '$players 位玩家 · 平均 $pct %';
+  }
+
+  @override
+  String quizBetterThan(int pct) {
+    return '你超过了 $pct % 的玩家';
+  }
+
+  @override
+  String get quizAnonPlayer => '匿名玩家';
+
+  @override
+  String get quizYou => '（你）';
+
+  @override
+  String quizShadowRank(int rank) {
+    return '你的成绩相当于第 $rank 名。登录后即可进入排行榜。';
+  }
+
+  @override
+  String get quizSignInBoard => '登录后即可出现在排行榜上。';
+
+  @override
+  String get quizMyStats => '我的成绩';
+
+  @override
+  String get quizTraining => '练习';
+
+  @override
+  String get quizTrainingHint => '在你选择的主题中随机抽题，不会记录任何成绩。';
+
+  @override
+  String quizDaily(int number) {
+    return '每日系列 #$number';
+  }
+
+  @override
+  String get quizFree => '自由模式';
+
+  @override
+  String get quizAllSeries => '所有系列';
+
+  @override
+  String get quizAskAlbum => '这首出自哪款游戏或专辑？';
+
+  @override
+  String get quizAskArtist => '这首是谁作曲的？';
+
+  @override
+  String get quizAskTitle => '这首曲子叫什么？';
+
+  @override
+  String get quizAskProduction => '这是哪个演示的配乐？';
+
+  @override
+  String quizRight(int points) {
+    return '答对了！+$points';
+  }
+
+  @override
+  String get quizWrong => '答错了';
+
+  @override
+  String get quizTimeUp => '时间到';
+
+  @override
+  String get quizPts => '分';
+
+  @override
+  String quizScore(int correct, int total) {
+    return '答对 $correct / $total';
+  }
+
+  @override
+  String get quizAlreadyDone => '已经玩过：以此成绩为准。';
+
+  @override
+  String get quizPractice => '再玩一次（练习）';
+
+  @override
+  String get quizPracticeNote => '练习模式：保留你第一次的成绩。';
+
+  @override
+  String get quizShare => '分享';
+
+  @override
+  String get quizCopied => '结果已复制';
+
+  @override
+  String get quizSkipped => '片段不可用，已跳过';
+
+  @override
+  String get quizTooFew => '此系列目前没有足够的可播放片段。';
+
+  @override
+  String get quizSignInHint => '登录后可将成绩保存在账户中，跨设备同步。';
+
+  @override
+  String quizNudge(int count) {
+    return '今日猜歌挑战：还有 $count 个系列未玩';
+  }
+
+  @override
+  String get quizSetHome => '在主页显示每日提醒';
+
+  @override
+  String get quizSetHomeHelp => '还有每日系列未玩时，在主页显示一个小链接。猜歌挑战入口始终保留在导航栏中。';
+
+  @override
+  String get quizPrevMonth => '上个月';
+
+  @override
+  String get quizNextMonth => '下个月';
+
+  @override
+  String get quizCalAllDone => '本月已全部玩过';
+
+  @override
+  String quizCalTodo(int count) {
+    return '本月还有 $count 个系列未玩';
+  }
+
+  @override
+  String get quizLegendTodo => '未玩';
+
+  @override
+  String get quizLegendDone => '已玩（得分）';
+
+  @override
+  String get quizCustom => '自定义测验';
+
+  @override
+  String get quizCustomHint => '选择系列、平台、年份和题型，然后分享链接：所有人做同一套题。';
+
+  @override
+  String get quizCreate => '创建测验';
+
+  @override
+  String get quizAnother => '重新抽取';
+
+  @override
+  String get quizEditCriteria => '修改条件';
+
+  @override
+  String get quizWholeCatalogue => '整个曲库';
+
+  @override
+  String get quizPodiumOnly => '仅限获奖曲目';
+
+  @override
+  String get quizAnyPlatform => '不勾选 = 不限平台';
+
+  @override
+  String get quizFSeries => '系列';
+
+  @override
+  String get quizFSeriesHint => '都不勾选 = 整个曲库。';
+
+  @override
+  String get quizFPlatform => '平台';
+
+  @override
+  String get quizFYears => '年份';
+
+  @override
+  String get quizFPodium => '比赛';
+
+  @override
+  String get quizFKinds => '题目';
+
+  @override
+  String get quizFLength => '长度';
+
+  @override
+  String get quizKindNameAlbum => '游戏或专辑';
+
+  @override
+  String get quizKindNameArtist => '作曲者';
+
+  @override
+  String get quizKindNameTitle => '曲名';
+
+  @override
+  String get quizKindNameProduction => '演示';
+
+  @override
+  String quizNClips(int count) {
+    return '$count 段片段';
+  }
+
+  @override
+  String get quizFCollections => '或逐个选择合集';
+
+  @override
+  String get quizPickArtists => '艺人';
+
+  @override
+  String get quizPickAlbums => '游戏 / 专辑';
+
+  @override
+  String get quizPickGroups => '团队';
+
+  @override
+  String get quizPickParties => '聚会';
+
+  @override
+  String get quizPickChips => '音源芯片';
+
+  @override
+  String get quizPickPublishers => '发行商';
+
+  @override
+  String get quizPickGenres => '游戏类型';
+
+  @override
+  String get quizPickSearch => '搜索…(回车全部添加)';
+
+  @override
+  String quizPickAdded(int count) {
+    return '已添加:$count';
+  }
+
+  @override
+  String quizPickCapped(int max) {
+    return '已达每个列表 $max 项的上限';
+  }
+
+  @override
+  String get quizPickNone => '未找到结果';
+
+  @override
+  String get quizPickHint => '同一列表内：满足任一即可。不同列表之间：必须全部满足。所选专辑会原样加入。';
+
+  @override
+  String get quizCounting => '正在统计…';
+
+  @override
+  String quizPoolSize(int count) {
+    return '$count 首曲目符合条件：题库充足。测验将从最常播放的曲目中抽题。';
+  }
+
+  @override
+  String quizPoolThin(int count) {
+    return '只有 $count 首曲目符合条件：题库较少，同样的片段会经常出现。';
+  }
+
+  @override
+  String quizTooNarrow(int count) {
+    return '$count 首曲目符合条件：不足以组成测验。';
+  }
+
+  @override
+  String get quizTooMany => '组合过多：请缩短列表（最多 12 种组合）。';
+
+  @override
+  String get quizSave => '保存';
+
+  @override
+  String get quizQuizName => '测验名称';
+
+  @override
+  String quizSavedAs(String name) {
+    return '已保存为“$name”';
+  }
+
+  @override
+  String get quizSavedToast => '测验已保存';
+
+  @override
+  String get quizShareLink => '分享链接';
+
+  @override
+  String get quizLinkCopied => '链接已复制';
+
+  @override
+  String get quizMyQuizzes => '我的测验';
+
+  @override
+  String get quizRemove => '移除';
+
+  @override
+  String get quizFSize => '下载大小';
+
+  @override
+  String get quizFSizeHint => '每个片段允许的最大下载量（文件或游戏压缩包）。更大的曲目会被排除。';
+
+  @override
+  String quizSizeMax(int size) {
+    return '每个片段最多 $size MB';
+  }
+
+  @override
+  String get quizSizeNoLimit => '不限制';
+
+  @override
+  String quizSizeConfirm(int count, String mb) {
+    return '本测验将为 $count 个片段下载 $mb MB。所有内容会在第一题前加载完毕。';
+  }
+
+  @override
+  String quizSizeUnknown(int count) {
+    return '$count 个片段大小未知：加载时才能确定。';
+  }
+
+  @override
+  String get quizMbUnit => 'MB';
+
+  @override
+  String get quizMakeTitle => '创建猜歌挑战';
+
+  @override
+  String get searchCategoryMusicGenre => '音乐流派';
+
+  @override
+  String get searchCategoryGameGenre => '游戏类型';
+
+  @override
+  String songGuessedArtists(String names) {
+    return '推测作者：$names';
+  }
+
+  @override
+  String get songGuessedArtistsNote => '由 The Mod Archive 根据文件名或模块内的文字推测。';
+
+  @override
+  String modarchiveChartRank(int rank) {
+    return 'The Mod Archive 第 $rank 名';
+  }
+
+  @override
+  String modarchiveDownloads(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 次下载',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modarchiveFavoured(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 次收藏',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modarchiveMemberRating(String rating) {
+    return '会员：$rating/10';
+  }
+
+  @override
+  String modarchiveReviewerRating(String rating) {
+    return '评论家：$rating/10';
+  }
+
+  @override
+  String modarchiveReviewCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 条评价',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get modarchiveFeatured => '网站团队精选';
+
+  @override
+  String modarchiveLicense(String license) {
+    return '许可：$license';
+  }
 }

@@ -41,6 +41,13 @@ void main() {
     expect(isIndexedFileName('pack.zip', exts: exts), isTrue);
   });
 
+  test('un compagnon seul ne s\'indexe pas (table réelle)', () {
+    expect(isIndexedFileName('ntr-ac6e-usa-0001.mini2sf'), isTrue);
+    expect(isIndexedFileName('NTR-AC6E-USA.2sflib'), isFalse);
+    expect(isIndexedFileName('ff7.psflib'), isFalse);
+    expect(isIndexedFileName('kit.sm1'), isFalse);
+  });
+
   group('le relatif à la racine est l\'identité', () {
     for (final ctx in [p.posix, p.windows]) {
       final root = ctx.style == p.Style.windows ? r'D:\Musique' : '/mnt/music';
@@ -157,6 +164,46 @@ void main() {
           stagingSetFor('track01.minipsf', sib(big), wholeDirBytes: 32 * mb, exts: exts)
               .toSet(),
           {'track01.minipsf', 'game.psflib', 'disc.m3u'});
+    });
+
+    test('lot MINIMAL: un format autonome part seul', () {
+      final dir = sib({
+        'a.mod': mb, 'b.mod': mb, 'c.xm': mb, 'readme.txt': 10,
+        'game.psflib': 8 * mb, 'disc.m3u': 1,
+      });
+      expect(minimalStagingSetFor('a.mod', dir, exts: exts), ['a.mod']);
+    });
+
+    test('lot MINIMAL: les compagnons évidents, pas les voisins', () {
+      final dir = sib({
+        'mdat.monkey island': 2 * mb, 'smpl.monkey island': 3 * mb,
+        'mdat.apidya': 2 * mb, 'smpl.apidya': 3 * mb,
+        'song.mdx': mb, 'song.pdx': 4 * mb, 'other.mdx': mb,
+        'game.psflib': 8 * mb, 'track01.minipsf': mb, 'track02.minipsf': mb,
+        'tune.nsf': mb, 'tune.m3u': 1, '!tags.m3u': 1,
+        'bgm.mus': mb, 'bgm.mus.txth': 1, '.txth': 1,
+      }, dirs: ['mdat.sub']);
+      expect(
+          minimalStagingSetFor('mdat.monkey island', dir, exts: exts).toSet(),
+          {'mdat.monkey island', 'smpl.monkey island', 'bgm.mus.txth', '.txth', '!tags.m3u'});
+      expect(minimalStagingSetFor('song.mdx', dir, exts: exts).toSet(),
+          {'song.mdx', 'song.pdx', 'bgm.mus.txth', '.txth', '!tags.m3u'});
+      // Un `.mini*` prend les bibliothèques du dossier, pas les autres pistes.
+      expect(minimalStagingSetFor('track01.minipsf', dir, exts: exts).toSet(),
+          {'track01.minipsf', 'game.psflib', 'bgm.mus.txth', '.txth', '!tags.m3u'});
+      expect(minimalStagingSetFor('tune.nsf', dir, exts: exts).toSet(),
+          {'tune.nsf', 'tune.m3u', 'bgm.mus.txth', '.txth', '!tags.m3u'});
+    });
+
+    test('compagnons MANQUANTS: ce que le dossier a vraiment, casse et -/_ '
+        'indifférents', () {
+      final dir = sib({'smp.set': 1, 'Song_A.PDX': 1, 'other.bin': 1},
+          dirs: ['SMP.dir']);
+      expect(
+          missedStagingMatches(
+              ['SMP.set', 'song-a.pdx', 'nothere.fmb', 'SMP.dir'], dir).toSet(),
+          {'smp.set', 'Song_A.PDX'});
+      expect(missedStagingMatches(['x'], dir), isEmpty);
     });
 
     test('le fichier demandé est toujours dans le lot, même absent du listing',

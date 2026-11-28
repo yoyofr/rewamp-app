@@ -9,6 +9,7 @@ import 'library_presence.dart'
     show presentPaths, invalidateLocalPresence;
 import 'local_roots.dart' show LocalRoots, LinkedEntry;
 import 'portable_path.dart';
+import 'stats_insights.dart' show InsightEvent;
 import 'rewamp_db.dart' show catalogueSongId, RewampDb;
 import 'uade_info.dart';
 import 'user_settings.dart';
@@ -422,6 +423,10 @@ class RecentEntry {
   /// True for user-added local files (not downloaded from the server). Every
   /// server download is saved under `<Documents>/online/…` (RewampDb._localPath),
   /// so a path outside that tree — combined with no online id — is local-only.
+  /// Écoute du COMPTE faite ailleurs (web, autre appareil), sans fichier ni
+  /// ligne `tracks` ici — voir la dernière branche de `getRecentEntries`.
+  bool get isAccountOnly => !isAlbum && filePath.isEmpty;
+
   bool get isLocal =>
       onlineId == null &&
       albumId == null &&
@@ -1110,7 +1115,7 @@ class LocalDb extends ChangeNotifier {
 
     _db = await openDatabase(
       path,
-      version: 79,
+      version: 82,
       onCreate:  _onCreate,
       onUpgrade: _onUpgrade,
       // PRAGMAs must be re-applied on every connection, not just at creation.
@@ -1143,7 +1148,99 @@ class LocalDb extends ChangeNotifier {
     return out == title ? null : out;
   }
 
+  /// Mig 82 — lignes étiquetées de l'album d'une AUTRE piste. Lancer une
+  /// liste mêlée (reprise de session, rangée, playlist) matérialisait toutes
+  /// ses lignes sous l'album de la piste lancée (`_startAlbumQueue`): rejouer
+  /// « Ikari (MSX) » depuis les récents enfilait 633 morceaux, dont Donkey
+  /// Kong 64. Le DOSSIER d'un téléchargement identifié est l'uuid de SON
+  /// album (`RewampDb._dirSegments`: `online/<collection>/<uuid>/`): c'est
+  /// lui qui fait foi. Le nom d'album, qui était celui de l'autre, est effacé
+  /// — une lecture le reposera. Les marqueurs « liste complète » des albums
+  /// touchés partent: leur compte portait les lignes étrangères.
+  ///
+  /// Et un KSS sans table de morceaux a pu déposer ses 256 numéros, presque
+  /// tous muets, avant que la sonde ne les écarte: ceux qui n'ont jamais joué
+  /// et ne sont ni ♥ ni en bibliothèque partent (une lecture les recrée).
+  @visibleForTesting
+  static Future<int> repairForeignAlbumStamps(DatabaseExecutor db) async {
+    final dirRe = RegExp(
+        r'[/\\]online[/\\][^/\\]+[/\\]'
+        r'([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})[/\\]');
+    final rows = await db.rawQuery(
+        "SELECT id, file_path, album_id FROM tracks "
+        "WHERE album_id IS NOT NULL AND album_id <> '' "
+        "AND file_path LIKE '%online%'");
+    final touched = <String>{};
+    var fixed = 0;
+    for (final r in rows) {
+      final m = dirRe.firstMatch(r['file_path'] as String? ?? '');
+      final was = r['album_id'] as String;
+      if (m == null || m.group(1) == was.toLowerCase()) continue;
+      await db.rawUpdate(
+          'UPDATE tracks SET album_id = ?, meta_album = NULL WHERE id = ?',
+          [m.group(1), r['id']]);
+      touched..add(was)..add(m.group(1)!);
+      fixed++;
+    }
+    for (final id in touched) {
+      await db.delete('album_materialised',
+          where: 'album_id = ?', whereArgs: [id]);
+    }
+    await db.rawDelete(
+        "DELETE FROM tracks WHERE source = 'online' AND play_count = 0 "
+        "AND is_favorite = 0 AND in_library = 0 "
+        "AND lower(file_path) LIKE '%.kss' AND file_path IN ("
+        "SELECT file_path FROM tracks GROUP BY file_path HAVING COUNT(*) > 64)");
+    if (fixed > 0) debugPrint('LocalDb mig 82: $fixed ligne(s) rendue(s) à leur album');
+    return fixed;
+  }
+
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 82) {
+      await repairForeignAlbumStamps(db);
+    }
+    if (oldVersion < 81) {
+      // Stats: groupes demoscene d'un morceau du compte (`group_names` de
+      // get_song_entry, mig serveur 309), en JSON. Les fiches déjà demandées
+      // ne les ont pas: `enriched` repasse à 0 pour qu'elles soient
+      // redemandées (par lots, au fil des synchros). Gardé par table_info:
+      // sur une base venue d'avant la 80, le bloc 80 (qui suit) ajoute les
+      // autres colonnes, et celle-ci ne doit pas l'être deux fois.
+      final have = {
+        for (final c in await db.rawQuery('PRAGMA table_info(account_track_meta)'))
+          c['name'] as String,
+      };
+      if (have.isNotEmpty && !have.contains('groups')) {
+        await db.execute('ALTER TABLE account_track_meta ADD COLUMN groups TEXT');
+      }
+      if (have.contains('enriched')) {
+        await db.execute('UPDATE account_track_meta SET enriched = 0');
+      }
+    }
+    if (oldVersion < 80) {
+      // Stats, lot 2 (stats_insights.dart): année de sortie et rang de podium
+      // d'un morceau du compte, `enriched` = « sa fiche a été demandée au
+      // catalogue » (SyncService._enrichAccountMeta); et l'APPAREIL d'une
+      // écoute du compte, quand le serveur le rend. Gardé par table_info,
+      // comme la mig 78.
+      Future<void> addCols(String table, Map<String, String> cols) async {
+        final have = {
+          for (final c in await db.rawQuery('PRAGMA table_info($table)'))
+            c['name'] as String,
+        };
+        for (final e in cols.entries) {
+          if (!have.contains(e.key)) {
+            await db.execute('ALTER TABLE $table ADD COLUMN ${e.key} ${e.value}');
+          }
+        }
+      }
+      await addCols('account_track_meta', const {
+        'year': 'INTEGER',
+        'podium': 'INTEGER',
+        'enriched': 'INTEGER NOT NULL DEFAULT 0',
+      });
+      await addCols('account_play_events', const {'client': 'TEXT'});
+    }
     if (oldVersion < 79) {
       // Table des NOMS des dossiers liés (local_roots.dart) — chemin, nom,
       // taille, mtime, rien d'autre: « parcouru, pas indexé ».
@@ -3980,9 +4077,62 @@ class LocalDb extends ChangeNotifier {
           )
       ) WHERE rn = 1
 
+      UNION ALL
+
+      -- Écoutes du COMPTE faites AILLEURS (web, autre appareil) sur un morceau
+      -- qu'aucune ligne locale ne représente: sans elles, « Écoutés
+      -- récemment » ne montrait que CET appareil, alors que le web fusionne
+      -- le compte — deux listes différentes pour le même compte. Lu dans le
+      -- miroir déjà synchronisé (`account_play_events` + les noms de
+      -- `account_track_meta`): aucun réseau ici, cette requête part à chaque
+      -- notification de la base. Une entrée par ALBUM (sinon par fichier),
+      -- la plus récente le place — comme le web (`groupRecent`). Un morceau
+      -- encore sans nom attend la passe de noms: un uuid n'est pas un titre.
+      SELECT 'track' AS kind, NULL AS subsong_count,
+             'account:' || x.song_id || '#' || x.subsong_idx AS key,
+             x.title AS label, NULLIF(x.artist, '') AS artist,
+             x.album AS meta_album_col, x.album_id AS album_id_col,
+             x.song_id AS online_id_col, '' AS file_path, '' AS entry_path,
+             x.subsong_idx, x.artwork_url, x.platform AS platform_name,
+             x.format_ext, x.last_played_at, 0 AS is_favorite, 0 AS in_library
+      FROM (
+        SELECT a.song_id, a.subsong_idx, MAX(a.played_at) AS last_played_at,
+               m.title, m.artist, m.album, m.album_id, m.artwork_url,
+               m.platform, m.format_ext,
+               ROW_NUMBER() OVER (
+                 PARTITION BY COALESCE(NULLIF(m.album_id, ''), a.song_id)
+                 ORDER BY MAX(a.played_at) DESC
+               ) AS rn
+        FROM account_play_events a
+        JOIN account_track_meta m
+          ON m.song_id = a.song_id AND m.subsong_idx = a.subsong_idx
+         AND m.ext_key = ''
+        WHERE a.kind = 'song' AND a.song_id != ''
+          AND a.played_at >= ?
+          AND m.title IS NOT NULL AND m.title != ''
+        GROUP BY a.song_id, a.subsong_idx
+      ) x
+      WHERE x.rn = 1
+        -- Le FICHIER a déjà sa ligne locale jouée (uuid nu ou `<uuid>#<rang>`,
+        -- en intervalle pour rester sur l'index: '\$' suit '#').
+        AND NOT EXISTS (
+          SELECT 1 FROM tracks t3
+          WHERE t3.last_played_at IS NOT NULL
+            AND (t3.online_id = x.song_id
+                 OR (t3.online_id >= x.song_id || '#'
+                     AND t3.online_id <  x.song_id || '\$')))
+        -- L'album a déjà son entrée locale.
+        AND NOT (x.album_id IS NOT NULL AND x.album_id != ''
+                 AND EXISTS (SELECT 1 FROM recent_albums ra3
+                              WHERE ra3.album_id = x.album_id))
+
       ORDER BY last_played_at DESC
       LIMIT ?
-    ''', [limit]);
+    ''', [
+      // Fenêtre du compte: 90 jours, comme le web.
+      DateTime.now().millisecondsSinceEpoch ~/ 1000 - 90 * 86400,
+      limit,
+    ]);
 
     return rows.map((m) {
       final isAlbum = (m['kind'] as String) == 'album';
@@ -5402,15 +5552,31 @@ class LocalDb extends ChangeNotifier {
     return rows.map(PlaylistFolder.fromMap).toList();
   }
 
+  /// INSERT then the row's generated TEXT id (`DEFAULT lower(hex(randomblob(16)))`).
+  /// ⚠️ NOT `INSERT … RETURNING id`: RETURNING needs SQLite 3.35, and on
+  /// Android sqflite uses the SYSTEM SQLite, older on older Android (seen
+  /// 2026-11-27 on Android 13: "near RETURNING: syntax error"). Creating a
+  /// playlist threw there, and the account sync, which creates the pulled
+  /// playlists, failed on every run. These tables have a rowid (no WITHOUT
+  /// ROWID) and sqflite serialises everything, so the rowid read back is ours.
+  Future<String> _insertReturningId(
+      String table, String sql, List<Object?> args) async {
+    final rowid = await _database.rawInsert(sql, args);
+    final rows = await _database
+        .rawQuery('SELECT id FROM $table WHERE rowid = ?', [rowid]);
+    return rows.first['id'] as String;
+  }
+
   Future<String> createPlaylist(String name, {String? folderId}) async {
     final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final id = await _database.rawQuery(
+    final id = await _insertReturningId(
+      'playlists',
       'INSERT INTO playlists (name, folder_id, created_at, updated_at) '
-      'VALUES (?, ?, ?, ?) RETURNING id',
+      'VALUES (?, ?, ?, ?)',
       [name, folderId, nowSec, nowSec],
     );
     notifyListeners();
-    return id.first['id'] as String;
+    return id;
   }
 
   /// Creates or updates a folder with an EXPLICIT id — how a folder tree that
@@ -5431,13 +5597,14 @@ class LocalDb extends ChangeNotifier {
 
   Future<String> createPlaylistFolder(String name, {String? parentId}) async {
     final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final id = await _database.rawQuery(
+    final id = await _insertReturningId(
+      'playlist_folders',
       'INSERT INTO playlist_folders (name, parent_id, created_at) '
-      'VALUES (?, ?, ?) RETURNING id',
+      'VALUES (?, ?, ?)',
       [name, parentId, nowSec],
     );
     notifyListeners();
-    return id.first['id'] as String;
+    return id;
   }
 
   // ── projectM preset playlists (migration 50) ──────────────────────────────
@@ -5473,13 +5640,14 @@ class LocalDb extends ChangeNotifier {
 
   Future<String> createPmPlaylist(String name, {String? serverId}) async {
     final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final id = await _database.rawQuery(
+    final id = await _insertReturningId(
+      'pm_playlists',
       'INSERT INTO pm_playlists (name, server_id, created_at, updated_at) '
-      'VALUES (?, ?, ?, ?) RETURNING id',
+      'VALUES (?, ?, ?, ?)',
       [name, serverId, nowSec, nowSec],
     );
     notifyListeners();
-    return id.first['id'] as String;
+    return id;
   }
 
   /// Full item rewrite (curated-playlist import refresh).
@@ -6464,14 +6632,35 @@ class LocalDb extends ChangeNotifier {
     for (final r in rows) {
       batch.rawInsert(
         'INSERT OR IGNORE INTO account_play_events '
-        '(kind, song_id, subsong_idx, ext_key, played_at, played_ms, backend) '
-        'VALUES (?, ?, ?, ?, ?, ?, ?)',
+        '(kind, song_id, subsong_idx, ext_key, played_at, played_ms, backend, '
+        'client) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         [r['kind'], r['song_id'], r['subsong_idx'], r['ext_key'],
-         r['played_at'], r['played_ms'], r['backend']],
+         r['played_at'], r['played_ms'], r['backend'], r['client']],
       );
     }
     for (final res in await batch.commit(noResult: false)) {
       if (res is int && res > 0) added++;
+    }
+    // L'appareil (mig 80) complète une ligne DÉJÀ là: les écoutes descendues
+    // avant que le serveur ne le rende sont rejouées une fois (SyncService).
+    // En UPDATE séparé, dont le résultat est un nombre de lignes TOUCHÉES —
+    // un upsert rendrait un rowid même sans rien changer, et « rien n'a
+    // changé » ne doit pas notifier (règle des écritures de synchro).
+    final withClient = [for (final r in rows) if (r['client'] != null) r];
+    if (withClient.isNotEmpty) {
+      final upd = _database.batch();
+      for (final r in withClient) {
+        upd.rawUpdate(
+          'UPDATE account_play_events SET client = ? '
+          'WHERE song_id = ? AND subsong_idx = ? AND ext_key = ? '
+          'AND played_at = ? AND client IS NULL',
+          [r['client'], r['song_id'], r['subsong_idx'], r['ext_key'],
+           r['played_at']],
+        );
+      }
+      for (final res in await upd.commit(noResult: false)) {
+        if (res is int && res > 0) added++;
+      }
     }
     if (added > 0) notifyListeners();
     return added;
@@ -6994,6 +7183,17 @@ class LocalDb extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Aligne la table des noms sur [entries] en n'écrivant que la DIFFÉRENCE
+  /// (voir [syncLinkedEntriesOn]). Rend vrai si quelque chose a changé — et ne
+  /// notifie que dans ce cas: un parcours sans changement ne réveille personne.
+  Future<bool> syncLinkedEntries(String rootId, List<LinkedEntry> entries,
+      {String underDir = '', bool directOnly = false}) async {
+    final changed = await syncLinkedEntriesOn(_database, rootId, entries,
+        underDir: underDir, directOnly: directOnly);
+    if (changed) notifyListeners();
+    return changed;
+  }
+
   Future<void> deleteLinkedEntries(String rootId) async {
     await _database
         .delete('linked_entries', where: 'root_id = ?', whereArgs: [rootId]);
@@ -7045,6 +7245,64 @@ class LocalDb extends ChangeNotifier {
       }
       await batch.commit(noResult: true);
     });
+  }
+
+  /// Écrit la DIFFÉRENCE entre la table et [entries], au lieu de tout effacer
+  /// puis réinsérer ([replaceLinkedEntriesOn]): sqflite sérialise tout, et la
+  /// transaction unique d'un arbre de 100 000 noms faisait attendre la lecture
+  /// d'un morceau derrière elle — à CHAQUE parcours, même sans changement
+  /// (rewamp-app#1). Ici un parcours identique n'écrit rien, et ce qui change
+  /// part par lots de [chunk] lignes, une courte transaction par lot: une
+  /// requête de l'app passe entre deux.
+  ///
+  /// La PORTÉE: toute la racine par défaut; [underDir] ('' ou terminé par
+  /// '/') la borne à un sous-arbre, et [directOnly] aux seuls fichiers posés
+  /// DANS ce dossier (le rafraîchissement d'un niveau). Une ligne de la portée
+  /// absente de [entries] est supprimée; [entries] doit donc être complet pour
+  /// cette portée, et n'en pas sortir.
+  @visibleForTesting
+  static Future<bool> syncLinkedEntriesOn(
+      Database db, String rootId, List<LinkedEntry> entries,
+      {String underDir = '', bool directOnly = false, int chunk = 400}) async {
+    final rest = 'substr(rel_path, ${underDir.length + 1})';
+    final have = await db.rawQuery('''
+      SELECT rel_path, size, mtime_ms FROM linked_entries
+      WHERE  root_id = ? AND rel_path LIKE ? ESCAPE '\\'
+             ${directOnly ? "AND instr($rest, '/') = 0" : ''}
+    ''', [rootId, '${_likeEscape(underDir)}%']);
+    final known = <String, (int?, int?)>{
+      for (final r in have)
+        r['rel_path'] as String: (r['size'] as int?, r['mtime_ms'] as int?),
+    };
+    final upserts = <LinkedEntry>[];
+    for (final e in entries) {
+      final k = known.remove(e.relPath);
+      if (k == null || k.$1 != e.size || k.$2 != e.mtimeMs) upserts.add(e);
+    }
+    final gone = known.keys.toList(); // ce qui reste n'est plus sur le disque
+    if (upserts.isEmpty && gone.isEmpty) return false;
+    for (var i = 0; i < gone.length; i += chunk) {
+      final part = gone.sublist(i, i + chunk > gone.length ? gone.length : i + chunk);
+      await db.delete('linked_entries',
+          where: 'root_id = ? AND rel_path IN '
+              '(${List.filled(part.length, '?').join(',')})',
+          whereArgs: [rootId, ...part]);
+    }
+    for (var i = 0; i < upserts.length; i += chunk) {
+      final end = i + chunk > upserts.length ? upserts.length : i + chunk;
+      final batch = db.batch();
+      for (final e in upserts.getRange(i, end)) {
+        batch.insert('linked_entries', {
+          'root_id': rootId,
+          'rel_path': e.relPath,
+          'name': e.name,
+          'size': e.size,
+          'mtime_ms': e.mtimeMs,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+      await batch.commit(noResult: true); // une transaction par lot
+    }
+    return true;
   }
 
   @visibleForTesting
@@ -7688,7 +7946,14 @@ class LocalDb extends ChangeNotifier {
              '',
              m.collection,
              a.song_id,
-             a.subsong_idx
+             a.subsong_idx,
+             m.platform,
+             a.played_ms,
+             CAST(m.duration_s * 1000 AS INTEGER),
+             m.year,
+             m.podium,
+             a.client,
+             m.groups
       FROM account_play_events a
       LEFT JOIN account_track_meta m
         ON m.song_id = a.song_id AND m.subsong_idx = a.subsong_idx
@@ -7763,7 +8028,22 @@ class LocalDb extends ChangeNotifier {
                   WHEN instr(t.online_id, '#') > 0
                     THEN substr(t.online_id, 1, instr(t.online_id, '#') - 1)
                   ELSE t.online_id END AS song_id,
-             t.subsong_idx AS subsong_idx
+             t.subsong_idx AS subsong_idx,
+             -- Trois colonnes pour les « insights » (stats_insights.dart), en
+             -- FIN: les deux bras de l'UNION s'alignent par position.
+             -- `raw_ms` = ce qui a été réellement écouté (NULL si inconnu, là
+             -- où `ms` retombe sur la durée du morceau); `dur_ms` = la durée
+             -- nominale du morceau.
+             t.platform_name AS platform,
+             e.played_ms AS raw_ms,
+             CAST(t.duration_s * 1000 AS INTEGER) AS dur_ms,
+             -- (lot 2) année de sortie; le podium et l'appareil ne sont
+             -- connus que du COMPTE (une écoute locale est d'ici).
+             t.year AS year,
+             NULL AS podium,
+             NULL AS client,
+             -- Groupes: connus du COMPTE seulement (fiche catalogue).
+             NULL AS groups
       FROM play_events e JOIN tracks t ON t.id = e.track_id
       LEFT JOIN album_uuid lau ON lau.name = t.meta_album
       $localWhere
@@ -7778,6 +8058,118 @@ class LocalDb extends ChangeNotifier {
     if (from != null) { where.write(' AND e.played_at >= ?'); args.add(from); }
     if (to   != null) { where.write(' AND e.played_at < ?');  args.add(to); }
     return (where.toString(), args);
+  }
+
+  /// TOUTES les écoutes (sans fenêtre), de la plus ancienne à la plus récente,
+  /// pour les « insights » de l'écran Stats (rythme, découvertes, séries…):
+  /// ils se calculent en Dart (stats_insights.dart, pur et testé) et certains
+  /// regardent AVANT la période affichée — « entendu pour la première fois »
+  /// ne se sait qu'en connaissant tout ce qui précède. Quelques milliers de
+  /// lignes: une requête, pas une par indicateur.
+  Future<List<InsightEvent>> statsInsightEvents({bool merged = false}) async {
+    final rows = await _database.rawQuery('''
+      WITH ${statsEventsCte(merged)}
+      SELECT e.played_at, e.ms, e.raw_ms, e.dur_ms, e.k, e.title, e.artist,
+             e.album_key, e.platform, e.year, e.podium, e.client, e.groups
+      FROM ev e
+      ORDER BY e.played_at
+    ''');
+    return [
+      for (final m in rows)
+        InsightEvent(
+          at:       (m['played_at'] as int?) ?? 0,
+          ms:       (m['ms'] as num?)?.toInt() ?? 0,
+          rawMs:    (m['raw_ms'] as num?)?.toInt(),
+          durMs:    (m['dur_ms'] as num?)?.toInt(),
+          k:        (m['k'] as String?) ?? '',
+          title:    m['title'] as String?,
+          artist:   m['artist'] as String?,
+          albumKey: m['album_key'] as String?,
+          platform: m['platform'] as String?,
+          year:     (m['year'] as num?)?.toInt(),
+          podium:   (m['podium'] as num?)?.toInt(),
+          client:   m['client'] as String?,
+          groups:   _groupsOf(m['groups']),
+        ),
+    ];
+  }
+
+  static List<String> _groupsOf(Object? v) {
+    if (v is! String || v.isEmpty) return const [];
+    try {
+      final j = jsonDecode(v);
+      return j is List ? [for (final x in j) if (x is String && x.isNotEmpty) x] : const [];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Les morceaux CATALOGUE du compte dont la fiche n'a pas encore été
+  /// demandée (`enriched = 0`, ou aucune ligne de métadonnées), les plus
+  /// récemment écoutés d'abord — ce sont eux que l'écran Stats montre.
+  Future<List<(String, int)>> accountSongsToEnrich({int limit = 500}) async {
+    final rows = await _database.rawQuery('''
+      SELECT a.song_id AS song_id, a.subsong_idx AS subsong_idx,
+             MAX(a.played_at) AS last
+      FROM account_play_events a
+      LEFT JOIN account_track_meta m
+        ON m.song_id = a.song_id AND m.subsong_idx = a.subsong_idx
+       AND m.ext_key = ''
+      WHERE a.song_id != '' AND COALESCE(m.enriched, 0) = 0
+      GROUP BY a.song_id, a.subsong_idx
+      ORDER BY last DESC
+      LIMIT ?
+    ''', [limit]);
+    return [
+      for (final r in rows)
+        ((r['song_id'] as String), (r['subsong_idx'] as int?) ?? 0),
+    ];
+  }
+
+  /// La fiche CATALOGUE d'un morceau du compte (get_song_entries): ce que les
+  /// stats COMPTENT — durée, année, podium — et ce qui manquait encore. Une
+  /// valeur déjà connue n'est pas écrasée par un null; l'artiste remplace un
+  /// crédit vide (« demandé, rien trouvé ») quand le catalogue en donne un.
+  Future<void> enrichAccountTrackMeta({
+    required String songId,
+    required int subsongIdx,
+    String? title,
+    String? artist,
+    String? album,
+    String? albumId,
+    String? artworkUrl,
+    String? collection,
+    String? platform,
+    String? formatExt,
+    double? durationS,
+    int? year,
+    int? podium,
+    List<String>? groups,
+  }) async {
+    await _database.rawInsert('''
+      INSERT INTO account_track_meta
+        (song_id, subsong_idx, ext_key, title, artist, album, album_id,
+         artwork_url, collection, platform, format_ext, duration_s, year,
+         podium, groups, enriched)
+      VALUES (?,?,'',?,?,?,?,?,?,?,?,?,?,?,?,1)
+      ON CONFLICT (song_id, subsong_idx, ext_key) DO UPDATE SET
+        title       = COALESCE(account_track_meta.title,       excluded.title),
+        artist      = COALESCE(NULLIF(account_track_meta.artist, ''),
+                               excluded.artist, account_track_meta.artist),
+        album       = COALESCE(account_track_meta.album,       excluded.album),
+        album_id    = COALESCE(account_track_meta.album_id,    excluded.album_id),
+        artwork_url = COALESCE(account_track_meta.artwork_url, excluded.artwork_url),
+        collection  = COALESCE(account_track_meta.collection,  excluded.collection),
+        platform    = COALESCE(account_track_meta.platform,    excluded.platform),
+        format_ext  = COALESCE(account_track_meta.format_ext,  excluded.format_ext),
+        duration_s  = COALESCE(excluded.duration_s,  account_track_meta.duration_s),
+        year        = COALESCE(excluded.year,        account_track_meta.year),
+        podium      = COALESCE(excluded.podium,      account_track_meta.podium),
+        groups      = COALESCE(excluded.groups,      account_track_meta.groups),
+        enriched    = 1
+    ''', [songId, subsongIdx, title, artist, album, albumId, artworkUrl,
+          collection, platform, formatExt, durationS, year, podium,
+          groups == null ? null : jsonEncode(groups)]);
   }
 
   /// Headline numbers for the period: total plays + distinct tracks/artists/
@@ -7938,6 +8330,8 @@ class LocalDb extends ChangeNotifier {
     int? to,
     String? artist,
     String? albumKey,
+    /// Une SEULE piste, par son identité de regroupement (`InsightEvent.k`).
+    String? key,
     int limit = 50,
     bool merged = false,
   }) async {
@@ -7945,6 +8339,10 @@ class LocalDb extends ChangeNotifier {
     if (artist != null) {
       where = '$where AND e.artist = ?';
       args  = [...args, artist];
+    }
+    if (key != null) {
+      where = '$where AND e.k = ?';
+      args  = [...args, key];
     }
     if (albumKey != null) {
       where = '$where AND e.album_key = ?';
@@ -8767,6 +9165,7 @@ const _kSchemaStatements = [
     played_at   INTEGER NOT NULL,
     played_ms   INTEGER,
     backend     TEXT,           -- (mig 46) moteur, slug tel qu'envoyé
+    client      TEXT,           -- (mig 80) appareil de l'écoute: ios, macos, web…
     PRIMARY KEY (song_id, subsong_idx, ext_key, played_at)
   )''',
 
@@ -8793,6 +9192,10 @@ const _kSchemaStatements = [
     platform    TEXT,
     format_ext  TEXT,
     duration_s  REAL,
+    year        INTEGER,        -- (mig 80) année de sortie
+    podium      INTEGER,        -- (mig 80) meilleur rang de podium (1-3)
+    enriched    INTEGER NOT NULL DEFAULT 0,  -- (mig 80) fiche catalogue demandée
+    groups      TEXT,           -- (mig 81) groupes demoscene, JSON ['Razor 1911']
     PRIMARY KEY (song_id, subsong_idx, ext_key)
   )''',
 

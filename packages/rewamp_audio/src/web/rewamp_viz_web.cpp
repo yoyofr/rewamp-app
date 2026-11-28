@@ -18,6 +18,7 @@
 #define REWAMP_GL_GLES 1
 
 #include <GLES3/gl3.h>
+#include <stdlib.h>
 #include <emscripten/emscripten.h>
 
 #include "../rewamp_audio.h"
@@ -59,6 +60,19 @@ static double web_lookahead_for(int mode) {
     }
 }
 
+// Disposition en cours (mode 100): ses modes, pour l'avance de décodage.
+static int g_web_layout_n = 0;
+static int g_web_layout_mode[4];
+
+static double web_layout_lookahead(void) {
+    double m = 0.0;
+    for (int i = 0; i < g_web_layout_n; i++) {
+        const double s = web_lookahead_for(g_web_layout_mode[i]);
+        if (s > m) m = s;
+    }
+    return m;
+}
+
 extern "C" {
 
 // Choisit le visualiseur (init idempotente: le contexte et les objets des
@@ -84,11 +98,41 @@ EMSCRIPTEN_KEEPALIVE int rewamp_web_viz_select(int mode, int w, int h) {
     return 0;
 }
 
+// Disposition: plusieurs visualiseurs dans le canvas (docs/viz_layout_plan.md).
+// `spec` = "mode:zone,mode:zone" en NUMÉROS (ceux de rewamp_viz_set_layout);
+// les règles (pas de chevauchement, un mode une fois) sont celles de la page
+// (webapp/vizlayout.js). L'avance demandée est la plus grande des tuiles.
+EMSCRIPTEN_KEEPALIVE int rewamp_web_viz_layout(const char* spec, int w, int h) {
+    if (rewamp_gl_init(w, h) != 0) return -1;
+    int modes[4], zones[4], n = 0;
+    for (const char* p = spec; p && *p && n < 4; ) {
+        char* end = nullptr;
+        const long m = strtol(p, &end, 10);
+        if (end == p || *end != ':') break;
+        p = end + 1;
+        const long z = strtol(p, &end, 10);
+        if (end == p) break;
+        modes[n] = (int)m; zones[n] = (int)z; n++;
+        p = (*end == ',') ? end + 1 : end;
+    }
+    if (n < 1) return -2;
+    g_web_layout_n = n;
+    for (int i = 0; i < n; i++) g_web_layout_mode[i] = modes[i];
+    rewamp_viz_set_layout(modes, zones, n);
+    const int err = rewamp_viz_layout_init(w, h);
+    if (err != 0) return err;
+    g_web_mode = 100;
+    g_web_lookahead = web_layout_lookahead();
+    rewamp_set_lookahead_seconds(g_web_lookahead);
+    return 0;
+}
+
 // Aspect du piano (la page appelle aussi rewamp_set_piano_options): « notes qui
 // tombent » lit 2 s d'avance, « claviers » aucune — comme piano_widget.dart.
 EMSCRIPTEN_KEEPALIVE void rewamp_web_viz_set_piano_fall(int fall) {
     g_web_piano_fall = fall ? 1 : 0;
     if (g_web_mode == 6) { g_web_lookahead = web_lookahead_for(6); rewamp_set_lookahead_seconds(g_web_lookahead); }
+    if (g_web_mode == 100) { g_web_lookahead = web_layout_lookahead(); rewamp_set_lookahead_seconds(g_web_lookahead); }
 }
 
 // Arrêt du visualiseur (masqué): on rend l'avance demandée.
@@ -118,6 +162,15 @@ EMSCRIPTEN_KEEPALIVE void rewamp_web_viz_render(double t) {
         case 5:  rewamp_spectrum_render();   break;
         case 6:  rewamp_pianoviz_render();   break;
         case 0:  rewamp_viz_render();        break;
+        case 100:
+            rewamp_viz_render_layout();
+            {   // même suivi que les motifs seuls, sur la plus grande demande
+                const double want = web_layout_lookahead();
+                if (want - g_web_lookahead > 0.2 || g_web_lookahead - want > 0.2) {
+                    g_web_lookahead = want; rewamp_set_lookahead_seconds(want);
+                }
+            }
+            break;
         default: break;
     }
 }

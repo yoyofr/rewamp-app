@@ -7,6 +7,7 @@ import 'package:rewamp_audio/rewamp_audio.dart' show SubsongInfo, RewampAudio;
 import 'load_error.dart';
 import 'l10n.dart';
 import 'rewamp_db.dart';
+import 'song_tag_chips.dart';
 import 'scrolling_text.dart';
 import 'uade_info.dart';
 import 'library_identity.dart';
@@ -191,14 +192,18 @@ class _ContainerSubsongScreenState extends State<ContainerSubsongScreen> {
     final id = catalogueSongId(widget.result.songId);
     if (id != null) {
       RewampDb.getSongContext(id).then((c) {
-        if (mounted && c != null && c.subsongScores.isNotEmpty) {
-          setState(() => _scores = c.subsongScores);
-        }
+        if (!mounted || c == null) return;
+        setState(() {
+          _tags = c.tags;
+          if (c.subsongScores.isNotEmpty) _scores = c.subsongScores;
+        });
       });
     }
   }
 
   Map<int, SubsongScore> _scores = const {};
+  /// Tags du fichier (get_song_context): puces sous l'en-tête.
+  Map<String, List<String>> _tags = const {};
 
   /// « Ce fichier est-il À NOUS, sur le disque ? » — ce qui décide de la
   /// présence de « Re-télécharger » et « Supprimer le téléchargement ».
@@ -995,6 +1000,10 @@ class _ContainerSubsongScreenState extends State<ContainerSubsongScreen> {
               ),
             ],
           ),
+          if (_tags.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            SongTagChips(tags: _tags),
+          ],
           const SizedBox(height: 12),
           Row(
             children: [

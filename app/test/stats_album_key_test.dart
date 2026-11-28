@@ -23,17 +23,18 @@ void main() {
       id INTEGER PRIMARY KEY, file_path TEXT, entry_path TEXT,
       subsong_idx INTEGER, title TEXT, artist TEXT, meta_album TEXT,
       album_id TEXT, artwork_url TEXT, format_ext TEXT, duration_s REAL,
-      online_id TEXT, ext_key TEXT)''');
+      online_id TEXT, ext_key TEXT, platform_name TEXT, year INTEGER)''');
     await db.execute('''CREATE TABLE play_events (
       id INTEGER PRIMARY KEY, track_id INTEGER, played_at INTEGER,
       played_ms INTEGER, backend TEXT)''');
     await db.execute('''CREATE TABLE account_play_events (
       song_id TEXT, subsong_idx INTEGER, ext_key TEXT, played_at INTEGER,
-      played_ms INTEGER, backend TEXT)''');
+      played_ms INTEGER, backend TEXT, client TEXT)''');
     await db.execute('''CREATE TABLE account_track_meta (
       song_id TEXT, subsong_idx INTEGER, ext_key TEXT, title TEXT,
       album TEXT, album_id TEXT, artwork_url TEXT, artist TEXT,
-      collection TEXT, format_ext TEXT, duration_s REAL)''');
+      collection TEXT, format_ext TEXT, duration_s REAL, platform TEXT,
+      year INTEGER, podium INTEGER, groups TEXT)''');
   });
 
   tearDown(() => db.close());

@@ -10,7 +10,7 @@ self.__filename = new URL('dist/' + B.js, self.location.href).href;
 importScripts(self.__filename);
 importScripts('opfs-store.js');   // fichiers dépliés sur disque (OpfsStore)
 
-let M, api, queue = [], cur = -1, serial = '', wantPlay = false, ended = false, viz = null, vizCanvas = null, vizGl = 0, vizMode = 3;
+let M, api, queue = [], cur = -1, serial = '', wantPlay = false, ended = false, viz = null, vizCanvas = null, vizGl = 0, vizMode = 3, vizLayout = '';
 const vizStats = { ms: 0, n: 0 };
 const say = s => postMessage({ type: 'print', s });
 
@@ -65,6 +65,7 @@ async function boot() {
     probe: c('rewamp_probe_subsong_count', 'number', ['string']),
     probeIdx: c('rewamp_probe_subsong_index', 'number', ['number']),
     probeTitle: c('rewamp_probe_get_title', 'string', ['number']),
+    probeMs: c('rewamp_probe_get_duration_ms', 'number', ['number']),
     canPlay: c('rewamp_can_play', 'number', ['string']),
     extract: c('rewamp_extract_archive', 'number', ['string', 'string']),
     extractErr: c('rewamp_extract_last_error', 'string', []),
@@ -273,7 +274,7 @@ setInterval(() => {
   if (viz && vizAsleep && vizShouldRender()) { vizAsleep = false; vizFrame(); }   // la lecture reprend
   // projectM a changé de preset (tout seul ou à la main): la page en prépare un
   // de plus d'avance (presets à la demande) et met à jour le nom affiché.
-  if (viz && vizMode === 3) {
+  if (viz && (vizMode === 3 || /(^|,)3:/.test(vizLayout))) {
     const ps = M.ccall('rewamp_projectm_preset_serial', 'number', [], []);
     if (ps !== lastPresetSerial) { lastPresetSerial = ps; postMessage({ type: 'presetchange', serial: ps, name: M.ccall('rewamp_projectm_preset_name', 'string', [], []) || '', path: M.ccall('rewamp_projectm_preset_path', 'string', [], []) || '' }); }
   }
@@ -448,8 +449,8 @@ function subsongEntries(p, label) {
   if (n <= 1) return [{ p, t: label, idx: null }];
   const out = [];
   for (let k = 0; k < n; k++) {
-    const t = api.probeTitle(k), idx = api.probeIdx(k);
-    out.push({ p: p + '?subsong=' + idx, t: `${label} · ${t || '#' + (k + 1)}`, title: t || '', idx });
+    const t = api.probeTitle(k), idx = api.probeIdx(k), ms = api.probeMs(k);
+    out.push({ p: p + '?subsong=' + idx, t: `${label} · ${t || '#' + (k + 1)}`, title: t || '', idx, ms: ms > 0 ? ms : 0 });
   }
   return out;
 }
@@ -514,7 +515,9 @@ const ops = {
   },
   mute(mask) { M.ccall('rewamp_set_voice_mute_mask', null, ['number'], [BigInt.asIntN(64, BigInt(mask))]); wakeViz(); },
   // Sous-chansons d'un fichier: [{p, idx, title}] (une seule entrée, idx null, si aucune).
-  entries(path) { return subsongEntries(path, '').map(e => ({ p: e.p, idx: e.idx, title: e.title || '' })); },
+  // `ms` = durée que la SONDE connaît (0 sinon): table du fichier, ou mesure
+  // d'un morceau qui se tait seul (KSS) — le seuil « trop courtes » s'y lit.
+  entries(path) { return subsongEntries(path, '').map(e => ({ p: e.p, idx: e.idx, title: e.title || '', ms: e.ms || 0 })); },
   // Remplace la file ([{p, t, k}]) et lance l'entrée `start`.
   queue(entries, startAt = 0, play = true) { queue = entries.slice(); ended = false; start(startAt, play); },
   // Ajoute en fin; arme le suivant si on jouait la dernière.
@@ -617,11 +620,20 @@ const peers = (() => {
   return {
     hello() { bc?.postMessage({ type: 'hello', id: me, born }); },
     pong(n) { pong = Math.max(pong, n); },
+    retire,
   };
 })();
 
 const handlers = {
   ownerpong(m) { peers.pong(m.n); },
+  // La page s'en va (engine.js dispose): le moteur s'arrête LUI-MÊME — pipeline
+  // arrêté, pthreads JOINTS, puis fermeture. ⚠️ Un `terminate()` de la page le
+  // tuait avant qu'il ait joint ses fils (producteur, pompe de sortie), qui sont
+  // eux-mêmes des Workers: Safari les gardait vivants dans l'onglet, sans
+  // moteur pour les arrêter ni pour entendre le canal des orphelins. Après
+  // quelques rechargements: son en retard au départ et à la pause, visualiseurs
+  // décalés — jusqu'à la fermeture de l'onglet (macOS, 2026-11-21).
+  retire() { peers.retire(); },
   // Une requête peut rendre une promesse (extract: dépliage dans un Worker à part);
   // les autres répondent tout de suite, comme avant.
   call(m) {
@@ -677,12 +689,14 @@ const handlers = {
     vizGl = M.GL.registerContext(gl, { majorVersion: 2, minorVersion: 0, enableExtensionsByDefault: true });
     vizCanvas = m.canvas;
     M.ccall('rewamp_gl_web_set_context', null, ['number', 'number', 'number'], [vizGl, m.canvas.width, m.canvas.height]);
-    await handlers.vizmode({ mode: m.mode ?? 3 });
+    if (m.layout) await handlers.vizlayout({ spec: m.layout, mode: m.mode ?? 3 });
+    else await handlers.vizmode({ mode: m.mode ?? 3 });
     viz = m.canvas; vizFrame();
   },
   // Changer de visualiseur: les objets GL des autres survivent (init idempotente).
   // Les assets projectM (la moitié du poids) ne descendent qu'à son premier usage.
   async vizmode(m) {
+    vizLayout = '';
     if (!vizCanvas) { vizMode = m.mode; return; }
     if (m.mode === 3) await loadPack('projectm');
     const r = M.ccall('rewamp_web_viz_select', 'number', ['number', 'number', 'number'], [m.mode, vizCanvas.width, vizCanvas.height]);
@@ -692,6 +706,19 @@ const handlers = {
     wakeViz();
     postMessage({ type: 'vizmode', mode: m.mode,
       preset: m.mode === 3 ? M.ccall('rewamp_projectm_preset_name', 'string', [], []) : '' });
+  },
+  // Disposition: plusieurs visualiseurs dans le canvas (docs/viz_layout_plan.md).
+  // `spec` = "mode:zone,…" (numéros); vide ou absent = retour au mode seul.
+  async vizlayout(m) {
+    vizLayout = m.spec || '';
+    if (!vizLayout) return handlers.vizmode({ mode: m.mode ?? vizMode });
+    if (m.mode != null) vizMode = m.mode;          // la tuile active (preset, réveil)
+    if (!vizCanvas) return;
+    if (/(^|,)3:/.test(vizLayout)) await loadPack('projectm');
+    const r = M.ccall('rewamp_web_viz_layout', 'number', ['string', 'number', 'number'], [vizLayout, vizCanvas.width, vizCanvas.height]);
+    if (r !== 0) return say(`disposition ${vizLayout}: init ${r}`);
+    if (/(^|,)3:/.test(vizLayout)) postPreset();
+    wakeViz();
   },
   // Taille en pixels du canvas (celle de sa boîte × devicePixelRatio).
   vizsize(m) {
@@ -703,13 +730,14 @@ const handlers = {
     M.ccall('rewamp_gl_web_set_context', null, ['number', 'number', 'number'], [vizGl, m.w, m.h]);
     // projectM relit rewamp_gl_width/height à chaque image; les autres
     // renderers aussi, l'init idempotente recale ce qui dépend de la taille.
-    M.ccall('rewamp_web_viz_select', 'number', ['number', 'number', 'number'], [vizMode, m.w, m.h]);
+    if (vizLayout) M.ccall('rewamp_web_viz_layout', 'number', ['string', 'number', 'number'], [vizLayout, m.w, m.h]);
+    else M.ccall('rewamp_web_viz_select', 'number', ['number', 'number', 'number'], [vizMode, m.w, m.h]);
     wakeViz();
   },
   // Masquer arrête le rendu (et rend l'avance demandée au producteur);
   // afficher le relance, sans recréer le canvas.
   vizpause() { if (viz) { viz = null; M.ccall('rewamp_web_viz_idle', null, [], []); } },
-  vizresume() { if (!viz && vizCanvas) { viz = vizCanvas; vizAsleep = false; M.ccall('rewamp_viz_wake', null, [], []); handlers.vizmode({ mode: vizMode }); vizFrame(); } },
+  vizresume() { if (!viz && vizCanvas) { viz = vizCanvas; vizAsleep = false; M.ccall('rewamp_viz_wake', null, [], []); (vizLayout ? handlers.vizlayout({ spec: vizLayout }) : handlers.vizmode({ mode: vizMode })); vizFrame(); } },
   // Pochette en fond des visualiseurs (viz_selector_widget.dart, _uploadFrame):
   // RGBA décodé par la page; le C la COPIE (rewamp_viz_set_artwork), le tampon
   // wasm se libère aussitôt. Sans rgba: plus de pochette.

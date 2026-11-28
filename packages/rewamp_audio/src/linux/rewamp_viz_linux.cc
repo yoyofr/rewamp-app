@@ -120,6 +120,7 @@ static int viz_init_mode(int mode, int w, int h) {
         case 4:  return rewamp_patternviz_init(w, h);
         case 5:  return rewamp_spectrum_init(w, h);
         case 6:  return rewamp_pianoviz_init(w, h);
+        case 100: return rewamp_viz_layout_init(w, h);   // disposition
         default: return rewamp_viz_init(w, h);
     }
 }
@@ -157,6 +158,7 @@ static void viz_render_and_notify(void) {
         case 4:  rewamp_patternviz_render(); break;
         case 5:  rewamp_spectrum_render();   break;
         case 6:  rewamp_pianoviz_render();   break;
+        case 100: rewamp_viz_render_layout(); break;
         default: rewamp_viz_render();        break;
     }
     {   // l'appel entier du renderer (CPU + soumission GL + fence + relecture)
@@ -185,6 +187,10 @@ REWAMP_EXPORT void rewamp_noteviz_render_and_notify(void)    { viz_render_and_no
 REWAMP_EXPORT void rewamp_patternviz_render_and_notify(void) { viz_render_and_notify(); }
 REWAMP_EXPORT void rewamp_spectrum_render_and_notify(void)   { viz_render_and_notify(); }
 REWAMP_EXPORT void rewamp_pianoviz_render_and_notify(void)   { viz_render_and_notify(); }
+// Disposition (plusieurs visualiseurs dans la surface): mode 100, modes et
+// zones donnés AVANT par rewamp_viz_set_layout.
+REWAMP_EXPORT int64_t rewamp_viz_layout_register(int w, int h)    { return viz_register_common(100, w, h); }
+REWAMP_EXPORT void rewamp_viz_layout_render_and_notify(void)      { viz_render_and_notify(); }
 
 #ifdef REWAMP_WITH_PROJECTM
 REWAMP_EXPORT int64_t rewamp_projectm_register(int w, int h)  { return viz_register_common(3, w, h); }

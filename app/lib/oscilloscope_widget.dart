@@ -24,11 +24,16 @@ class OscilloscopeWidget extends StatefulWidget {
   /// the fixed [height].  The parent must provide bounded height constraints.
   final bool fillHeight;
 
+  /// Tuile d'une disposition (viz_gl_ownership.dart): l'hôte tient la texture
+  /// et le rendu, ce widget ne garde que réglages, gestes et habillages.
+  final bool hosted;
+
   const OscilloscopeWidget({
     super.key,
     required this.audio,
     this.height     = 160,
     this.fillHeight = false,
+      this.hosted = false,
   });
 
   @override
@@ -106,6 +111,13 @@ class _OscilloscopeWidgetState extends State<OscilloscopeWidget>
   }
 
   void _initGpu(Size physicalSize) {
+    if (widget.hosted) {
+      if (!mounted) return;
+      if (physicalSize != _gpuSize || _gpuTextureId < 0) {
+        setState(() { _gpuTextureId = kVizHostedTextureId; _gpuSize = physicalSize; });
+      }
+      return;
+    }
     if (!widget.audio.vizGpuAvailable || _gpuGaveUp) return;
     if (physicalSize == _gpuSize && _gpuTextureId >= 0) return;
     if (_gpuTextureId >= 0) {
@@ -138,7 +150,7 @@ class _OscilloscopeWidgetState extends State<OscilloscopeWidget>
   void _onTick(Duration _) {
     // Lecteur en pause et rien qui bouge: on ne redessine pas (voir
     // src/rewamp_viz_idle.h). Le réveil vient du `build` et des gestes.
-    if (!widget.audio.vizFrameDue) return;
+    if (!(!widget.hosted && widget.audio.vizFrameDue)) return;
     if (_gpuTextureId >= 0) {
       widget.audio.vizRenderAndNotify(); // renders + notifies Flutter via main thread
       return;
@@ -199,7 +211,7 @@ class _OscilloscopeWidgetState extends State<OscilloscopeWidget>
     // tearing it down here made the next one rebuild it from scratch (context,
     // buffers, shaders, Metal pipeline) — the delay after tapping a viz button.
     // VizSelectorWidget owns the teardown while it is on screen.
-    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector) {
+    if (_gpuTextureId >= 0 && !kVizGlOwnedBySelector && !widget.hosted) {
       widget.audio.vizUnregister();
     }
     if (_glReady) widget.audio.vizUninit();
@@ -219,6 +231,7 @@ class _OscilloscopeWidgetState extends State<OscilloscopeWidget>
     // devices. iOS/macOS keep the Flutter Texture path.
     if (!kIsWeb &&
         Platform.isAndroid &&
+        !widget.hosted &&
         widget.audio.vizGpuAvailable &&
         !kVizForceTextureOnAndroid) {
       return const RewampVizPlatformView(mode: 0);
@@ -236,7 +249,7 @@ class _OscilloscopeWidgetState extends State<OscilloscopeWidget>
           return SizedBox(
             width:  double.infinity,
             height: widget.fillHeight ? double.infinity : widget.height,
-            child: Texture(textureId: _gpuTextureId),
+            child: (widget.hosted ? kVizHostedFill : Texture(textureId: _gpuTextureId)),
           );
         }
         return sizedBox; // not yet ready

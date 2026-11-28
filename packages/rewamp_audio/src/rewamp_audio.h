@@ -213,6 +213,22 @@ REWAMP_EXPORT int rewamp_can_play(const char* path);
  * after the game, not the tune). See rewamp_loaded_files.h. */
 REWAMP_EXPORT const char* rewamp_loaded_files_json(void);
 
+/* The files the CURRENT decode asked for and did NOT find, as full paths
+ * `["/dir/smpl.name", …]`. Lets the app fetch a companion a partially staged
+ * folder lacks (Android linked folders) and load again. See
+ * rewamp_loaded_files.h. */
+REWAMP_EXPORT const char* rewamp_missed_files_json(void);
+
+/* Android only (src/android/rewamp_vfs_android.cpp): engine file access inside
+ * a SAF linked root is served from the tree through JNI instead of a copy.
+ * `dir` is the root's staging dir; uri NULL or "" unregisters it. */
+REWAMP_EXPORT void rewamp_vfs_set_root(const char* dir, const char* uri);
+REWAMP_EXPORT int  rewamp_vfs_available(void);
+
+/* Diagnostics on stderr (one line per track: why a boundary did or did not
+ * crossfade). Off by default; the app turns it on in DEBUG builds only. */
+REWAMP_EXPORT void rewamp_set_diag_logs(int on);
+
 /* Returns the number of subsongs in a multi-track file (e.g. RSN/NSF/GBS)
  * without loading it for playback.  Returns 1 for single-track formats,
  * 0 if the file cannot be probed or the format is unrecognised.
@@ -587,6 +603,19 @@ REWAMP_EXPORT void    rewamp_spectrum_render_and_notify(void);
 REWAMP_EXPORT void    rewamp_pianoviz_render_and_notify(void);
 REWAMP_EXPORT void    rewamp_projectm_render_and_notify(void);
 REWAMP_EXPORT void    rewamp_viz_unregister(void);
+
+/* Layout: 1 to 4 visualizers composed in the one surface (docs/viz_layout_plan.md).
+ * modes: plugin mode numbers (0 stereo, 1 voices, 2 notes, 3 projectM,
+ * 4 patterns, 5 spectrum, 6 piano); zones: 0 full, 1/2 left/right,
+ * 3/4 bottom/top, 5-8 quarters (bottom-left, bottom-right, top-left, top-right).
+ * set_layout THEN layout_register (inits every mode + the texture), then
+ * layout_render_and_notify each frame. */
+REWAMP_EXPORT void    rewamp_viz_set_layout(const int* modes, const int* zones, int n);
+REWAMP_EXPORT int     rewamp_viz_layout_count(void);
+REWAMP_EXPORT int     rewamp_viz_layout_init(int width, int height);
+REWAMP_EXPORT void    rewamp_viz_render_layout(void);
+REWAMP_EXPORT int64_t rewamp_viz_layout_register(int width, int height);
+REWAMP_EXPORT void    rewamp_viz_layout_render_and_notify(void);
 
 /* Artwork background for GL visualizers.
  * rgba    : RGBA8 pixels (w×h×4 bytes), copied internally — caller may free.

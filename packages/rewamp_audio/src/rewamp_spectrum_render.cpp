@@ -589,10 +589,9 @@ REWAMP_EXPORT void rewamp_spectrum_render(void)
         }
     }
 
-    const int W = rewamp_gl_width();
-    const int H = rewamp_gl_height();
-    glBindFramebuffer(GL_FRAMEBUFFER, rewamp_gl_get_fbo());
-    glViewport(0, 0, W, H);
+    const int W = rewamp_gl_view_width();
+    const int H = rewamp_gl_view_height();
+    rewamp_gl_bind_target();
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     glEnable(GL_BLEND);
@@ -651,7 +650,7 @@ REWAMP_EXPORT void rewamp_spectrum_render(void)
 #ifdef __ANDROID__
         rewamp_gl_force_opaque();
 #endif
-        rewamp_gl_flush();
+        rewamp_gl_present();
         return;
     }
 
@@ -688,7 +687,7 @@ REWAMP_EXPORT void rewamp_spectrum_render(void)
 #ifdef __ANDROID__
         rewamp_gl_force_opaque();
 #endif
-        rewamp_gl_flush();
+        rewamp_gl_present();
         return;
     }
 
@@ -776,7 +775,7 @@ REWAMP_EXPORT void rewamp_spectrum_render(void)
 #ifdef __ANDROID__
     rewamp_gl_force_opaque();
 #endif
-    rewamp_gl_flush();
+    rewamp_gl_present();
 }
 
 REWAMP_EXPORT void rewamp_spectrum_uninit(void)

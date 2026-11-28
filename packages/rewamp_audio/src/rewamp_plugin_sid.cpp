@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <vector>
 
 /* residfp resamples the ~985 kHz C64 clock to whatever rate we ask (SINC) —
  * ask for the RING's rate (44100) directly rather than paying a second,
@@ -55,6 +56,23 @@
  * libs. On this reSIDfp, setFilterCurve is a 0..1 position and the DAC model
  * asserts from ~0.88 up (verified empirically) — the modern player's auto mode
  * is rangeMap-only, same as here. */
+// libsidplayfp's own loader reads with std::ifstream, whose fopen lives in
+// libc++ and escapes the Android SAF read layer (src/android/
+// rewamp_vfs_android.cpp). Same job through stdio — also for the second file
+// of a MUS/STR pair, which the library asks this loader for.
+static void sid_load_file(const char* fileName, std::vector<uint8_t>& buf) {
+    buf.clear();
+    FILE* f = fopen(fileName, "rb");
+    if (!f) return;  // empty buffer = unloadable; the library reports it
+    uint8_t chunk[16384];
+    size_t n;
+    while ((n = fread(chunk, 1, sizeof(chunk), f)) > 0) {
+        if (buf.size() + n > (64u << 20)) { buf.clear(); break; }
+        buf.insert(buf.end(), chunk, chunk + n);
+    }
+    fclose(f);
+}
+
 static double sid_recommended_range(const char* author) {
     if (!author || !author[0]) return -1.0;
     for (int i = 0; i < kSidFilterRangeMapCount; i++) {
@@ -257,7 +275,7 @@ static RewampDecoder* sid_open(const char* path, RewampAudioFormat* outFormat) {
     }
 
     // Load tune.
-    dec->tune = new SidTune(cleanPath);
+    dec->tune = new SidTune(sid_load_file, cleanPath);
     if (!dec->tune->getStatus()) {
         delete dec->tune;
         delete dec->builder;
@@ -626,7 +644,7 @@ extern "C" int rewamp_sid_probe_subsong_count(const char* path) {
     char* q = strrchr(cleanPath, '?');
     if (q) *q = '\0';
 
-    SidTune tune(cleanPath);
+    SidTune tune(sid_load_file, cleanPath);
     if (!tune.getStatus()) return 1;
     const SidTuneInfo* ti = tune.getInfo();
     if (!ti) return 1;
@@ -648,7 +666,7 @@ extern "C" const char* rewamp_sid_md5(const char* path) {
     char* q = strrchr(cleanPath, '?');
     if (q) *q = '\0';
 
-    SidTune tune(cleanPath);
+    SidTune tune(sid_load_file, cleanPath);
     if (!tune.getStatus()) return md5buf;
 
     const char* result = tune.createMD5New(md5buf);

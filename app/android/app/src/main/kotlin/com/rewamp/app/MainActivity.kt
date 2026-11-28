@@ -207,6 +207,17 @@ class MainActivity : AudioServiceActivity() {
                 result.success(null)
             }
 
+        // Noms de pays dans la langue de l'app (lib/country_names.dart): Dart
+        // n'a pas de table localisée, le système si. `all` → {code ISO: nom}.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rewamp/country_names")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "all") { result.notImplemented(); return@setMethodCallHandler }
+                val loc = java.util.Locale.forLanguageTag(call.argument<String>("lang") ?: "en")
+                result.success(java.util.Locale.getISOCountries().associateWith {
+                    @Suppress("DEPRECATION") java.util.Locale("", it).getDisplayCountry(loc)
+                })
+            }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rewamp/device")
             .setMethodCallHandler { call, result ->
                 if (call.method == "isTv") result.success(isTv) else result.notImplemented()

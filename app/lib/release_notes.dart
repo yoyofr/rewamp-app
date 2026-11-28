@@ -55,9 +55,15 @@ import 'user_settings.dart';
 /// avec… », moteurs neufs et mis à jour, minuteur de sommeil, bureau,
 /// artistes synchronisés, appui long), puis les finitions (compositeurs,
 /// notes et vidéos d'album, hindi, boucle infinie, visualiseurs), les corrections en dernier.
-const kReleaseNotesVersion = 11;
+///
+/// **12 = 1.2** (`1.2.0+23`, 2026-11-28). La 1.1 a été PUBLIÉE partout (le
+/// 2026-11-18), ses vingt puces sont vues et RETIRÉES. Onze puces, ce qui
+/// est arrivé depuis: blind test, visualiseurs en tuiles, statistiques,
+/// En direct, reprise de session, The Mod Archive, artistes, effets d'intro,
+/// puis les gains (dossiers liés, enchaînements) et les corrections.
+const kReleaseNotesVersion = 12;
 
-const kReleaseNotesLabel = '1.1';
+const kReleaseNotesLabel = '1.2';
 
 /// Les points de la note, dans l'ordre d'affichage. Une note SYNTHÉTIQUE: ce
 /// que l'utilisateur verra changer, pas le journal des commits. Le dernier
@@ -65,26 +71,17 @@ const kReleaseNotesLabel = '1.1';
 /// délibérément en dernier et signalé, c'est la seule ligne qui demande
 /// quelque chose au lecteur plutôt que de lui annoncer un gain.
 List<String> releaseNotesBullets(AppLocalizations l10n) => [
-      l10n.releaseNotesV11Autoplay,
-      l10n.releaseNotesV11LinkedFolders,
-      l10n.releaseNotesV11AndroidTv,
-      l10n.releaseNotesV11CarPlay,
-      l10n.releaseNotesV11PlayWith,
-      l10n.releaseNotesV11NewEngines,
-      l10n.releaseNotesV11EngineUpdates,
-      l10n.releaseNotesV11Sleep,
-      l10n.releaseNotesV11Network,
-      l10n.releaseNotesV11Desktop,
-      l10n.releaseNotesV11ArtistSync,
-      l10n.releaseNotesV11PlayNext,
-      l10n.releaseNotesV11Composers,
-      l10n.releaseNotesV11ArtistFilter,
-      l10n.releaseNotesV11AlbumNotes,
-      l10n.releaseNotesV11Hindi,
-      l10n.releaseNotesV11Loops,
-      l10n.releaseNotesV11Visualizers,
-      l10n.releaseNotesV11ChpPatterns,
-      l10n.releaseNotesV11Fixes,
+      l10n.releaseNotesV12BlindTest,
+      l10n.releaseNotesV12VizLayout,
+      l10n.releaseNotesV12Stats,
+      l10n.releaseNotesV12Live,
+      l10n.releaseNotesV12Resume,
+      l10n.releaseNotesV12ModArchive,
+      l10n.releaseNotesV12Artists,
+      l10n.releaseNotesV12Intro,
+      l10n.releaseNotesV12LinkedFolders,
+      l10n.releaseNotesV12Transitions,
+      l10n.releaseNotesV12Fixes,
     ];
 
 /// L'écran lui-même: fond du splash, logo réduit, la note, un bouton.

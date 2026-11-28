@@ -48,6 +48,7 @@ add_library(rewamp_audio SHARED
   ${REWAMP_CORE_SOURCES}
   "${REWAMP_ANDROID_SRC}/rewamp_gl_android.cpp"
   "${REWAMP_ANDROID_SRC}/rewamp_viz_android.cpp"
+  "${REWAMP_ANDROID_SRC}/rewamp_vfs_android.cpp"
 )
 
 rewamp_configure_decoders(rewamp_audio)
@@ -56,6 +57,15 @@ rewamp_configure_decoders(rewamp_audio)
 # Both are the same upstream minimp3 (identical decode), so let the linker keep
 # the first definition rather than erroring.
 target_link_options(rewamp_audio PRIVATE "-Wl,--allow-multiple-definition")
+
+# Files inside SAF linked folders are read in place, without a copy: every
+# libc file-access call from this .so goes through src/android/
+# rewamp_vfs_android.cpp first (__wrap_*), which serves paths under a
+# registered root through JNI. No vendored source changes; C++ streams are not
+# covered (their fopen lives in libc++_shared.so).
+foreach(_fn fopen fopen64 stat lstat stat64 lstat64 access opendir readdir readdir64 closedir rewinddir telldir seekdir dirfd)
+  target_link_options(rewamp_audio PRIVATE "-Wl,--wrap=${_fn}")
+endforeach()
 
 # GLES flag: selects "#version 300 es" preamble in rewamp_viz_render.cpp
 target_compile_definitions(rewamp_audio PRIVATE REWAMP_GL_GLES=1)
