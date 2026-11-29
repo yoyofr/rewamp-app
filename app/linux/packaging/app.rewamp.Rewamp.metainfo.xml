@@ -24,7 +24,7 @@
       hardware, a .mod through a real Amiga Paula mixer. What you hear is the
       chip doing the work, exactly as it did on the original hardware.
     </p>
-    <p>More than 35 audio engines cover over 1,200 file extensions:</p>
+    <p>50 audio engines cover over 1,200 file extensions:</p>
     <ul>
       <li>Tracker modules — MOD, XM, S3M, IT, MPTM, and dozens of older Amiga and PC formats</li>
       <li>Amiga — 300+ custom-player formats through a full 68k emulator (TFMX, Hippel, Future Composer, David Whittaker…)</li>
@@ -138,6 +138,15 @@
   </screenshots>
 
   <releases>
+    <release version="1.2.1" date="2026-11-29">
+      <description>
+        <ul>
+          <li>Flatpak: narrower permissions — read-only access to your files, writing only in Documents/Rewamp</li>
+          <li>Drag and drop and “Open with” keep a tune's companion files (TFMX, minipsf…)</li>
+          <li>Track-change notifications through the desktop portal</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.2.0" date="2026-11-28">
       <description>
         <ul>

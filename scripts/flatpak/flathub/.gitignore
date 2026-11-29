@@ -1,0 +1,11 @@
+# Sorties de flatpak-flutter et de flatpak-builder. Le manifeste HORS LIGNE et
+# `generated/` partent dans le dépôt Flathub (flathub/app.rewamp.Rewamp), pas
+# ici: seules les ENTRÉES (flatpak-flutter.yml, foreign.json) sont suivies.
+/app.rewamp.Rewamp.yml
+/generated/
+/build/
+/repo/
+/.flatpak-builder/
+/modules/
+/sources/
+/patches/

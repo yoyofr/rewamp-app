@@ -311,18 +311,18 @@ apart from the engines and libraries it bundles. Recomputed at every snapshot.
 
                     Rewamp      Bundled        Total
 C                   12,766    1,902,570    1,915,336
-C/C++ Header         2,242    1,423,249    1,425,491
-C++                 24,744    1,051,494    1,076,238
-Dart               111,317            0      111,317
+C/C++ Header         2,247    1,423,249    1,425,496
+C++                 24,840    1,051,494    1,076,334
+Dart               111,568            0      111,568
 Assembly                 0       36,627       36,627
 Objective-C++          775        3,044        3,819
 Swift                1,894            0        1,894
 GLSL                   837          989        1,826
 Kotlin                 825            0          825
 Objective-C             26            0           26
-Others              10,732      264,608      275,340
+Others              10,762      264,608      275,370
 
-TOTAL              166,158    4,682,581    4,848,739
+TOTAL              166,540    4,682,581    4,849,121
 ```
 <!-- CODE STATS END -->
 

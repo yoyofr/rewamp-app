@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dbus/dbus.dart';
 import 'package:flutter/foundation.dart';
 
@@ -32,4 +34,23 @@ Future<bool> linuxSecretServiceAvailable() async {
       await client?.close();
     } catch (_) {}
   }
+}
+
+/// Can `flutter_secure_storage` be called on Linux without risking the crash
+/// described above?
+///
+/// Inside a FLATPAK the answer does not depend on the Secret Service: without
+/// `--talk-name=org.freedesktop.secrets` (refused by the Flathub review,
+/// 2026-11-29) libsecret's Simple API, which `flutter_secure_storage_linux`
+/// 3.x uses, stores into its FILE backend, encrypted with a key handed out by
+/// the Secret PORTAL (`org.freedesktop.portal.Secret`); the plugin detects the
+/// sandbox itself (`isSandboxedContainer`, `/.flatpak-info`) and skips its
+/// Secret Service warm-up. A failure there (no portal backend) comes back as a
+/// PlatformException — catchable since the runner links `libgcc_s` first
+/// (`app/linux/runner/CMakeLists.txt`; `REWAMP_SELFTEST_EH=1` checks it) — and
+/// `UserSettings` falls back to the token file.
+/// Outside a sandbox, the bus check above still decides.
+Future<bool> linuxSecureStorageUsable() async {
+  if (File('/.flatpak-info').existsSync()) return true;
+  return linuxSecretServiceAvailable();
 }

@@ -51,6 +51,7 @@ import 'mini_window_player.dart';
 import 'download_banner.dart';
 import 'local_ops.dart' show LocalOpsBanner;
 import 'download_cancel.dart';
+import 'document_portal.dart';
 import 'download_manager.dart';
 import 'download_queue_screen.dart';
 import 'play_start.dart';
@@ -1819,6 +1820,11 @@ class _AppShellState extends State<AppShell>
       bool askSheet = false,
       bool preset = false}) async {
     if (pathsIn.isEmpty || !mounted) return;
+    // Sous flatpak, un chemin du portail Documents ne montre QUE le fichier
+    // choisi: on reprend le vrai chemin, lisible, pour que les compagnons
+    // (TFMX smpl.*, .psflib…) soient trouvés. Sans effet ailleurs.
+    pathsIn = await resolvePortalPaths(pathsIn);
+    if (!mounted) return;
     // Banques FM (.wopl / .wopn): pas de la musique — importées et choisies
     // pour leur moteur, jamais dans la file. Ici, l'entonnoir de TOUTES les
     // ouvertures (dépôt, double-clic, « Ouvrir avec », ligne de commande,

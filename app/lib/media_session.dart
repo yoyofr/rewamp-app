@@ -64,9 +64,13 @@ Future<void> initMediaSession(PlayerController c, {bool armAppleCommands = true}
         // affichée par le bureau. Le nom du canal vaut « Playback » — c'est
         // ce qu'Android montre dans ses réglages, on n'y touche pas — donc
         // GNOME aurait présenté le lecteur comme « Playback ». D'où « Rewamp »
-        // sur Linux seulement. Le channelId, lui, ne change pas: le manifeste
-        // flatpak autorise précisément ce nom.
-        androidNotificationChannelId: 'com.rewamp.app.audio',
+        // sur Linux seulement. Et le channelId y vaut l'APP ID flatpak: le bac
+        // à sable accorde d'office `org.mpris.MediaPlayer2.<app id>.*`, donc
+        // le manifeste n'a plus à demander de `--own-name` (revue Flathub,
+        // 2026-11-29). Android garde le sien: c'est l'id de son canal de
+        // notification, déjà créé chez chaque utilisateur.
+        androidNotificationChannelId:
+            Platform.isLinux ? 'app.rewamp.Rewamp' : 'com.rewamp.app.audio',
         androidNotificationChannelName:
             Platform.isLinux ? 'Rewamp' : 'Playback',
         androidNotificationOngoing: true,

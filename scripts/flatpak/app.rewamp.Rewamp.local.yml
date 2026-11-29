@@ -32,28 +32,21 @@ finish-args:
   # Catalogue en ligne, téléchargements, compte.
   - --share=network
 
-  # flutter_secure_storage_linux = libsecret ⇒ le service de secrets D-Bus.
-  - --talk-name=org.freedesktop.secrets
-
-  # MPRIS (lecteur du menu du haut de GNOME, touches multimédia). ⚠️ Le nom
-  # n'est PAS dérivé de l'app id: audio_service_mpris le forme depuis
-  # androidNotificationChannelId, suivi du pid — d'où le joker.
-  - --own-name=org.mpris.MediaPlayer2.com.rewamp.app.audio.*
-
-  # Notifications de changement de piste (réglage, désactivé par défaut).
-  - --talk-name=org.freedesktop.Notifications
-
-  # Fichiers de l'utilisateur: le dossier personnel, et les disques externes
-  # en LECTURE SEULE. Même jeu que mpz (org.mpz_player.mpz, lecteur par
-  # dossiers sur Flathub); VLC va jusqu'à --filesystem=host. Le portail ne
-  # suffit pas à un lecteur de formats MULTI-FICHIERS: il ne donne que le
-  # fichier choisi, or le moteur va chercher les compagnons PAR NOM à côté du
-  # morceau (TFMX mdat/smpl, minipsf + .psflib, banques UADE, .pdx, M3U), et
-  # le glisser-déposer, « Ouvrir avec » et la ligne de commande livrent un
-  # chemin hôte brut que le portail n'a jamais vu. `home` en écriture parce
-  # que l'app range ses téléchargements et ses imports dans
-  # ~/Documents/Rewamp (storage_roots.dart).
-  - --filesystem=home
+  # Permissions revues par Flathub le 2026-11-29 (flathub/flathub#11417):
+  # - pas de org.freedesktop.secrets: le jeton du compte tombe dans le fichier
+  #   0600 du dossier de données de l'app (token_file.dart);
+  # - MPRIS: le nom vient de l'app id (media_session.dart), que le bac à sable
+  #   accorde d'office — pas de --own-name;
+  # - notifications par le PORTAIL (linux_notifications.dart), pas de
+  #   --talk-name;
+  # - tout en LECTURE seule, sauf ~/Documents/Rewamp (téléchargements et
+  #   imports, storage_roots.dart). Lecture du dossier personnel et des disques
+  #   parce que les formats MULTI-FICHIERS cherchent leurs compagnons PAR NOM à
+  #   côté du morceau (TFMX mdat/smpl, minipsf + .psflib, banques UADE, .pdx),
+  #   ce que le portail de fichiers, qui ne donne que le fichier choisi, ne
+  #   couvre pas.
+  - --filesystem=home:ro
+  - --filesystem=xdg-documents/Rewamp:create
   - --filesystem=/mnt:ro
   - --filesystem=/media:ro
   - --filesystem=/run/media:ro
@@ -88,8 +81,12 @@ modules:
         path: ../../app/linux/packaging
         dest: .
 
-      # Le binaire garde son RPATH $ORIGIN/lib : il doit rester À CÔTÉ de son
-      # lib/, donc il vit dans /app/rewamp/ et /app/bin/rewamp n'est qu'un relais.
+      # Le binaire garde son RPATH $ORIGIN/lib et reste À CÔTÉ de son lib/;
+      # /app/bin/rewamp n'est qu'un relais. Un LIEN conviendrait aussi:
+      # $ORIGIN (glibc, _dl_get_origin), les données de Flutter
+      # (fl_dart_project.cc) et notre runner se résolvent tous par
+      # /proc/self/exe, le VRAI chemin, lien résolu — c'est ce que fait le
+      # manifeste Flathub (flathub/flatpak-flutter.yml).
       - type: script
         dest-filename: rewamp.sh
         commands:

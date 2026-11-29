@@ -162,6 +162,15 @@ class ArtworkCache {
       if (priority) unawaited(revalidate(url, existing));
       return existing;
     }
+    // Le repli de _startDownload: une pochette VOISINE qui n'a pas pu
+    // s'écrire (dossier en lecture seule) vit dans le cache.
+    if (localFilePath != null) {
+      final cached = await _cachePathFor(url);
+      if (cached != targetPath && File(cached).existsSync()) {
+        _paths[url] = cached;
+        return cached;
+      }
+    }
 
     // Start download (deduplicated).
     //
@@ -649,12 +658,26 @@ class ArtworkCache {
       final res =
           await http.get(Uri.parse(url)).timeout(const Duration(seconds: 30));
       if (res.statusCode == 200) {
-        final file = File(targetPath);
-        await file.parent.create(recursive: true);
-        await file.writeAsBytes(res.bodyBytes);
-        await _writeSrc(targetPath, url);
-        _forgetListings(p.dirname(targetPath));   // le dossier vient de changer
-        _paths[url] = targetPath;
+        try {
+          final file = File(targetPath);
+          await file.parent.create(recursive: true);
+          await file.writeAsBytes(res.bodyBytes);
+          await _writeSrc(targetPath, url);
+          _forgetListings(p.dirname(targetPath));   // le dossier vient de changer
+          _paths[url] = targetPath;
+        } on FileSystemException {
+          // Le dossier du MORCEAU n'accepte pas d'écriture: dossier lié en
+          // lecture seule (flatpak: `home:ro` depuis la revue Flathub du
+          // 2026-11-29), disque monté `ro`. Sans repli, l'erreur était avalée
+          // et la pochette ne s'affichait jamais. Le cache de l'app, clé =
+          // url (pas de `.src` à tenir: l'url EST le nom); getPath l'y cherche.
+          final cached = await _cachePathFor(url);
+          if (cached == targetPath) rethrow;
+          final file = File(cached);
+          await file.parent.create(recursive: true);
+          await file.writeAsBytes(res.bodyBytes);
+          _paths[url] = cached;
+        }
       }
     } catch (_) {
       // leave absent → retried on next getPath call
@@ -707,9 +730,14 @@ class ArtworkCache {
     // "won" that filename and every other album sharing the same segment served
     // its image forever after (e.g. 3 unrelated albums all ending in
     // "/cover.jpg" served one album's cover). Hash the whole URL instead.
+    return _cachePathFor(url);
+  }
+
+  /// La place de [url] dans le cache de l'app (clé = url ENTIÈRE hachée).
+  Future<String> _cachePathFor(String url) async {
     final cacheDir = await getApplicationCacheDirectory();
     final digest   = sha1.convert(utf8.encode(url)).toString();
-    return p.join(cacheDir.path, 'artwork', '$digest.$ext');
+    return p.join(cacheDir.path, 'artwork', '$digest.${_extFromUrl(url)}');
   }
 
   /// Scans [dir] for `<basename>.<ext>` across all supported image extensions.

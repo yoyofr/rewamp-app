@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "../../native_cli/rewamp_cli.h"
+#include "drop_host_paths.h"
 
 #ifndef FLUTTER_VERSION
 #define FLUTTER_VERSION ""
@@ -315,6 +316,10 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+
+  // APRÈS fl_register_plugins: reprend le dépôt de desktop_drop sous flatpak
+  // pour livrer le VRAI chemin des fichiers (voir drop_host_paths.cc).
+  rewamp_prefer_host_paths_on_drop(GTK_WIDGET(view));
 
   // APRÈS fl_register_plugins: window_manager vient de retirer le gestionnaire
   // de fermeture de FlView (voir window_delete_cb).

@@ -16,6 +16,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart' as fp;
 import 'package:file_selector/file_selector.dart' as fs;
+import 'document_portal.dart';
 import 'picker_memory.dart';
 import 'package:flutter/services.dart';
 
@@ -42,8 +43,10 @@ Future<T?> withPickedFolder<T>(Future<T> Function(String path) action,
         ? await fp.FilePicker.getDirectoryPath()
         : await fs.getDirectoryPath(initialDirectory: await PickerMemory.startDir(slot));
     if (dir == null || dir.isEmpty) return null;
-    await PickerMemory.rememberFolder(slot, dir);
-    return action(dir);
+    // Flatpak: le vrai chemin plutôt que celui du portail Documents.
+    final real = await resolvePortalPath(dir);
+    await PickerMemory.rememberFolder(slot, real);
+    return action(real);
   }
   String? path;
   try {

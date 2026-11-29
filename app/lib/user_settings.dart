@@ -1899,8 +1899,9 @@ class UserSettings extends ChangeNotifier {
     // under Flutter 3.50 its libsecret error KILLS the process instead of
     // throwing a PlatformException (see linux_secret_service.dart). The
     // fallbacks below (token file, clear-text id) are the ones a failed read
-    // already led to.
-    if (Platform.isLinux && !await linuxSecretServiceAvailable()) {
+    // already led to. Under flatpak the plugin goes through the Secret
+    // PORTAL instead, so it is called (linuxSecureStorageUsable).
+    if (Platform.isLinux && !await linuxSecureStorageUsable()) {
       debugPrint('[UserSettings] no Secret Service on the session bus — '
           'secure storage skipped');
       _secureOk = false;

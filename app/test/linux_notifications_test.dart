@@ -38,4 +38,40 @@ void main() {
         .map((k) => (k as DBusString).value);
     expect(hints, isNot(contains('image-path')));
   });
+
+  group('portail (flatpak)', () {
+    Map<String, DBusValue> dict(List<DBusValue> a) => (a[1] as DBusDict)
+        .children
+        .map((k, v) => MapEntry((k as DBusString).value, (v as DBusVariant).value));
+
+    test('signature sa{sv}, id FIXE: la piste suivante remplace', () {
+      final a = LinuxTrackNotifier.portalArgs(title: 't', body: 'b');
+      expect(a.map((v) => v.signature.value).join(), 'sa{sv}');
+      expect((a[0] as DBusString).value, 'track');
+    });
+
+    test('corps BRUT (le portail n\'a pas de balisage)', () {
+      final d = dict(LinuxTrackNotifier.portalArgs(title: 't', body: 'Tom & Jerry'));
+      expect((d['body'] as DBusString).value, 'Tom & Jerry');
+    });
+
+    test('pochette en octets, sinon l\'icône du thème', () {
+      final withArt = dict(LinuxTrackNotifier.portalArgs(
+          title: 't', body: 'b', iconBytes: [1, 2, 3]))['icon'] as DBusStruct;
+      expect(withArt.signature.value, '(sv)');
+      expect((withArt.children[0] as DBusString).value, 'bytes');
+      final themed = dict(LinuxTrackNotifier.portalArgs(title: 't', body: 'b'))['icon']
+          as DBusStruct;
+      expect((themed.children[0] as DBusString).value, 'themed');
+    });
+
+    test('transient seulement à partir du portail v2', () {
+      expect(dict(LinuxTrackNotifier.portalArgs(title: 't', body: 'b')),
+          isNot(contains('display-hint')));
+      final d = dict(LinuxTrackNotifier.portalArgs(
+          title: 't', body: 'b', portalVersion: 2));
+      expect((d['display-hint'] as DBusArray).children.single,
+          const DBusString('transient'));
+    });
+  });
 }

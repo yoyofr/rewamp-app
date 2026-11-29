@@ -21,6 +21,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'document_portal.dart';
+
 enum PickerSlot { music, presets, mt32Roms, soundfont, backup, fmBanks }
 
 class PickerMemory {
@@ -106,7 +108,8 @@ Future<List<String>> pickAnyFilePaths(PickerSlot slot,
     {Future<String?> Function()? mobileStartDir}) async {
   if (PickerMemory.isDesktop) {
     final files = await fs.openFiles(initialDirectory: await PickerMemory.startDir(slot));
-    return [for (final f in files) f.path];
+    // Flatpak: le vrai chemin plutôt que celui du portail Documents.
+    return resolvePortalPaths([for (final f in files) f.path]);
   }
   // file_picker 12: `pickFiles` est STATIQUE, rend directement la liste des
   // fichiers (une annulation rend une liste VIDE et non null) et sélectionne
