@@ -1384,11 +1384,14 @@ function(rewamp_add_wonderswan target)
   endif()
   file(GLOB_RECURSE WS_SOURCES "${WS_ROOT}/*.c")
   add_library(rewamp_wonderswan STATIC ${WS_SOURCES})
-  # Web: le clang d'Emscripten fait une ERREUR de `gfx.c` passant un uint32_t*
-  # à wsScanline(uint16 *) (vidéo, jamais appelée par le lecteur). Les sources
-  # wswan/ restent identiques à l'amont (patches/wonderswan/README.md): on
-  # rétrograde l'erreur en avertissement plutôt que d'éditer le fichier.
-  if(EMSCRIPTEN)
+  # Un clang RÉCENT fait une ERREUR de `gfx.c` passant un uint32_t* à
+  # wsScanline(uint16 *) (vidéo, jamais appelée par le lecteur): celui
+  # d'Emscripten d'abord, puis LLVM 23 (flatpak GNOME 51, 2026-11-29; LLVM 20
+  # n'en faisait qu'un avertissement), comme gcc 14. Les sources wswan/
+  # restent identiques à l'amont (patches/wonderswan/README.md): on rétrograde
+  # l'erreur en avertissement plutôt que d'éditer le fichier. MSVC ne connaît
+  # pas l'option.
+  if(EMSCRIPTEN OR CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
     target_compile_options(rewamp_wonderswan PRIVATE -Wno-error=incompatible-pointer-types)
   endif()
   set_target_properties(rewamp_wonderswan PROPERTIES POSITION_INDEPENDENT_CODE ON)
