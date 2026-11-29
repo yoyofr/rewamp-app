@@ -87,4 +87,27 @@ void main() {
     await mk('cover.png');
     expect(await ArtworkCache.instance.findLocalArtwork(audio), own);
   });
+
+  test("un dossier FOURRE-TOUT (Téléchargements) n'a pas de pochette commune",
+      () async {
+    // Cas réel (flatpak, 2026-11-29): `mdat.turricanintro` + son `smpl` dans
+    // ~/Downloads, à côté de « Pasted image.png » et de fichiers sans rapport.
+    final audio = await mk('mdat.turricanintro');
+    await mk('smpl.turricanintro');
+    await mk('Pasted image.png');
+    await mk('ubuntu-24.04.iso');
+    expect(await ArtworkCache.instance.findLocalArtwork(audio), isNull);
+  });
+
+  test('un dossier de musique garde son image unique, compagnons compris',
+      () async {
+    final audio = await mk('mdat.turricanintro');
+    await mk('smpl.turricanintro');
+    await mk('track01.minipsf');
+    await mk('game.psflib');
+    await mk('pack.zip');
+    await mk('.DS_Store');
+    final art = await mk('scan.png');
+    expect(await ArtworkCache.instance.findLocalArtwork(audio), art);
+  });
 }

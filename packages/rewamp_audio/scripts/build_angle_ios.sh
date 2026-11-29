@@ -2,7 +2,12 @@
 # Builds ANGLE (OpenGL ES 3.0 -> Metal) as STATIC libraries for iOS — device
 # (arm64) and simulator (arm64, plus x86_64 with REWAMP_ANGLE_SIM_X64=1) — and
 # packs them into ios/Libs/angle/ANGLE.xcframework, carrying the rewamp
-# GL_EXT_shader_framebuffer_fetch patch (the same one the macOS build uses).
+# GL_EXT_shader_framebuffer_fetch patch (the same one the macOS build uses) and
+# an iOS-only one: ES 3.0 from Apple GPU family 3 (A9/A10 — iPhone 6s/SE/7,
+# iPad 5th-7th gen), where upstream asks family 4 and the GL visualizers then
+# get no context at all (0002-metal-ios-es3-gpu-family-3.patch). That one only
+# changes the iOS branch of the test, so leaving it applied in the checkout
+# shared with build_angle_macos.sh changes nothing for macOS.
 #
 # Output: ios/Libs/angle/ANGLE.xcframework  (consumed by ios/rewamp_audio.podspec)
 #         ios/Libs/angle/include/           (headers, also inside each slice)
@@ -22,7 +27,10 @@
 set -euo pipefail
 
 PKG_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-PATCH="$PKG_DIR/patches/angle/0001-metal-EXT_shader_framebuffer_fetch.patch"
+PATCHES=(
+  "$PKG_DIR/patches/angle/0001-metal-EXT_shader_framebuffer_fetch.patch"
+  "$PKG_DIR/patches/angle/0002-metal-ios-es3-gpu-family-3.patch"
+)
 OUT_DIR="$PKG_DIR/ios/Libs/angle"
 OUT_INC="$OUT_DIR/include"
 
@@ -68,15 +76,16 @@ if [ ! -d "$ANGLE/third_party/zlib" ]; then
   gclient sync -D --no-history
 fi
 
-# --- 3. apply the framebuffer-fetch patch (idempotent) ----------------------
-if [ -f "$PATCH" ]; then
+# --- 3. apply the rewamp patches (idempotent; a missing one is an error) ---
+for PATCH in "${PATCHES[@]}"; do
+  [ -f "$PATCH" ] || { echo "missing patch: $PATCH" >&2; exit 1; }
   if git apply --reverse --check "$PATCH" 2>/dev/null; then
-    echo "==> patch already applied"
+    echo "==> already applied: $(basename "$PATCH")"
   else
-    echo "==> applying $PATCH"
+    echo "==> applying $(basename "$PATCH")"
     git apply "$PATCH"
   fi
-fi
+done
 
 # --- 4. build one slice -----------------------------------------------------
 # Each gn static_library lands as its own obj/**/*.a — but those are THIN

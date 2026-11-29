@@ -1,0 +1,17 @@
+--- a/src/libANGLE/renderer/metal/DisplayMtl.mm
++++ b/src/libANGLE/renderer/metal/DisplayMtl.mm
+@@ -432,7 +432,13 @@
+     // FIXME: None of the feature conditions are checked for simulator support.
+     return gl::Version(3, 0);
+ #else
+-    if (supportsEitherGPUFamily(4, 1))
++    // rewamp patch (iOS): ES 3.0 from Apple GPU family 3 (A9/A10), as WebKit
++    // did from 2021 (commit 4690710aea, bug 226975 "iPhone 6S - iOS 15.0 -
++    // unable to retrieve WebGL2 context") until an ANGLE roll restored 4 in
++    // 2026: the family-4 gate guarded sample_compare lod options, always
++    // supported on iOS. Without it the GL visualizers cannot get an ES 3
++    // context on A9/A10 devices (iPhone 6s/SE/7, iPad 5th-7th gen...).
++    if (supportsEitherGPUFamily(3, 1))
+     {
+         return mtl::kMaxSupportedGLVersion;
+     }

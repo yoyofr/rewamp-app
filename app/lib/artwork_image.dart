@@ -9,6 +9,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
+import 'formats.dart' show kCompanionOnlyExts;
+import 'local_roots.dart' show isIndexedFileName;
 import 'uade_info.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -569,6 +571,14 @@ class ArtworkCache {
         images.add(path);
         if (images.length > 1) return null; // ambigu: on s'arrête là
       } else if (!nonTrack.contains(ext)) {
+        // Un dossier FOURRE-TOUT n'a pas de pochette commune: dans
+        // ~/Downloads, l'unique image (« Pasted image.png ») devenait la
+        // pochette de tout module déposé depuis là (flatpak, 2026-11-29,
+        // depuis que le glisser-déposer livre le vrai dossier). La règle ne
+        // vaut que pour un dossier de MUSIQUE: un seul fichier qui n'est ni
+        // jouable (moteurs, archives, playlists), ni compagnon connu, ni
+        // caché, et on ne devine pas.
+        if (!_musicFolderFile(p.basename(path))) return null;
         audioStems.add(p.basename(path).toLowerCase());
       }
     }
@@ -580,6 +590,23 @@ class ArtworkCache {
     final owned = audioStems.any((a) =>
         a != mine && (a == stem || p.withoutExtension(a) == stem));
     return owned ? null : images.first;
+  }
+
+  /// Un fichier qui a sa place dans un dossier de MUSIQUE (voir la règle de
+  /// l'unique image dans [localArtworkFromListing]): ce que les moteurs
+  /// jouent, archives et playlists comprises ([isIndexedFileName], préfixe
+  /// Amiga compris), un compagnon connu ([kCompanionOnlyExts], `smpl.*` et les
+  /// autres préfixes UADE), ou un fichier caché (`.DS_Store`, nos `.src`).
+  static bool _musicFolderFile(String name) {
+    if (name.startsWith('.')) return true;
+    if (isIndexedFileName(name)) return true;
+    final lower = name.toLowerCase();
+    final dot = lower.lastIndexOf('.');
+    if (dot > 0 && kCompanionOnlyExts.contains(lower.substring(dot + 1))) {
+      return true;
+    }
+    final first = lower.indexOf('.');
+    return first > 0 && isUadePrefixToken(lower.substring(0, first));
   }
 
   /// Looks for a cover the player already extracted from the file's own tags
