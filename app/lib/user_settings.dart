@@ -366,6 +366,7 @@ class UserSettings extends ChangeNotifier {
   static const _kPmAspect      = 'vis.pm_aspect';
   static const _kPmPermissive  = 'vis.pm_permissive';
   static const _kPmTransition  = 'vis.pm_transition';
+  static const _kPmShowName    = 'vis.pm_show_name';
 
   /// projectM: pick the next preset at random (else sequential).
   bool get pmRandomNext => _p.getBool(_kPmRandom) ?? true;
@@ -445,6 +446,12 @@ class UserSettings extends ChangeNotifier {
   /// projectM: preserve aspect ratio for compatible shaders.
   bool get pmAspectRatio => _p.getBool(_kPmAspect) ?? true;
   set pmAspectRatio(bool v) { _p.setBool(_kPmAspect, v); notifyListeners(); }
+
+  /// projectM: le nom du preset s'incruste quelques secondes à chaque
+  /// changement. Coupé, il ne s'affiche plus qu'à la demande (touche I, ou
+  /// les contrôles du visualiseur, qui le portent).
+  bool get pmShowPresetName => _p.getBool(_kPmShowName) ?? true;
+  set pmShowPresetName(bool v) { _p.setBool(_kPmShowName, v); notifyListeners(); }
 
   /// projectM: allow loading .milk files with script issues.
   bool get pmPermissive => _p.getBool(_kPmPermissive) ?? true;
@@ -1033,12 +1040,13 @@ class UserSettings extends ChangeNotifier {
     'pmBeatSensitivity': _kPmBeatSens, 'pmHardcut': _kPmHardcut,
     'pmHardcutTime': _kPmHardcutTime, 'pmHardcutSensitivity': _kPmHardcutSens,
     'pmAspectCorrection': _kPmAspect, 'pmPermissive': _kPmPermissive,
-    'pmTransition': _kPmTransition,
+    'pmTransition': _kPmTransition, 'pmShowPresetName': _kPmShowName,
     // Lecture
     'queuePrefetchAll': _kQueuePrefetchAll,
     'queueAutoplay': _kQueueAutoplay, 'queueAutoplaySize': _kQueueAutoplaySize,
     'queueAutoplayMode': _kQueueAutoplayMode,
     'shareListening': _kShareListening,
+    'liveShowSelf': _kLiveShowSelf,
     'playStartInApp': _kPlayStartInApp, 'playStartExternal': _kPlayStartExternal,
     'cdRipDeclick': _kCdRipDeclick,
     'silenceSkip': _kSilenceSkip, 'silenceSkipSecs': _kSilenceSkipSecs,
@@ -1181,12 +1189,12 @@ class UserSettings extends ChangeNotifier {
       _kPmRandom, _kPmBlend, _kPmLock, _kPmBlendTime, _kPmDuration,
       _kPmQuality, _kPmMeshX, _kPmMeshY, _kPmBeatSens,
       _kPmHardcut, _kPmHardcutTime, _kPmHardcutSens, _kPmAspect, _kPmPermissive,
-      _kPmTransition,
+      _kPmTransition, _kPmShowName,
     ],
     'playback': [
       _kQueuePrefetchAll, _kCdRipDeclick,
       _kQueueAutoplay, _kQueueAutoplaySize, _kQueueAutoplayMode,
-      _kShareListening,
+      _kShareListening, _kLiveShowSelf,
       _kPlayStartInApp, _kPlayStartExternal,
       _kSilenceSkip, _kSilenceSkipSecs, _kMinSubsongSecs, _kDefaultTrackLength,
       // `_kCrossfadeSecs` manquait: une remise à zéro de la section laissait
@@ -1211,7 +1219,7 @@ class UserSettings extends ChangeNotifier {
       _kPmRandom, _kPmBlend, _kPmLock, _kPmBlendTime, _kPmDuration,
       _kPmQuality, _kPmMeshX, _kPmMeshY, _kPmBeatSens,
       _kPmHardcut, _kPmHardcutTime, _kPmHardcutSens, _kPmAspect, _kPmPermissive,
-      _kPmTransition,
+      _kPmTransition, _kPmShowName,
     ],
   };
 
@@ -1729,6 +1737,13 @@ class UserSettings extends ChangeNotifier {
 
   /// Highest `playlists.updated_at` seen — the delta cursor for playlist
   /// CONTENT (migration 182), distinct from the library one.
+  /// The linked playlists have been read again from the account ONCE
+  /// (PlaylistSync.rereadFromAccountOnce). Not a setting: a one-shot repair
+  /// marker.
+  bool get playlistsReread =>
+      _p.getBool('sync.playlists_reread_v2') ?? false;
+  set playlistsReread(bool v) => _p.setBool('sync.playlists_reread_v2', v);
+
   DateTime? get playlistCursor {
     final s = _p.getString(_kPlaylistCursor);
     return s == null ? null : DateTime.tryParse(s);
@@ -1990,6 +2005,17 @@ class UserSettings extends ChangeNotifier {
   bool get shareListening => _p.getBool(_kShareListening) ?? true;
   set shareListening(bool v) {
     _p.setBool(_kShareListening, v);
+    notifyListeners();
+  }
+
+  static const _kLiveShowSelf = 'playback.live_show_self';
+
+  /// « En direct » me montre aussi MES écoutes (le serveur retire l'appelant
+  /// par défaut). Sans effet tant que [shareListening] est coupé: rien n'est
+  /// alors annoncé. Affichage seul — ce que voient les autres ne change pas.
+  bool get liveShowSelf => _p.getBool(_kLiveShowSelf) ?? false;
+  set liveShowSelf(bool v) {
+    _p.setBool(_kLiveShowSelf, v);
     notifyListeners();
   }
 

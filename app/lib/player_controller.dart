@@ -393,6 +393,18 @@ class PlayerController extends ChangeNotifier {
   /// md5 of the current catalogue file (same fetch) — the key of its The Mod
   /// Archive record. Null for a local file, an archive, a non-tracker format.
   String? songMd5;
+  /// The current track's page on its source site and its secondary pages
+  /// (same fetch: `page_url`, `extra_urls`) — links the info panel opens in
+  /// the browser.
+  String? songPageUrl;
+  List<SongLink> songExtraUrls = const [];
+  /// Composers of the ORIGINAL work the current track arranges or covers
+  /// ([Artist.isOriginalWork]: `artists[].source` `ocremix-composer`,
+  /// `remix-composer` or `stil`). The remixers are the authors;
+  /// these are shown as « after … », never as co-authors.
+  List<String> songOriginalComposers = const [];
+  /// Collection slug of the catalogue song the context describes (same fetch).
+  String? songContextCollection;
   /// Competition podium of the playing tune (compo_podium) — drives the cup in
   /// the player, which opens the compo.
   CompoPodium? songPodium;
@@ -1110,6 +1122,10 @@ class PlayerController extends ChangeNotifier {
       songProductions          = const [];
       songGuessedArtists       = const [];
       songMd5                  = null;
+      songPageUrl              = null;
+      songExtraUrls            = const [];
+      songOriginalComposers    = const [];
+      songContextCollection    = null;
       _fetchVideos(onlineId);  // async; notifies when they land
       _fetchAlbumInfo(metaAlbumId);
       isFavorite               = false; // reset; updated async after DB upsert
@@ -2015,9 +2031,19 @@ class PlayerController extends ChangeNotifier {
       final ctx = await RewampDb.getSongContext(id);
       if (ctx == null || currentOnlineId != expected) return;
       final guessed = [for (final a in ctx.artists) if (a.guessed) a.name];
+      final original = [
+        for (final a in ctx.artists)
+          if (a.isOriginalWork) a.name
+      ];
       if (ctx.videos.isNotEmpty || ctx.notes.isNotEmpty ||
           ctx.tags.isNotEmpty || ctx.productions.isNotEmpty ||
-          ctx.song.podium != null || guessed.isNotEmpty || ctx.md5 != null) {
+          ctx.song.podium != null || guessed.isNotEmpty || ctx.md5 != null ||
+          ctx.pageUrl != null || ctx.extraUrls.isNotEmpty ||
+          original.isNotEmpty) {
+        songPageUrl           = ctx.pageUrl;
+        songExtraUrls         = ctx.extraUrls;
+        songOriginalComposers = original;
+        songContextCollection = ctx.song.collection;
         songVideos      = ctx.videos;
         songNotes       = ctx.notes;
         songTags        = ctx.tags;

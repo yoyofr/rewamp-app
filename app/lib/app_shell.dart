@@ -2188,6 +2188,14 @@ class _AppShellState extends State<AppShell>
         currentPath: oldPath, artworkUrl: _controller.artworkUrl);
     if (!mounted) return;
     await downloadAndPlay(context, s, _onFileReady);
+    // ⚠️ The bare funnel does not ask for a SID's server info (durations,
+    // STIL) — its usual callers do. Without this, the cache the purge just
+    // emptied stayed empty: default length, no cover credits in the panel.
+    await _controller.loadSettled; // filePath names the new file only then
+    final path = _controller.filePath;
+    if (path != null && _kSidExts.contains(_pathExt(path).toLowerCase())) {
+      _applyLocalSidMeta(path);
+    }
   }
 
   void _downloadLibraryTrack(BuildContext ctx, LibraryItem item) {
@@ -2549,7 +2557,8 @@ class _AppShellState extends State<AppShell>
   /// [compact] (mini lecteur, 132 px de haut au plancher): ni titre, ni
   /// aléatoire / répétition (ils sont dans son transport), ni croix (le bouton
   /// de file du transport referme) — l'en-tête tient alors sur UNE ligne et
-  /// laisse la hauteur à la liste.
+  /// laisse la hauteur à la liste. Les lignes y sont du texte seul, 20 px
+  /// (QueuePanel.dense).
   Widget _queuePanel(BuildContext context,
       {VoidCallback? onClose, bool compact = false}) {
     final cs = Theme.of(context).colorScheme;
@@ -2574,6 +2583,8 @@ class _AppShellState extends State<AppShell>
       onRemove: _queue.isEmpty ? null : _removeFromQueue,
       autoplayEnabled: UserSettings.instance.queueAutoplay,
       onToggleAutoplay: _toggleAutoplay,
+      // Mini lecteur: lignes texte de 20 px, façon liste de Winamp.
+      dense: compact,
     );
   }
 
@@ -5261,10 +5272,20 @@ class _AppShellState extends State<AppShell>
       List<SidSubsongCache>? cached =
           await LocalDb.instance.getSidInfoCache(md5);
 
-      if (cached == null) {
-        // Not yet cached — fetch from server.
+      // A week-old entry is asked again: the server's STIL data moves (a
+      // block linked to a file after we cached it), and a cache that never
+      // expired kept the old answer for good. A refresh that FAILS keeps what
+      // we have — offline is not « the server has nothing ».
+      final at = cached == null
+          ? null
+          : await LocalDb.instance.sidInfoCacheFetchedAt(md5);
+      final stale = at != null &&
+          DateTime.now().difference(at) > const Duration(days: 7);
+      if (cached == null || stale) {
         final info = await RewampDb.getSidInfo(md5);
-        if (info != null) {
+        if (info == null && cached != null) {
+          // keep the stale entry
+        } else if (info != null) {
           final subsongs = info.subsongs
               .map((s) => SidSubsongCache(
                     idx: s.idx,
@@ -6227,6 +6248,12 @@ class _AppShellState extends State<AppShell>
               _tvRailScope(
                 NavigationRail(
                 extended: extendRail,
+                // Fenêtre trop BASSE pour les onglets: ils défilent au lieu
+                // de déborder (RenderFlex overflow). Ça arrive pendant qu'on
+                // quitte le mini lecteur — la coquille est rendue à une
+                // fenêtre encore petite — et sous le plancher de la fenêtre
+                // quand le bureau ne l'honore pas.
+                scrollable: true,
                 // 160 suffisait aux six onglets (« Bibliothèque » est le plus
                 // long) mais pas à « Téléchargements », qui sortait tronqué.
                 minExtendedWidth: 200,

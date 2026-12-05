@@ -4,8 +4,10 @@
 # - append-path contient /run/build/rewamp/flutter/bin: flatpak-flutter
 #   RÉÉCRIT cette entrée en /var/lib/flutter/bin (où son module SDK copie
 #   Flutter); sans elle, setup-flutter.sh, qu'il insère, est introuvable;
-# - clang vient de l'extension LLVM (absent du SDK GNOME, exigé par
-#   `flutter build linux`);
+# - runtime freedesktop (GTK 3 y est; rien de GNOME n'est requis — revue du
+#   2026-11-29), et clang vient de l'extension LLVM (absent du SDK, exigé par
+#   `flutter build linux`), numérotée comme le runtime;
+# - une seule icône, la SVG: Flathub n'en demande pas d'autre;
 # - patchelf est un module de BUILD (absent du SDK, retiré par cleanup): les
 #   greffons Flutter partent avec le RUNPATH de l'arbre de build, ramené à
 #   $ORIGIN;
@@ -28,9 +30,9 @@
 # Flutter s'il monte), puis régénérer. Le tag doit EXISTER sur le dépôt public:
 # flatpak-flutter clone la source pour lire ses pubspec.lock.
 app-id: app.rewamp.Rewamp
-runtime: org.gnome.Platform
-runtime-version: '51'
-sdk: org.gnome.Sdk
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.llvm23
 command: rewamp
@@ -76,17 +78,12 @@ modules:
       - ln -s /app/rewamp/rewamp /app/bin/rewamp
       - install -Dm644 app/linux/packaging/app.rewamp.Rewamp.desktop -t /app/share/applications
       - install -Dm644 app/linux/packaging/app.rewamp.Rewamp.metainfo.xml -t /app/share/metainfo
-      - install -Dm644 app/linux/packaging/icons/hicolor/48x48/apps/app.rewamp.Rewamp.png -t /app/share/icons/hicolor/48x48/apps
-      - install -Dm644 app/linux/packaging/icons/hicolor/64x64/apps/app.rewamp.Rewamp.png -t /app/share/icons/hicolor/64x64/apps
-      - install -Dm644 app/linux/packaging/icons/hicolor/128x128/apps/app.rewamp.Rewamp.png -t /app/share/icons/hicolor/128x128/apps
-      - install -Dm644 app/linux/packaging/icons/hicolor/256x256/apps/app.rewamp.Rewamp.png -t /app/share/icons/hicolor/256x256/apps
-      - install -Dm644 app/linux/packaging/icons/hicolor/512x512/apps/app.rewamp.Rewamp.png -t /app/share/icons/hicolor/512x512/apps
-      - install -Dm644 app/linux/packaging/icons/hicolor/scalable/apps/app.rewamp.Rewamp.svg -t /app/share/icons/hicolor/scalable/apps
+      - install -Dm644 app/linux/packaging/icons/hicolor/scalable/apps/${FLATPAK_ID}.svg -t /app/share/icons/hicolor/scalable/apps/
     sources:
       - type: git
         url: https://github.com/yoyofr/rewamp-app.git
         tag: v1.2.1
       - type: git
         url: https://github.com/flutter/flutter.git
-        tag: 3.50.0
+        tag: 3.50.2
         dest: flutter

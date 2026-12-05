@@ -1,3 +1,4 @@
+import 'shell_insets.dart';
 import 'tv_focus.dart';
 import 'dart:async';
 
@@ -1076,6 +1077,7 @@ class _PmPlaylistDetailState extends State<PmPlaylistDetailScreen> {
       body: _items.isEmpty
           ? Center(child: Text(l10n.pmPlaylistEmpty))
           : ReorderableListView.builder(
+              padding: shellInset(context, EdgeInsets.zero),
               buildDefaultDragHandles: false,
               itemCount: _items.length,
               onReorderItem: (oldIndex, newIndex) => LocalDb.instance

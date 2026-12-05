@@ -32,6 +32,13 @@ class InsightEvent {
   final String? client;
   /// Groupes demoscene du morceau (fiche catalogue); vide = aucun ou inconnu.
   final List<String> groups;
+  /// Artistes du crédit, un par un (fiche catalogue); vide = inconnus, le
+  /// libellé [artist] vaut alors pour un seul artiste.
+  final List<String> artists;
+  /// Les artistes à qui cette écoute compte: chacun de ceux du crédit.
+  List<String> get credited => artists.isNotEmpty
+      ? artists
+      : [if (artist != null && artist!.isNotEmpty) artist!];
   const InsightEvent({
     required this.at,
     required this.ms,
@@ -46,6 +53,7 @@ class InsightEvent {
     this.podium,
     this.client,
     this.groups = const [],
+    this.artists = const [],
   });
 }
 
@@ -202,8 +210,9 @@ StatsInsights computeStatsInsights(List<InsightEvent> events,
   final firstAlbum = <String, int>{};
   for (final e in events) {
     firstTrack.putIfAbsent(e.k, () => e.at);
-    final a = e.artist;
-    if (a != null && a.isNotEmpty) firstArtist.putIfAbsent(a, () => e.at);
+    for (final a in e.credited) {
+      firstArtist.putIfAbsent(a, () => e.at);
+    }
     final al = e.albumKey;
     if (al != null && al.isNotEmpty) firstAlbum.putIfAbsent(al, () => e.at);
   }
@@ -262,8 +271,9 @@ StatsInsights computeStatsInsights(List<InsightEvent> events,
       b[0]++;
       b[1] += e.ms;
     }
-    final a = e.artist;
-    if (a != null && a.isNotEmpty) byArtist[a] = (byArtist[a] ?? 0) + 1;
+    for (final a in e.credited) {
+      byArtist[a] = (byArtist[a] ?? 0) + 1;
+    }
     final raw = e.rawMs;
     if (raw != null && raw > 0) {
       timed++;

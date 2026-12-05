@@ -2207,6 +2207,7 @@
   "settingsPmTransitionStyleSubtitle": "Which pattern the blend uses",
   "settingsPmTransitionRandom": "Random",
   "settingsPmHardcut": "Hardcut",
+  "settingsPmShowPresetName": "Show the preset name when it changes",
   "settingsPmHardcutSubtitle": "Beat-synced preset switching",
   "settingsPmHardcutTime": "Hardcut: minimum time",
   "settingsPmHardcutSensitivity": "Hardcut: sensitivity",
@@ -3376,49 +3377,41 @@
   "sleepTimerOff": "Turn off",
   "sleepTimerEnded": "Sleep timer ended — playback paused",
   "sleepTimerNothingToPlay": "No recent listens to start from",
-  "releaseNotesV12BlindTest": "Blind test in the app: the daily quiz and your own blind tests, built from the catalogue.",
-  "@releaseNotesV12BlindTest": {
-    "description": "Release note: blind test tab in the app (daily quiz, custom blind tests)"
+  "releaseNotesV13Compare": "Blind test head to head: compare your statistics with another player from the leaderboard — day-by-day curves (points, correct answers, running total), by series, question type and platform. In Account, choose whether others can compare with you.",
+  "@releaseNotesV13Compare": {
+    "description": "Release note: compare blind test statistics with another player"
   },
-  "releaseNotesV12VizLayout": "Several visualizers at once: a view made of tiles you move, add or remove by gesture, with a solo mode.",
-  "@releaseNotesV12VizLayout": {
-    "description": "Release note: several visualizers at once in a tiled layout"
+  "releaseNotesV13Remix": "Remixes: OC ReMix, AmigaRemix and RKO credit the original composer, lead to the original soundtrack and play the original tune; OC ReMix albums get their own record (credits, references).",
+  "@releaseNotesV13Remix": {
+    "description": "Release note: OC ReMix / AmigaRemix / RKO original composer, soundtrack and tune"
   },
-  "releaseNotesV12Stats": "Richer statistics: listening rhythm, discoveries, platforms, eras, podiums, devices and most-played demoscene groups, compared with the previous period — each value leads to a search.",
-  "@releaseNotesV12Stats": {
-    "description": "Release note: richer listening statistics"
+  "releaseNotesV13Sid": "SID: covers listed in STIL credit the original composer, subsong by subsong.",
+  "@releaseNotesV13Sid": {
+    "description": "Release note: SID covers listed in STIL credit the original composer per subsong"
   },
-  "releaseNotesV12Live": "Live: who is listening right now, this hour and today; your account's plays appear in Recently played.",
-  "@releaseNotesV12Live": {
-    "description": "Release note: Live \u2014 who is listening now, and account plays in Recently played"
+  "releaseNotesV13Live": "Live: refreshed every 20 seconds and as soon as your track changes, with an option to see your own plays.",
+  "@releaseNotesV13Live": {
+    "description": "Release note: Live feed refreshed every 20 s, option to see your own plays"
   },
-  "releaseNotesV12Resume": "Pick up where you left off on another device: the session follows your account.",
-  "@releaseNotesV12Resume": {
-    "description": "Release note: resume a listening session on another device"
+  "releaseNotesV13Playlists": "Synced playlists: when two devices change the same playlist at once, the changes are merged instead of overwritten, without duplicates.",
+  "@releaseNotesV13Playlists": {
+    "description": "Release note: synced playlists merged across devices"
   },
-  "releaseNotesV12ModArchive": "The Mod Archive: its data and charts in the app.",
-  "@releaseNotesV12ModArchive": {
-    "description": "Release note: The Mod Archive data in the app"
+  "releaseNotesV13Search": "Search: groups and productions follow the collection filter; statistics count every artist of a shared credit.",
+  "@releaseNotesV13Search": {
+    "description": "Release note: search follows the collection filter; stats per artist of a credit"
   },
-  "releaseNotesV12Artists": "Artists: the country spelled out in your language, and the picture full screen with a tap.",
-  "@releaseNotesV12Artists": {
-    "description": "Release note: artist country names and full-screen artist picture"
+  "releaseNotesV13Desktop": "Desktop: compact queue rows and track details in the mini player.",
+  "@releaseNotesV13Desktop": {
+    "description": "Release note: desktop queue rows and mini player details"
   },
-  "releaseNotesV12Intro": "Nine new launch intro effects: plasma, tunnel, neon grid, fire, moiré, metaballs, glenz, dot sphere and wobble.",
-  "@releaseNotesV12Intro": {
-    "description": "Release note: nine new launch intro effects"
+  "releaseNotesV13ProjectM": "projectM: a setting to stop showing the preset name on every change.",
+  "@releaseNotesV13ProjectM": {
+    "description": "Release note: projectM setting to hide the preset name on change"
   },
-  "releaseNotesV12LinkedFolders": "Faster linked folders: a quiet background scan, a refresh when you open a folder, and on Android files are read in place, without copying.",
-  "@releaseNotesV12LinkedFolders": {
-    "description": "Release note: faster linked folders, Android reads in place"
-  },
-  "releaseNotesV12Transitions": "Transitions: crossfade and gapless now work from one track to the next in a queue mixing engines, albums and mono tracks.",
-  "@releaseNotesV12Transitions": {
-    "description": "Release note: reliable crossfade/gapless across engines, albums and mono tracks"
-  },
-  "releaseNotesV12Fixes": "Fixed: account sync and playlist creation on Android 13 and earlier, archives downloaded again for nothing, tags on album and subsong screens, silent KSS tracks skipped.",
-  "@releaseNotesV12Fixes": {
-    "description": "Release note: fixes in 1.2"
+  "releaseNotesV13Fixes": "Fixed: MIDI notes cut right after being struck, some silent GBS files, FM (OPL) modules keeping a processor core busy, the interface shifted by half a window on Linux with NVIDIA, playlist rows hidden under the mini player, “View album” from a row's menu.",
+  "@releaseNotesV13Fixes": {
+    "description": "Release note: list of fixes"
   },
   "settingsRenderBackend": "Rendering engine",
   "@settingsRenderBackend": {
@@ -3515,6 +3508,8 @@
   "liveUnavailable": "Not available yet.",
   "settingsShareListeningTitle": "Show my plays in Live",
   "settingsShareListeningSubtitle": "Your plays still count for your stats and the charts; they are just never listed in Live.",
+  "settingsLiveShowSelfTitle": "Also see my own plays in Live",
+  "settingsLiveShowSelfSubtitle": "Live normally leaves out what you are playing yourself. This only changes what you see, not what others see.",
   "shortcutVizInfo": "Show the track and preset names",
   "handoffTitle": "Pick up where you left off",
   "handoffResume": "Resume here",
@@ -3627,6 +3622,7 @@
     }
   },
   "quizPreparing": "Preparing the clips…",
+  "quizReady": "The clips are ready. The timer starts with the first one.",
   "quizPrepStep": "{done} / {total} · {mb} MB",
   "@quizPrepStep": {
     "description": "Blind test (quiz) — from webapp/lang quiz.prepStep.",
@@ -3955,6 +3951,28 @@
   "@searchCategoryGameGenre": {
     "description": "Tag-category card/label: genre of the game a tune comes from (game-genre tags)"
   },
+  "songViewOnSite": "View on the source site",
+  "songAfterComposers": "After {names}",
+  "@songAfterComposers": {
+    "description": "Info panel: composers of the ORIGINAL work an arrangement is based on (never co-authors)",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "songListenOriginal": "Play the original",
+  "songOriginalProduction": "Original production",
+  "songOriginalSoundtrack": "Original soundtrack",
+  "albumInfo": "Album info",
+  "albumCreditArrangers": "Arrangers",
+  "albumCreditComposers": "Composers",
+  "albumCreditDirectors": "Directors",
+  "albumCreditAssistantDirectors": "Assistant directors",
+  "albumCreditPerformers": "Performers",
+  "albumCreditArtwork": "Artwork",
+  "albumCreditLyrics": "Lyrics",
+  "albumCreditAudioEngineers": "Audio engineers",
   "songGuessedArtists": "Probable attribution: {names}",
   "@songGuessedArtists": {
     "description": "Info panel: artist(s) whose credit is only guessed",
@@ -4034,5 +4052,53 @@
         "type": "String"
       }
     }
+  },
+  "quizCmpOpen": "Compare with your stats",
+  "quizCmpTitle": "Compare",
+  "quizCmpYou": "You",
+  "quizCmpVs": "vs",
+  "quizCmpNone": "Not played",
+  "quizCmpHidden": "This player does not share their statistics.",
+  "quizCmpEmpty": "Nothing to compare over this period.",
+  "quizCmpOnlyThem": "Play a daily series to see your own numbers here.",
+  "quizCmpNeedPublic": "Make your own statistics visible to compare with other players.",
+  "quizCmpPublicLabel": "My blind test statistics are visible",
+  "quizCmpPublicHelp": "Other players can compare them with theirs, and you can compare with them. Unticked, your games still count on the leaderboard.",
+  "quizCmpPoints": "Points",
+  "quizCmpAccuracy": "Correct answers",
+  "quizCmpGames": "Games played",
+  "quizCmpSpeed": "Average answer time",
+  "quizCmpBest": "Best game",
+  "quizCmpDuel": "Head to head",
+  "quizCmpDuelWins": "Games won",
+  "quizCmpMetric": "Measure",
+  "quizCmpSeconds": "s",
+  "@quizCmpSeconds": {
+    "description": "Unit after an average answer time, e.g. \"6.2 s\"."
+  },
+  "quizCmpMetricCumul": "Cumulative points",
+  "quizCmpMetricPoints": "Points per day",
+  "quizCmpMetricAccuracy": "Correct answers (%)",
+  "quizCmpTabOverview": "Overview",
+  "quizCmpTabSeries": "By series",
+  "quizCmpTabKinds": "By question type",
+  "quizCmpTabPlatforms": "By platform",
+  "quizCmpTabDays": "By day",
+  "quizCmpDuelFoot": "Games both played: {games} · ties: {ties}",
+  "@quizCmpDuelFoot": {
+    "placeholders": {
+      "games": {
+        "type": "int"
+      },
+      "ties": {
+        "type": "int"
+      }
+    }
+  },
+  "quizCmpSaveFailed": "Could not save the setting. Try again.",
+  "quizCmpToSetting": "Open the setting",
+  "iosDocumentsHint": "Put your music in the My Music folder",
+  "@iosDocumentsHint": {
+    "description": "Name (and text) of the file Rewamp puts in its iOS Documents folder so the folder shows in the Files app. 'My Music' is the folder's name and stays in English. No / or : characters."
   }
 }

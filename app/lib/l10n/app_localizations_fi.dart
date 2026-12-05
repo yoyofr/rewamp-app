@@ -3769,6 +3769,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get settingsPmHardcut => 'Hardcut';
 
   @override
+  String get settingsPmShowPresetName => 'Näytä presetin nimi sen vaihtuessa';
+
+  @override
   String get settingsPmHardcutSubtitle =>
       'Presetin vaihto tahtiin synkronoituna';
 
@@ -5369,48 +5372,40 @@ class AppLocalizationsFi extends AppLocalizations {
       'Ei viimeaikaisia kuunteluja, joista aloittaa';
 
   @override
-  String get releaseNotesV12BlindTest =>
-      'Sokkotesti sovelluksessa: päivän visa ja omat sokkotestisi, koottuna luettelosta.';
+  String get releaseNotesV13Compare =>
+      'Blind test kaksinkamppailuna: vertaa tilastojasi toiseen tulostaulukon pelaajaan — käyrät päivä päivältä (pisteet, oikeat vastaukset, kertymä), sarjoittain, kysymystyypeittäin ja alustoittain. Valitse Tili-kohdassa, saavatko muut verrata itseään sinuun.';
 
   @override
-  String get releaseNotesV12VizLayout =>
-      'Useita visualisointeja kerralla: ruuduista koostuva näkymä, jonka ruutuja siirretään, lisätään ja poistetaan eleillä, sekä soolotila.';
+  String get releaseNotesV13Remix =>
+      'Remixit: OC ReMix, AmigaRemix ja RKO mainitsevat alkuperäisen säveltäjän, vievät alkuperäiseen ääniraitaan ja soittavat alkuperäisen kappaleen; OC ReMix -albumeilla on oma korttinsa (tekijät, viitteet).';
 
   @override
-  String get releaseNotesV12Stats =>
-      'Monipuolisemmat tilastot: kuunterytmi, löydöt, alustat, aikakaudet, palkintosijat, laitteet ja kuunnelluimmat demoscene-ryhmät edelliseen jaksoon verrattuna — jokainen arvo vie hakuun.';
+  String get releaseNotesV13Sid =>
+      'SID: STIL-luettelon coverit mainitsevat alkuperäisen säveltäjän alikappale kerrallaan.';
 
   @override
-  String get releaseNotesV12Live =>
-      'Livenä: kuka kuuntelee juuri nyt, tämän tunnin aikana ja tänään; tilisi kuuntelut näkyvät kohdassa ”Viimeksi kuunnellut”.';
+  String get releaseNotesV13Live =>
+      'Livenä: päivittyy 20 sekunnin välein ja heti kun kappaleesi vaihtuu, ja asetuksella näet myös omat kuuntelusi.';
 
   @override
-  String get releaseNotesV12Resume =>
-      'Jatka toisella laitteella siitä, mihin jäit: istunto seuraa tiliäsi.';
+  String get releaseNotesV13Playlists =>
+      'Synkronoidut soittolistat: kun kaksi laitetta muuttaa samaa soittolistaa yhtä aikaa, muutokset yhdistetään eikä niitä kirjoiteta yli, ilman kaksoiskappaleita.';
 
   @override
-  String get releaseNotesV12ModArchive =>
-      'The Mod Archive: sen tiedot ja listat sovelluksessa.';
+  String get releaseNotesV13Search =>
+      'Haku: ryhmät ja tuotannot noudattavat kokoelmasuodatinta; tilastot laskevat jokaisen yhteisen merkinnän artistin.';
 
   @override
-  String get releaseNotesV12Artists =>
-      'Artistit: maa kirjoitettuna omalla kielelläsi ja kuva koko näytölle napautuksella.';
+  String get releaseNotesV13Desktop =>
+      'Työpöytä: tiiviit jonon rivit ja kappaleen tiedot minisoittimessa.';
 
   @override
-  String get releaseNotesV12Intro =>
-      'Yhdeksän uutta käynnistysintron tehostetta: plasma, tunneli, neonruudukko, tuli, moiré, metapallot, glenz, pistepallo ja aaltoilu.';
+  String get releaseNotesV13ProjectM =>
+      'projectM: asetus, jolla esiasetuksen nimeä ei enää näytetä jokaisella vaihdolla.';
 
   @override
-  String get releaseNotesV12LinkedFolders =>
-      'Nopeammat linkitetyt kansiot: huomaamaton taustahaku, päivitys kansiota avattaessa, ja Androidilla tiedostot luetaan paikallaan ilman kopiointia.';
-
-  @override
-  String get releaseNotesV12Transitions =>
-      'Siirtymät: ristihäivytys ja tauoton toisto toimivat nyt kappaleesta toiseen jonossa, jossa on eri moottoreita, albumeja ja monokappaleita.';
-
-  @override
-  String get releaseNotesV12Fixes =>
-      'Korjattu: tilin synkronointi ja soittolistojen luonti Android 13:ssa ja vanhemmissa, turhaan uudelleen ladatut arkistot, tagit albumi- ja alikappalenäkymissä, mykät KSS-kappaleet ohitetaan.';
+  String get releaseNotesV13Fixes =>
+      'Korjattu: heti soiton jälkeen katkeavat MIDI-nuotit, eräät mykät GBS-tiedostot, prosessoriytimen varanneet FM-moduulit (OPL), puoli ikkunaa siirtynyt käyttöliittymä Linuxissa NVIDIAn kanssa, minisoittimen alle jääneet soittolistan rivit, ”Näytä albumi” rivin valikosta.';
 
   @override
   String get settingsRenderBackend => 'Renderöintimoottori';
@@ -5535,6 +5530,14 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get settingsShareListeningSubtitle =>
       'Kuuntelusi lasketaan yhä tilastoihisi ja listoihin; niitä ei vain koskaan näytetä Livenä-näkymässä.';
+
+  @override
+  String get settingsLiveShowSelfTitle =>
+      'Näe myös omat kuunteluni Livenä-osiossa';
+
+  @override
+  String get settingsLiveShowSelfSubtitle =>
+      'Livenä-osio jättää tavallisesti pois sen, mitä itse kuuntelet. Tämä muuttaa vain sitä, mitä sinä näet, ei sitä, mitä muut näkevät.';
 
   @override
   String get shortcutVizInfo => 'Näytä kappaleen ja esiasetuksen nimi';
@@ -5731,6 +5734,9 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get quizPreparing => 'Valmistellaan otteita…';
+
+  @override
+  String get quizReady => 'Otteet ovat valmiina. Aika alkaa ensimmäisestä.';
 
   @override
   String quizPrepStep(int done, int total, String mb) {
@@ -6161,6 +6167,50 @@ class AppLocalizationsFi extends AppLocalizations {
   String get searchCategoryGameGenre => 'Pelien lajityypit';
 
   @override
+  String get songViewOnSite => 'Näytä lähdesivustolla';
+
+  @override
+  String songAfterComposers(String names) {
+    return 'Alkuperäinen sävellys: $names';
+  }
+
+  @override
+  String get songListenOriginal => 'Kuuntele alkuperäinen';
+
+  @override
+  String get songOriginalProduction => 'Alkuperäinen tuotanto';
+
+  @override
+  String get songOriginalSoundtrack => 'Alkuperäinen ääniraita';
+
+  @override
+  String get albumInfo => 'Albumin tiedot';
+
+  @override
+  String get albumCreditArrangers => 'Sovittajat';
+
+  @override
+  String get albumCreditComposers => 'Säveltäjät';
+
+  @override
+  String get albumCreditDirectors => 'Johtajat';
+
+  @override
+  String get albumCreditAssistantDirectors => 'Apulaisjohtajat';
+
+  @override
+  String get albumCreditPerformers => 'Esittäjät';
+
+  @override
+  String get albumCreditArtwork => 'Kuvitus';
+
+  @override
+  String get albumCreditLyrics => 'Sanoitukset';
+
+  @override
+  String get albumCreditAudioEngineers => 'Äänittäjät';
+
+  @override
   String songGuessedArtists(String names) {
     return 'Todennäköinen tekijä: $names';
   }
@@ -6236,4 +6286,106 @@ class AppLocalizationsFi extends AppLocalizations {
   String modarchiveLicense(String license) {
     return 'Lisenssi: $license';
   }
+
+  @override
+  String get quizCmpOpen => 'Vertaa omiin tilastoihisi';
+
+  @override
+  String get quizCmpTitle => 'Vertailu';
+
+  @override
+  String get quizCmpYou => 'Sinä';
+
+  @override
+  String get quizCmpVs => 'vastaan';
+
+  @override
+  String get quizCmpNone => 'Ei pelattu';
+
+  @override
+  String get quizCmpHidden => 'Tämä pelaaja ei jaa tilastojaan.';
+
+  @override
+  String get quizCmpEmpty => 'Ei verrattavaa tältä jaksolta.';
+
+  @override
+  String get quizCmpOnlyThem =>
+      'Pelaa päivän sarja nähdäksesi omat lukusi tässä.';
+
+  @override
+  String get quizCmpNeedPublic =>
+      'Aseta omat tilastosi näkyviksi, jotta voit vertailla muihin pelaajiin.';
+
+  @override
+  String get quizCmpPublicLabel => 'Blind test -tilastoni näkyvät muille';
+
+  @override
+  String get quizCmpPublicHelp =>
+      'Muut pelaajat voivat verrata niitä omiinsa, ja sinä voit verrata heihin. Ilman valintaa pelisi pysyvät silti tulostaulussa.';
+
+  @override
+  String get quizCmpPoints => 'Pisteet';
+
+  @override
+  String get quizCmpAccuracy => 'Oikeat vastaukset';
+
+  @override
+  String get quizCmpGames => 'Pelatut pelit';
+
+  @override
+  String get quizCmpSpeed => 'Keskimääräinen vastausaika';
+
+  @override
+  String get quizCmpBest => 'Paras peli';
+
+  @override
+  String get quizCmpDuel => 'Keskinäiset pelit';
+
+  @override
+  String get quizCmpDuelWins => 'Voitetut pelit';
+
+  @override
+  String get quizCmpMetric => 'Mittari';
+
+  @override
+  String get quizCmpSeconds => 's';
+
+  @override
+  String get quizCmpMetricCumul => 'Pisteet kumulatiivisesti';
+
+  @override
+  String get quizCmpMetricPoints => 'Pisteet päivässä';
+
+  @override
+  String get quizCmpMetricAccuracy => 'Oikeat vastaukset (%)';
+
+  @override
+  String get quizCmpTabOverview => 'Yhteenveto';
+
+  @override
+  String get quizCmpTabSeries => 'Sarjoittain';
+
+  @override
+  String get quizCmpTabKinds => 'Kysymystyypeittäin';
+
+  @override
+  String get quizCmpTabPlatforms => 'Alustoittain';
+
+  @override
+  String get quizCmpTabDays => 'Päivittäin';
+
+  @override
+  String quizCmpDuelFoot(int games, int ties) {
+    return 'Molempien pelaamat pelit: $games · tasapelit: $ties';
+  }
+
+  @override
+  String get quizCmpSaveFailed =>
+      'Asetusta ei voitu tallentaa. Yritä uudelleen.';
+
+  @override
+  String get quizCmpToSetting => 'Avaa asetus';
+
+  @override
+  String get iosDocumentsHint => 'Laita musiikkisi kansioon My Music';
 }

@@ -3753,6 +3753,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsPmHardcut => 'Hardcut';
 
   @override
+  String get settingsPmShowPresetName => 'Vis presetnavnet, når det skifter';
+
+  @override
   String get settingsPmHardcutSubtitle => 'Beat-synkroniseret presetskift';
 
   @override
@@ -5353,48 +5356,40 @@ class AppLocalizationsDa extends AppLocalizations {
       'Ingen nyligt afspillede numre at starte med';
 
   @override
-  String get releaseNotesV12BlindTest =>
-      'Blindtest i appen: dagens quiz og dine egne blindtests, sammensat fra kataloget.';
+  String get releaseNotesV13Compare =>
+      'Blindtest mod hinanden: sammenlign din statistik med en anden spiller på ranglisten — kurver dag for dag (point, rigtige svar, i alt), pr. serie, spørgsmålstype og platform. Under Konto vælger du, om andre må sammenligne sig med dig.';
 
   @override
-  String get releaseNotesV12VizLayout =>
-      'Flere visualiseringer på én gang: en visning af felter, du flytter, tilføjer eller fjerner med bevægelser, med solotilstand.';
+  String get releaseNotesV13Remix =>
+      'Remixes: OC ReMix, AmigaRemix og RKO angiver den oprindelige komponist, fører til det originale soundtrack og afspiller det originale nummer; OC ReMix-albums får deres eget kort (medvirkende, henvisninger).';
 
   @override
-  String get releaseNotesV12Stats =>
-      'Rigere statistik: lytterytme, opdagelser, platforme, epoker, podiepladser, enheder og mest spillede demoscene-grupper sammenlignet med forrige periode — hver værdi fører til en søgning.';
+  String get releaseNotesV13Sid =>
+      'SID: coverversioner opført i STIL angiver den oprindelige komponist, delnummer for delnummer.';
 
   @override
-  String get releaseNotesV12Live =>
-      'Live: hvem der lytter lige nu, i denne time og i dag; din kontos afspilninger vises under »Afspillet for nylig«.';
+  String get releaseNotesV13Live =>
+      'Live: opdateres hvert 20. sekund og så snart dit nummer skifter, med en indstilling til også at se dine egne afspilninger.';
 
   @override
-  String get releaseNotesV12Resume =>
-      'Fortsæt, hvor du slap, på en anden enhed: sessionen følger din konto.';
+  String get releaseNotesV13Playlists =>
+      'Synkroniserede playlister: når to enheder ændrer den samme playliste på samme tid, flettes ændringerne i stedet for at blive overskrevet, uden dubletter.';
 
   @override
-  String get releaseNotesV12ModArchive =>
-      'The Mod Archive: dens data og hitlister i appen.';
+  String get releaseNotesV13Search =>
+      'Søgning: grupper og produktioner følger samlingsfilteret; statistikken tæller hver kunstner i en delt kreditering.';
 
   @override
-  String get releaseNotesV12Artists =>
-      'Kunstnere: landet skrevet ud på dit sprog, og billedet i fuld skærm med et tryk.';
+  String get releaseNotesV13Desktop =>
+      'Computer: kompakte rækker i køen og nummeroplysninger i miniafspilleren.';
 
   @override
-  String get releaseNotesV12Intro =>
-      'Ni nye introeffekter ved opstart: plasma, tunnel, neongitter, ild, moiré, metaballs, glenz, punktkugle og bølger.';
+  String get releaseNotesV13ProjectM =>
+      'projectM: en indstilling til ikke længere at vise presettets navn ved hvert skift.';
 
   @override
-  String get releaseNotesV12LinkedFolders =>
-      'Hurtigere tilknyttede mapper: en diskret scanning i baggrunden, en opdatering, når en mappe åbnes, og på Android læses filerne, hvor de ligger, uden kopiering.';
-
-  @override
-  String get releaseNotesV12Transitions =>
-      'Overgange: crossfade og gapless virker nu fra nummer til nummer i en kø, der blander motorer, album og mononumre.';
-
-  @override
-  String get releaseNotesV12Fixes =>
-      'Rettet: kontosynkronisering og oprettelse af playlister på Android 13 og ældre, arkiver der blev hentet igen unødigt, tags på album- og delnummerskærme, stille KSS-numre springes over.';
+  String get releaseNotesV13Fixes =>
+      'Rettet: MIDI-toner der blev afbrudt lige efter anslaget, nogle lydløse GBS-filer, FM-moduler (OPL) der holdt en processorkerne optaget, en brugerflade forskudt et halvt vindue på Linux med NVIDIA, playlisterækker skjult under miniafspilleren, »Vis album« fra en rækkes menu.';
 
   @override
   String get settingsRenderBackend => 'Renderingsmotor';
@@ -5517,6 +5512,14 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get settingsShareListeningSubtitle =>
       'Dine afspilninger tæller stadig med i din statistik og hitlisterne; de vises bare aldrig i Live.';
+
+  @override
+  String get settingsLiveShowSelfTitle =>
+      'Se også mine egne afspilninger i Live';
+
+  @override
+  String get settingsLiveShowSelfSubtitle =>
+      'Live udelader normalt det, du selv lytter til. Det ændrer kun, hvad du ser, ikke hvad andre ser.';
 
   @override
   String get shortcutVizInfo => 'Vis nummerets og forudindstillingens navn';
@@ -5707,6 +5710,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get quizPreparing => 'Forbereder klippene…';
+
+  @override
+  String get quizReady => 'Klippene er klar. Tiden starter med det første.';
 
   @override
   String quizPrepStep(int done, int total, String mb) {
@@ -6138,6 +6144,50 @@ class AppLocalizationsDa extends AppLocalizations {
   String get searchCategoryGameGenre => 'Spilgenrer';
 
   @override
+  String get songViewOnSite => 'Vis på kildesiden';
+
+  @override
+  String songAfterComposers(String names) {
+    return 'Efter $names';
+  }
+
+  @override
+  String get songListenOriginal => 'Hør originalen';
+
+  @override
+  String get songOriginalProduction => 'Oprindelig produktion';
+
+  @override
+  String get songOriginalSoundtrack => 'Originalt soundtrack';
+
+  @override
+  String get albumInfo => 'Albuminfo';
+
+  @override
+  String get albumCreditArrangers => 'Arrangører';
+
+  @override
+  String get albumCreditComposers => 'Komponister';
+
+  @override
+  String get albumCreditDirectors => 'Ledelse';
+
+  @override
+  String get albumCreditAssistantDirectors => 'Assisterende ledelse';
+
+  @override
+  String get albumCreditPerformers => 'Medvirkende';
+
+  @override
+  String get albumCreditArtwork => 'Illustrationer';
+
+  @override
+  String get albumCreditLyrics => 'Tekster';
+
+  @override
+  String get albumCreditAudioEngineers => 'Lydteknikere';
+
+  @override
   String songGuessedArtists(String names) {
     return 'Sandsynlig ophav: $names';
   }
@@ -6213,4 +6263,105 @@ class AppLocalizationsDa extends AppLocalizations {
   String modarchiveLicense(String license) {
     return 'Licens: $license';
   }
+
+  @override
+  String get quizCmpOpen => 'Sammenlign med din statistik';
+
+  @override
+  String get quizCmpTitle => 'Sammenlign';
+
+  @override
+  String get quizCmpYou => 'Dig';
+
+  @override
+  String get quizCmpVs => 'mod';
+
+  @override
+  String get quizCmpNone => 'Ikke spillet';
+
+  @override
+  String get quizCmpHidden => 'Denne spiller deler ikke sin statistik.';
+
+  @override
+  String get quizCmpEmpty => 'Intet at sammenligne i denne periode.';
+
+  @override
+  String get quizCmpOnlyThem =>
+      'Spil en dagsserie for at se dine egne tal her.';
+
+  @override
+  String get quizCmpNeedPublic =>
+      'Gør din egen statistik synlig for at sammenligne med andre spillere.';
+
+  @override
+  String get quizCmpPublicLabel => 'Min blindteststatistik er synlig';
+
+  @override
+  String get quizCmpPublicHelp =>
+      'Andre spillere kan sammenligne den med deres egen, og du kan sammenligne med dem. Uden flueben tæller dine runder stadig på ranglisten.';
+
+  @override
+  String get quizCmpPoints => 'Point';
+
+  @override
+  String get quizCmpAccuracy => 'Rigtige svar';
+
+  @override
+  String get quizCmpGames => 'Spillede runder';
+
+  @override
+  String get quizCmpSpeed => 'Gennemsnitlig svartid';
+
+  @override
+  String get quizCmpBest => 'Bedste runde';
+
+  @override
+  String get quizCmpDuel => 'Indbyrdes';
+
+  @override
+  String get quizCmpDuelWins => 'Vundne runder';
+
+  @override
+  String get quizCmpMetric => 'Mål';
+
+  @override
+  String get quizCmpSeconds => 's';
+
+  @override
+  String get quizCmpMetricCumul => 'Akkumulerede point';
+
+  @override
+  String get quizCmpMetricPoints => 'Point pr. dag';
+
+  @override
+  String get quizCmpMetricAccuracy => 'Rigtige svar (%)';
+
+  @override
+  String get quizCmpTabOverview => 'Overblik';
+
+  @override
+  String get quizCmpTabSeries => 'Pr. serie';
+
+  @override
+  String get quizCmpTabKinds => 'Pr. spørgsmålstype';
+
+  @override
+  String get quizCmpTabPlatforms => 'Pr. platform';
+
+  @override
+  String get quizCmpTabDays => 'Pr. dag';
+
+  @override
+  String quizCmpDuelFoot(int games, int ties) {
+    return 'Runder begge har spillet: $games · uafgjort: $ties';
+  }
+
+  @override
+  String get quizCmpSaveFailed => 'Indstillingen kunne ikke gemmes. Prøv igen.';
+
+  @override
+  String get quizCmpToSetting => 'Åbn indstillingen';
+
+  @override
+  String get iosDocumentsHint => 'Læg din musik i mappen My Music';
 }

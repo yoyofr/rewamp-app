@@ -1,3 +1,4 @@
+import 'shell_insets.dart';
 import 'package:flutter/material.dart';
 
 import 'artwork_image.dart';
@@ -133,6 +134,7 @@ class DownloadQueueScreen extends StatelessWidget {
                       const Divider(height: 1),
                     Expanded(
                       child: ReorderableListView.builder(
+                        padding: shellInset(context, EdgeInsets.zero),
                         buildDefaultDragHandles: false,
                         itemCount: pending.length,
                         onReorderItem: mgr.reorderAdjusted,

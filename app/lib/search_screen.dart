@@ -1241,7 +1241,7 @@ class _SearchScreenState extends State<SearchScreen>
   /// Same shape as _playlistCacheKey: the tab reloads when ANY criterion that
   /// reaches the production RPCs moves, not just the text.
   String get _productionCacheKey =>
-      [_currentQuery, _exact, _productionGroupName, _yearMin, _yearMax].join(' ');
+      [_currentQuery, _exact, _productionGroupName, _yearMin, _yearMax, _collectionFilter].join(' ');
 
   /// Demozoo productions for the current criteria.
   ///
@@ -1278,11 +1278,14 @@ class _SearchScreenState extends State<SearchScreen>
             fuzzy:    !_exact,
             yearMin:  _yearMin,
             yearMax:  _yearMax,
+            collection: _collectionParams.$1, collections: _collectionParams.$2,
             limit:    _kEntityPage,
             offset:   offset,
           )
         : await RewampDb.searchProductions(q,
-            fuzzy: !_exact, limit: _kEntityPage, offset: offset);
+            fuzzy: !_exact,
+            collection: _collectionParams.$1, collections: _collectionParams.$2,
+            limit: _kEntityPage, offset: offset);
     if (!mounted || key != _productionCacheKey) {
       if (mounted) {
         setState(() {
@@ -1317,7 +1320,7 @@ class _SearchScreenState extends State<SearchScreen>
   /// left OFF so a group that only exists through its productions still shows
   /// up; its screen opens on Productions.
   Future<void> _loadGroups(String q, {int offset = 0}) async {
-    final key = [q, _exact].join(' ');
+    final key = [q, _exact, _collectionFilter].join(' ');
     if (q.trim().isEmpty) {
       setState(() {
         _groups = [];
@@ -1335,7 +1338,9 @@ class _SearchScreenState extends State<SearchScreen>
     }
     if (offset == 0) setState(() => _groupsLoading = true);
     final rows = await RewampDb.searchGroups(q,
-        fuzzy: !_exact, limit: _kEntityPage, offset: offset);
+        fuzzy: !_exact,
+        collection: _collectionParams.$1, collections: _collectionParams.$2,
+        limit: _kEntityPage, offset: offset);
     if (!mounted || _currentQuery != q) {
       if (mounted) {
         setState(() { _groupsLoading = false; _groupLoadingMore = false; });
@@ -3460,6 +3465,10 @@ class _SearchScreenState extends State<SearchScreen>
       builder: (_) => GroupScreen(
         name:            name,
         tagId:           tagId,
+        // A single collection carries over; a family does not (the embedded
+        // listings take one slug) and opens the whole group.
+        collection:      _collectionParams.$1,
+        collectionLabel: _collectionParams.$1 == null ? null : _currentCollectionLabel,
         onTap:           _onSongTap,
         onPlayAlbum:     widget.onPlayAlbum,
         onQueueAdd:      widget.onQueueAdd,

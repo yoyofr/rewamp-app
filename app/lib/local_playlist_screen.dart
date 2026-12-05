@@ -1,3 +1,4 @@
+import 'shell_insets.dart';
 import 'package:flutter/material.dart';
 
 import 'app_snack.dart';
@@ -114,7 +115,11 @@ class _LocalPlaylistScreenState extends State<LocalPlaylistScreen> {
   /// (it falls back to the serialized record on restore).
   TrackRecord _syntheticTrack(PlaylistEntry e) => TrackRecord(
         id:         'playlist-entry:${e.rowId}',
-        filePath:   e.filePath ?? e.relPath ?? e.displayTitle,
+        // The entry's file NAME before its title: the queue resolves a row
+        // that has no file by the basename of this path, and for a track of an
+        // archive album the title (the album's, on an entry that came from the
+        // account) names nothing inside the archive.
+        filePath:   e.filePath ?? e.relPath ?? e.fileName ?? e.displayTitle,
         entryPath:  e.entryPath,
         subsongIdx: e.subsongIdx,
         title:      e.title,
@@ -149,8 +154,18 @@ class _LocalPlaylistScreenState extends State<LocalPlaylistScreen> {
   Future<SearchResult?> _resolveOnline(PlaylistEntry e) async {
     final id = e.songId;
     if (id == null || id.isEmpty) return null;
-    final ctx = await RewampDb.getSongContext(id);
-    return ctx?.song;
+    // The ENTRY first, by the file it names: for a track of an archive album
+    // the song context answers with the whole archive, and downloading that
+    // row picked a track of its own choosing. The server answers null for a
+    // plain single file (nothing to narrow), which is what the context is for.
+    final name = e.effectiveFileName;
+    if (name != null) {
+      final entry = await RewampDb.getSongEntry(id, fileName: name);
+      if (entry != null) return entry;
+    }
+    final ctx = (await RewampDb.getSongContext(id))?.song;
+    if (ctx == null || name == null) return ctx;
+    return RewampDb.narrowedToMember(ctx, id, wantFileName: name);
   }
 
   /// Re-resolves one entry and refreshes its row in place (no full reload: the
@@ -160,6 +175,7 @@ class _LocalPlaylistScreenState extends State<LocalPlaylistScreen> {
       songId:     e.songId,
       filePath:   e.filePath,
       relPath:    e.relPath,
+      fileName:   e.fileName,
       entryPath:  e.entryPath,
       subsongIdx: e.subsongIdx,
     );
@@ -465,6 +481,10 @@ class _LocalPlaylistScreenState extends State<LocalPlaylistScreen> {
                     ),
                   Expanded(
                     child: ReorderableListView.builder(
+                      // Not a BoxScrollView: it never reads the media padding
+                      // by itself, so the last rows ended under the mini
+                      // player.
+                      padding: shellInset(context, EdgeInsets.zero),
                       buildDefaultDragHandles: false,
                       itemCount: visible.length,
                       // onReorderItem (vs deprecated onReorder) already gives a
@@ -654,7 +674,14 @@ class _LocalPlaylistScreenState extends State<LocalPlaylistScreen> {
                             child: Icon(Icons.delete_outline,
                                 color: cs.onErrorContainer),
                           ),
-                          onDismissed: (_) => _removeEntries({e.rowId}),
+                          onDismissed: (_) {
+                            // Out of the list NOW: a dismissed Dismissible
+                            // must be gone by the next build, and the reload
+                            // that follows the database write comes later.
+                            setState(() => _entries
+                                .removeWhere((x) => x.rowId == e.rowId));
+                            _removeEntries({e.rowId});
+                          },
                           // Hors édition seulement: l'appui long ramène la
                           // feuille « maintenant / ensuite / à la fin ».
                           child: PlayChoiceHold.tile(tile),

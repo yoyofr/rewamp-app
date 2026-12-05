@@ -19,7 +19,7 @@ import 'user_settings.dart';
 /// au serveur (docs/live_threshold_proposal.md), l'écran ne le cite nulle
 /// part. Dans une tranche, l'ordre est celui du nombre
 /// d'écoutes et on ne le retouche pas. Un même morceau peut figurer dans
-/// `hour` ET `today`. Rafraîchi toutes les 60 s tant que l'écran est monté.
+/// `hour` ET `today`. Rafraîchi toutes les 20 s tant que l'écran est monté.
 class LiveScreen extends StatefulWidget {
   final Future<void> Function(BuildContext, SearchResult) onTap;
   const LiveScreen({super.key, required this.onTap});
@@ -29,6 +29,40 @@ class LiveScreen extends StatefulWidget {
 }
 
 const _kBuckets = ['now', 'hour', 'today'];
+
+/// Relecture du flux tant que l'écran est monté (le battement de présence,
+/// lui, reste à 60 s dans [LiveService]).
+const _kFeedPeriod = Duration(seconds: 20);
+
+/// [rows] plus notre propre écoute en cours ([announced]: `uuid` / `uuid#N`,
+/// la forme de `live_ping`) dans la tranche `now`: un auditeur de plus sur la
+/// ligne du morceau si d'autres l'écoutent, sinon une ligne neuve en tête de
+/// la tranche à égalité d'auditeurs. Rien d'annoncé = [rows] tel quel.
+@visibleForTesting
+List<LiveFeedRow> withOwnListening(List<LiveFeedRow> rows, String? announced) {
+  if (announced == null || announced.isEmpty) return rows;
+  final hash = announced.indexOf('#');
+  final id = hash < 0 ? announced : announced.substring(0, hash);
+  final sub = hash < 0 ? 0 : int.tryParse(announced.substring(hash + 1)) ?? 0;
+  final now = [for (final r in rows) if (r.bucket == 'now') r];
+  final rest = [for (final r in rows) if (r.bucket != 'now') r];
+  final at = now.indexWhere((r) => r.songId == id && r.subsongIndex == sub);
+  if (at >= 0) {
+    final r = now[at];
+    now[at] = LiveFeedRow(songId: r.songId, subsongIndex: r.subsongIndex,
+        bucket: 'now', listening: r.listening + 1, plays: r.plays);
+  } else {
+    now.add(LiveFeedRow(songId: id, subsongIndex: sub, bucket: 'now',
+        listening: 1, plays: 0));
+  }
+  // Tri stable: l'ordre du serveur tient à égalité.
+  final order = [for (var i = 0; i < now.length; i++) i]
+    ..sort((a, b) {
+      final d = now[b].listening.compareTo(now[a].listening);
+      return d != 0 ? d : a.compareTo(b);
+    });
+  return [for (final i in order) now[i], ...rest];
+}
 
 class _LiveItem {
   final SearchResult row;
@@ -42,13 +76,15 @@ class _LiveScreenState extends State<LiveScreen> {
   Object? _error;
   bool _unavailable = false;
   Timer? _refresh;
+  String? _announcedShown;
   int _seq = 0;
 
   @override
   void initState() {
     super.initState();
     _load();
-    _refresh = Timer.periodic(const Duration(seconds: 60), (_) => _load());
+    _announcedShown = LiveService.instance.announced;
+    _refresh = Timer.periodic(_kFeedPeriod, (_) => _load());
     LiveService.instance.addListener(_onCounts);
     UserSettings.instance.addListener(_onCounts);
   }
@@ -62,16 +98,32 @@ class _LiveScreenState extends State<LiveScreen> {
   }
 
   void _onCounts() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    // Un battement vient d'annoncer une AUTRE piste: notre propre écoute a
+    // changé côté serveur, le flux se relit sans attendre le prochain tour.
+    final announced = LiveService.instance.announced;
+    if (announced != _announcedShown) {
+      _announcedShown = announced;
+      _load();
+    }
+    setState(() {});
   }
 
   Future<void> _load() async {
     final seq = ++_seq;
     try {
-      final rows = await RewampDb.liveFeed(
-          limit: 60, sid: LiveService.instance.sid);
+      final showSelf = UserSettings.instance.shareListening &&
+          UserSettings.instance.liveShowSelf;
+      var rows = await RewampDb.liveFeed(
+          limit: 60, sid: LiveService.instance.sid, includeSelf: showSelf);
+      // Serveur sans `p_include_self`: il nous a retirés, on se rajoute dans
+      // « maintenant » d'après ce que NOUS avons annoncé. (Les tranches
+      // passées d'un compte connecté restent sans nos écoutes.)
+      if (showSelf && RewampDb.liveFeedLacksIncludeSelf) {
+        rows = withOwnListening(rows, LiveService.instance.announced);
+      }
       // Seules les fiches INCONNUES sont demandées: l'écran se rafraîchit
-      // toutes les 60 s, et getSongEntries rend des null sur un appel raté
+      // toutes les 20 s, et getSongEntries rend des null sur un appel raté
       // (limiteur de l'API, réseau) — tout redemander remplaçait la liste par
       // du vide au premier échec. Un null n'est jamais mémorisé.
       String keyOf(LiveFeedRow r) => '${r.songId}|${r.subsongIndex}';
@@ -203,6 +255,18 @@ class _LiveScreenState extends State<LiveScreen> {
             subtitle: Text(l10n.settingsShareListeningSubtitle),
             value: UserSettings.instance.shareListening,
             onChanged: (v) => UserSettings.instance.shareListening = v,
+          ),
+          SwitchListTile(
+            title: Text(l10n.settingsLiveShowSelfTitle),
+            subtitle: Text(l10n.settingsLiveShowSelfSubtitle),
+            value: UserSettings.instance.shareListening &&
+                UserSettings.instance.liveShowSelf,
+            onChanged: UserSettings.instance.shareListening
+                ? (v) {
+                    UserSettings.instance.liveShowSelf = v;
+                    _load();
+                  }
+                : null,
           ),
         ],
       );

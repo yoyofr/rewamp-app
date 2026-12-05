@@ -1,0 +1,169 @@
+fix(scope): OPL voices are drawn on the tracker channel that owns them
+
+The capture in Opal::Output ran at the chip's 49716 Hz, wrote OPL voice i
+into voice buffer i % channels, and advanced then wrapped the write head of
+EVERY voice. The heads of the sample channels went backwards, so the
+plugin's idle-voice zero-fill refilled most of a buffer on every block (54 %
+of a core on an S3M mixing FM and PCM, against 1.7 % for a plain module) and
+the oscilloscopes showed nothing usable.
+
+Opal now only exposes each voice's last output; OPL::Mix writes it, at the
+output rate, on the tracker channel that owns the voice. ScopeMark tells it
+which channels the sample mixer already wrote for the chunk.
+---
+diff --git a/soundlib/OPL.cpp b/soundlib/OPL.cpp
+--- a/soundlib/OPL.cpp
++++ b/soundlib/OPL.cpp
+@@ -53,6 +53,9 @@
+ }
+ 
+ 
++// rewamp: write heads of the voice buffers before the chunk's sample mix.
++static int64_t s_scopeMarkStorage[SOUND_MAXVOICES_BUFFER_FX];
++
+ void OPL::Mix(int32 *target, size_t count, uint32 volumeFactorQ16)
+ {
+ 	if(!m_isActive)
+@@ -60,14 +63,72 @@
+ 
+ 	// This factor causes a sample voice to be more or less as loud as an OPL voice
+ 	const int32 factor = Util::muldiv_unsigned(volumeFactorQ16, 6169, (1 << 16));
+-	while(count--)
++	// rewamp (oscilloscopes): each OPL voice is drawn on the tracker channel
++	// that owns it. A channel can hold several voices (a released note still
++	// ringing under the next one): they are summed. A channel the sample mixer
++	// already wrote for this chunk (see ScopeMark) is ADDED to, and its write
++	// head left alone; any other is written and advanced here.
++	enum { kMask = SOUND_BUFFER_SIZE_SAMPLE * 4 * 2 - 1 };
++	uint8 slotOf[OPL_CHANNELS], numSlots = 0;
++	int slotChn[OPL_CHANNELS];
++	int64_t slotBase[OPL_CHANNELS], slotMixed[OPL_CHANNELS];
++	for(uint8 v = 0; v < OPL_CHANNELS; v++)
+ 	{
++		slotOf[v] = 0xFF;
++		const int c = (m_OPLtoChan[v] == CHANNELINDEX_INVALID) ? -1 : static_cast<int>(m_OPLtoChan[v]);
++		if(c < 0 || c >= m_genNumVoicesChannels || c >= SOUND_MAXVOICES_BUFFER_FX || m_voice_buff[c] == nullptr)
++			continue;
++		uint8 s = 0;
++		while(s < numSlots && slotChn[s] != c)
++			s++;
++		if(s == numSlots)
++		{
++			slotChn[s] = c;
++			const int64_t mixed = (m_voice_current_ptr[c] - s_scopeMarkStorage[c]) >> MODIZER_OSCILLO_OFFSET_FIXEDPOINT;
++			slotMixed[s] = mixed > 0 ? mixed : 0;
++			slotBase[s] = (slotMixed[s] ? s_scopeMarkStorage[c] : m_voice_current_ptr[c]) >> MODIZER_OSCILLO_OFFSET_FIXEDPOINT;
++			numSlots++;
++		}
++		slotOf[v] = s;
++	}
++	const size_t total = count;
++	for(size_t i = 0; i < total; i++)
++	{
+ 		int16 l, r;
+ 		m_opl->Sample(&l, &r);
+ 		target[0] += l * factor;
+ 		target[1] += r * factor;
+ 		target += 2;
++		if(!numSlots)
++			continue;
++		int32 acc[OPL_CHANNELS] = {};
++		for(uint8 v = 0; v < OPL_CHANNELS; v++)
++		{
++			if(slotOf[v] != 0xFF)
++				acc[slotOf[v]] += m_opl->ChanMono[v];
++		}
++		for(uint8 s = 0; s < numSlots; s++)
++		{
++			signed char &dst = m_voice_buff[slotChn[s]][(slotBase[s] + static_cast<int64_t>(i)) & kMask];
++			const int val = acc[s] >> 6;
++			if(!slotMixed[s])
++				dst = static_cast<signed char>(LIMIT8(val));
++			else if(static_cast<int64_t>(i) < slotMixed[s])
++				dst = static_cast<signed char>(LIMIT8(dst + val));
++		}
+ 	}
++	for(uint8 s = 0; s < numSlots; s++)
++	{
++		if(!slotMixed[s])
++			m_voice_current_ptr[slotChn[s]] += static_cast<int64_t>(total) << MODIZER_OSCILLO_OFFSET_FIXEDPOINT;
++	}
++}
++
++
++void OPL::ScopeMark()
++{
++	for(int c = 0; c < m_genNumVoicesChannels && c < SOUND_MAXVOICES_BUFFER_FX; c++)
++		s_scopeMarkStorage[c] = m_voice_current_ptr[c];
+ }
+ 
+ 
+diff --git a/soundlib/OPL.h b/soundlib/OPL.h
+--- a/soundlib/OPL.h
++++ b/soundlib/OPL.h
+@@ -20,6 +20,10 @@
+ class OPL
+ {
+ public:
++	// rewamp (oscilloscopes): called before the sample channels of a chunk are
++	// mixed, so that Mix() can tell which tracker channels they wrote.
++	static void ScopeMark();
++
+ 	enum OPLRegisters : uint8
+ 	{
+ 		// Operators (combine with result of OperatorToRegister)
+diff --git a/soundlib/Sndmix.cpp b/soundlib/Sndmix.cpp
+--- a/soundlib/Sndmix.cpp
++++ b/soundlib/Sndmix.cpp
+@@ -302,6 +302,11 @@
+ 			inputMonitor->get().Process(mpt::audio_span_planar<const mixsample_t>(buffers, m_MixerSettings.NumInputChannels, countChunk));
+ 		}
+ 
++		if(m_opl)
++		{
++			OPL::ScopeMark();  // rewamp: oscilloscopes, see OPL::Mix
++		}
++
+ 		CreateStereoMix(countChunk);
+ 
+ 		if(m_opl)
+diff --git a/soundlib/opal.h b/soundlib/opal.h
+--- a/soundlib/opal.h
++++ b/soundlib/opal.h
+@@ -190,6 +190,9 @@
+         int32_t             SampleRate;
+         int32_t             SampleAccum;
+         int16_t             LastOutput[2], CurrOutput[2];
++    public:
++        int32_t             ChanMono[NumChannels] = {};  // rewamp: last output of each voice (L+R)
++    protected:
+         Channel             Chan[NumChannels];
+         Operator            Op[NumOperators];
+ //      uint16_t            ExpTable[256];
+@@ -605,21 +608,13 @@
+         rightmix += chanright;
+ 
+         //TODO:  MODIZER changes start / YOYOFR
+-        int chn_idx=i%m_genNumVoicesChannels;
+-        if (chn_idx<SOUND_MAXVOICES_BUFFER_FX && m_voice_buff[chn_idx]!=NULL) {
+-            m_voice_buff[chn_idx][((m_voice_current_ptr[chn_idx]>>MODIZER_OSCILLO_OFFSET_FIXEDPOINT))&(SOUND_BUFFER_SIZE_SAMPLE*4*2-1)]+=LIMIT8( (chanleft+chanright)>>6 );
+-        }
++        // Per-voice output, for the oscilloscopes: read by OPL::Mix, which
++        // knows which tracker channel owns each OPL voice and writes at the
++        // OUTPUT rate. (Writing here was wrong twice over: this runs at the
++        // chip's 49716 Hz, and an OPL voice index is not a tracker channel.)
++        ChanMono[i] = chanleft + chanright;
+         //TODO:  MODIZER changes end / YOYOFR
+     }
+-
+-    //TODO:  MODIZER changes start / YOYOFR
+-    for (int chn_idx=0;chn_idx<m_genNumVoicesChannels;chn_idx++) {
+-        if (chn_idx<SOUND_MAXVOICES_BUFFER_FX) {
+-            m_voice_current_ptr[chn_idx]+=1<<MODIZER_OSCILLO_OFFSET_FIXEDPOINT;
+-            if (m_voice_current_ptr[chn_idx]>(SOUND_BUFFER_SIZE_SAMPLE*4*2<<MODIZER_OSCILLO_OFFSET_FIXEDPOINT)) m_voice_current_ptr[chn_idx]-=(SOUND_BUFFER_SIZE_SAMPLE*4*2<<MODIZER_OSCILLO_OFFSET_FIXEDPOINT);
+-        }
+-    }
+-    //TODO:  MODIZER changes end / YOYOFR
+ 
+     // Clamp
+     if (leftmix < -0x8000)

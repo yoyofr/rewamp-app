@@ -28,6 +28,7 @@ import 'track_options_sheet.dart';
 import 'shell_insets.dart';
 import 'play_start.dart';
 import 'note_markdown.dart' show NoteMarkdown, openExternalLink;
+import 'song_source_info.dart' show AlbumSourceInfo;
 import 'player_controller.dart';
 import 'video_screen.dart';
 
@@ -385,6 +386,44 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
     DownloadManager.instance.removeListener(_onLocalDbChanged);
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// The album's text (importer description, editorial note) and its source
+  /// site's record sit AFTER the track list — far below on a long album. The
+  /// header's info chip jumps there.
+  final _textKey = GlobalKey();
+  final _sourceKey = GlobalKey();
+
+  bool get _hasSourceRecord =>
+      (_details?.collection ?? widget.collectionSlug) == 'ocremix' &&
+      (widget.albumId ?? '').isNotEmpty;
+
+  bool get _hasInfoBelow =>
+      (_details?.description?.isNotEmpty ?? false) ||
+      _details?.notes != null ||
+      _hasSourceRecord;
+
+  Future<void> _scrollToInfo() async {
+    // The list is lazy: what follows it is not BUILT until the end is near,
+    // so there is nothing to aim at yet. Go to the end as known now (which
+    // also pulls the next page of a long album), then aim once it exists.
+    for (var i = 0; i < 20 && mounted && _scroll.hasClients; i++) {
+      final target = _textKey.currentContext ?? _sourceKey.currentContext;
+      if (target != null && target.mounted) {
+        await Scrollable.ensureVisible(target,
+            alignment: 0.1,
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOut);
+        return;
+      }
+      final end = _scroll.position.maxScrollExtent;
+      if (_scroll.offset < end) {
+        _scroll.jumpTo(end);
+        await WidgetsBinding.instance.endOfFrame;
+      } else {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    }
   }
 
   void _onScroll() {
@@ -1569,6 +1608,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                 _details?.notes != null)
               SliverToBoxAdapter(
                 child: Padding(
+                  key: _textKey,
                   padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1597,6 +1637,13 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
               ),
             ], // end else (known track list or not-PSF)
           ],
+          // What the album's SOURCE SITE says of it (OC ReMix: catalogue
+          // number, credits, original soundtracks, pages elsewhere).
+          if (_hasSourceRecord)
+            SliverToBoxAdapter(
+                child: KeyedSubtree(
+                    key: _sourceKey,
+                    child: AlbumSourceInfo(albumId: widget.albumId!))),
           // Room for the floating chrome (see shellInsetSliver).
           shellInsetSliver(context),
         ],
@@ -1763,12 +1810,21 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
             // lecteur vidéo de l'app (la musique s'y met en pause, comme pour
             // une vidéo de morceau). Ni production ni morceau derrière: un
             // signalement de vidéo morte ne part pas (VideoScreen le sait).
-            if (d.videos.isNotEmpty) ...[
+            if (d.videos.isNotEmpty || _hasInfoBelow) ...[
               const SizedBox(height: 6),
               Wrap(
                 spacing: 6,
                 runSpacing: 4,
                 children: [
+                  if (_hasInfoBelow)
+                    ActionChip(
+                      avatar: const Icon(Icons.info_outline, size: 14),
+                      label: Text(context.l10n.albumInfo,
+                          style: const TextStyle(fontSize: 12)),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _scrollToInfo,
+                    ),
                   for (var i = 0; i < d.videos.length; i++)
                     ActionChip(
                       avatar: const Icon(Icons.ondemand_video, size: 14),

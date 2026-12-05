@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 env:
-  FLUTTER_VERSION: '3.50.0'   # même épingle que appimage.yml
+  FLUTTER_VERSION: '3.50.2'   # même épingle que appimage.yml
   RUNTIME_VERSION: '50'       # org.gnome.Platform/Sdk du manifeste
   FDO_VERSION: '25.08'        # base freedesktop de GNOME 50 (extension LLVM)
 

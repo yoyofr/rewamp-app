@@ -224,6 +224,7 @@ class SyncService extends ChangeNotifier {
       // Playlist content: delta on the cursor, and a full pass on the same
       // cadence as the library reconciliation — a deleted playlist leaves no
       // tombstone, only the full list shows it is gone.
+      await PlaylistSync.rereadFromAccountOnce();
       final plCursor = UserSettings.instance.playlistCursor;
       final full = plCursor == null ||
           (UserSettings.instance.libraryReconciledAt == null) ||
@@ -906,6 +907,11 @@ class SyncService extends ChangeNotifier {
 
   /// Une page de timeline demandée au serveur.
   static const _kHistoryPage = 1000;
+  /// Page of a FULL replay: the server's own ceiling, so a few years of
+  /// plays cost one or two requests.
+  static const _kHistoryFullPage = 5000;
+  /// When this run last replayed the whole timeline (null = not yet).
+  DateTime? _historyFullPassAt;
 
   /// Retient de quoi AFFICHER une piste du compte que cet appareil n'a pas:
   /// sans elle, une écoute venue d'ailleurs n'est qu'un uuid dans l'écran
@@ -946,6 +952,8 @@ class SyncService extends ChangeNotifier {
     final c = await RewampDb.getSongContext(songId);
     if (c == null) return;
     final song = c.song;
+    await LocalDb.instance
+        .setAccountTrackArtists(songId, subsong, song.artistNames);
     await LocalDb.instance.upsertAccountTrackMeta(
       songId:     songId,
       subsongIdx: subsong,
@@ -1054,6 +1062,7 @@ class SyncService extends ChangeNotifier {
           durationS:  ms > 0 ? ms / 1000.0 : null,
           year:       r.year,
           podium:     r.podium?.rank,
+          artists:    r.artistNames,
           // Groupes du morceau ∪ de son album (mig serveur 309); `[]` = aucun.
           groups:     i < raw.length && raw[i]?['group_names'] is List
               ? [for (final g in raw[i]!['group_names'] as List)
@@ -1125,13 +1134,25 @@ class SyncService extends ChangeNotifier {
   Future<void> _pullPlayHistoryMirror() async {
     if (!UserSettings.instance.hasAuthToken) return;
     final cursor = UserSettings.instance.playHistoryCursor;
+    // A cursor only sees what is dated after it, and a play can join the
+    // account with an OLDER date: an anonymous web session merged at sign-in
+    // keeps its timestamps, a local-file play is delivered late with the time
+    // it was heard. Those never came down. So the whole timeline is replayed
+    // on the first pull of each run, then once a day; the mirror's primary key
+    // absorbs what it already has.
+    final last = _historyFullPassAt;
+    final full = cursor != null &&
+        (last == null ||
+            DateTime.now().difference(last) > const Duration(hours: 24));
+    final since = full ? null : cursor;
+    final pageSize = full ? _kHistoryFullPage : _kHistoryPage;
     var maxSeen = cursor;
     var added = 0;
     var sawClient = false;
     try {
-      for (var offset = 0;; offset += _kHistoryPage) {
+      for (var offset = 0;; offset += pageSize) {
         final page = await RewampDb.userPlayHistory(
-            since: cursor, limit: _kHistoryPage, offset: offset);
+            since: since, limit: pageSize, offset: offset);
         final rows = <Map<String, Object?>>[];
         for (final e in page) {
           final at = e.playedAt;
@@ -1150,8 +1171,9 @@ class SyncService extends ChangeNotifier {
           if (maxSeen == null || at.isAfter(maxSeen)) maxSeen = at;
         }
         added += await LocalDb.instance.upsertAccountPlayEvents(rows);
-        if (page.length < _kHistoryPage) break;
+        if (page.length < pageSize) break;
       }
+      if (full || cursor == null) _historyFullPassAt = DateTime.now();
       if (maxSeen != cursor) UserSettings.instance.playHistoryCursor = maxSeen;
       // Le serveur rend désormais l'APPAREIL de chaque écoute: les lignes déjà
       // dans le miroir n'en portent pas. Une fois, et une seule, la timeline

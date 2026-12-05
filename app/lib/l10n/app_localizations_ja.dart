@@ -3621,6 +3621,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPmHardcut => 'Hardcut';
 
   @override
+  String get settingsPmShowPresetName => 'プリセット切り替え時に名前を表示';
+
+  @override
   String get settingsPmHardcutSubtitle => 'ビートに同期してプリセットを切り替えます';
 
   @override
@@ -5159,45 +5162,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sleepTimerNothingToPlay => '最近再生した曲がありません';
 
   @override
-  String get releaseNotesV12BlindTest =>
-      'アプリでブラインドテスト：デイリークイズと、カタログから作る自分だけのブラインドテスト。';
+  String get releaseNotesV13Compare =>
+      'ブラインドテストで対戦比較：ランキングの他のプレイヤーと成績を比べられます。日ごとのグラフ（得点、正解数、累計）、シリーズ別、問題の種類別、プラットフォーム別。比較を許可するかは「アカウント」で選べます。';
 
   @override
-  String get releaseNotesV12VizLayout =>
-      '複数のビジュアライザーを同時に表示：タイルをジェスチャーで移動・追加・削除できるレイアウト、ソロ表示つき。';
+  String get releaseNotesV13Remix =>
+      'リミックス：OC ReMix、AmigaRemix、RKO で原曲の作曲者を表示し、オリジナルサウンドトラックへ移動したり原曲を再生したりできます。OC ReMix のアルバムには専用の情報（クレジット、参考リンク）があります。';
 
   @override
-  String get releaseNotesV12Stats =>
-      '充実した統計：聴取リズム、新しい発見、プラットフォーム、年代、入賞、デバイス、よく聴くデモシーングループを前の期間と比較 — 各値から検索できます。';
+  String get releaseNotesV13Sid => 'SID：STIL に記載されたカバー曲は、サブソングごとに原曲の作曲者を表示します。';
 
   @override
-  String get releaseNotesV12Live =>
-      'ライブ：いま、この1時間、今日だれが聴いているか。アカウントの再生履歴が「最近再生した項目」に表示されます。';
+  String get releaseNotesV13Live =>
+      'ライブ：20秒ごと、そして再生中の曲が変わるとすぐに更新。自分の再生も表示するオプション付き。';
 
   @override
-  String get releaseNotesV12Resume => '別のデバイスで続きから再開：セッションがアカウントについてきます。';
+  String get releaseNotesV13Playlists =>
+      '同期プレイリスト：2台のデバイスが同じプレイリストを同時に変更しても、上書きではなく統合され、重複もしません。';
 
   @override
-  String get releaseNotesV12ModArchive => 'The Mod Archive：そのデータとチャートをアプリで。';
+  String get releaseNotesV13Search =>
+      '検索：グループと作品がコレクションの絞り込みに従います。統計は共同クレジットのアーティストをそれぞれ数えます。';
 
   @override
-  String get releaseNotesV12Artists => 'アーティスト：国名をあなたの言語で表示、写真はタップで全画面に。';
+  String get releaseNotesV13Desktop => 'デスクトップ：キューの行をコンパクトに、ミニプレーヤーに曲の詳細を表示。';
 
   @override
-  String get releaseNotesV12Intro =>
-      '起動イントロに9つの新エフェクト：プラズマ、トンネル、ネオングリッド、炎、モアレ、メタボール、グレンツ、ドットの球、ウェーブ。';
+  String get releaseNotesV13ProjectM => 'projectM：切り替えのたびにプリセット名を表示しない設定。';
 
   @override
-  String get releaseNotesV12LinkedFolders =>
-      'リンクしたフォルダが高速に：バックグラウンドで目立たずスキャンし、フォルダを開くと更新。Androidではコピーせずにその場で読み込みます。';
-
-  @override
-  String get releaseNotesV12Transitions =>
-      'トランジション：エンジン、アルバム、モノラル曲が混在するキューでも、曲から曲へのクロスフェードとギャップレスが機能するようになりました。';
-
-  @override
-  String get releaseNotesV12Fixes =>
-      '修正：Android 13以前でのアカウント同期とプレイリスト作成、アーカイブの不要な再ダウンロード、アルバムとサブソング画面のタグ、無音のKSSトラックのスキップ。';
+  String get releaseNotesV13Fixes =>
+      '修正：鳴らした直後に途切れる MIDI の音、一部の無音の GBS、CPU コアを占有していた FM（OPL）モジュール、NVIDIA 搭載の Linux で画面が半分ずれる問題、ミニプレーヤーに隠れるプレイリストの行、行のメニューからの「アルバムを表示」。';
 
   @override
   String get settingsRenderBackend => 'レンダリングエンジン';
@@ -5314,6 +5309,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsShareListeningSubtitle =>
       '再生は引き続き統計とチャートに反映されます。ライブに表示されないだけです。';
+
+  @override
+  String get settingsLiveShowSelfTitle => 'ライブで自分の再生も見る';
+
+  @override
+  String get settingsLiveShowSelfSubtitle =>
+      'ライブには通常、自分が再生中の曲は表示されません。変わるのは自分の画面だけで、他の人の表示は変わりません。';
 
   @override
   String get shortcutVizInfo => '曲名とプリセット名を表示';
@@ -5500,6 +5502,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get quizPreparing => 'クリップを準備中…';
+
+  @override
+  String get quizReady => 'クリップの準備ができました。最初の1曲からタイマーが始まります。';
 
   @override
   String quizPrepStep(int done, int total, String mb) {
@@ -5893,6 +5898,50 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchCategoryGameGenre => 'ゲームジャンル';
 
   @override
+  String get songViewOnSite => '元のサイトで見る';
+
+  @override
+  String songAfterComposers(String names) {
+    return '原曲：$names';
+  }
+
+  @override
+  String get songListenOriginal => '原曲を聴く';
+
+  @override
+  String get songOriginalProduction => '元の作品';
+
+  @override
+  String get songOriginalSoundtrack => 'オリジナルサウンドトラック';
+
+  @override
+  String get albumInfo => 'アルバム情報';
+
+  @override
+  String get albumCreditArrangers => '編曲';
+
+  @override
+  String get albumCreditComposers => '作曲';
+
+  @override
+  String get albumCreditDirectors => 'ディレクター';
+
+  @override
+  String get albumCreditAssistantDirectors => 'アシスタントディレクター';
+
+  @override
+  String get albumCreditPerformers => '演奏';
+
+  @override
+  String get albumCreditArtwork => 'アートワーク';
+
+  @override
+  String get albumCreditLyrics => '作詞';
+
+  @override
+  String get albumCreditAudioEngineers => 'オーディオエンジニア';
+
+  @override
   String songGuessedArtists(String names) {
     return '推定される作者: $names';
   }
@@ -5965,4 +6014,103 @@ class AppLocalizationsJa extends AppLocalizations {
   String modarchiveLicense(String license) {
     return 'ライセンス: $license';
   }
+
+  @override
+  String get quizCmpOpen => '自分の成績と比較';
+
+  @override
+  String get quizCmpTitle => '比較';
+
+  @override
+  String get quizCmpYou => 'あなた';
+
+  @override
+  String get quizCmpVs => '対';
+
+  @override
+  String get quizCmpNone => '未プレイ';
+
+  @override
+  String get quizCmpHidden => 'このプレイヤーは成績を公開していません。';
+
+  @override
+  String get quizCmpEmpty => 'この期間に比較できるものはありません。';
+
+  @override
+  String get quizCmpOnlyThem => '今日のシリーズをプレイすると、ここに自分の成績が表示されます。';
+
+  @override
+  String get quizCmpNeedPublic => '他のプレイヤーと比較するには、自分の成績を公開してください。';
+
+  @override
+  String get quizCmpPublicLabel => 'ブラインドテストの成績を公開する';
+
+  @override
+  String get quizCmpPublicHelp =>
+      '他のプレイヤーが自分の成績と比較でき、あなたも相手と比較できます。オフにしても、プレイ結果はランキングに残ります。';
+
+  @override
+  String get quizCmpPoints => 'ポイント';
+
+  @override
+  String get quizCmpAccuracy => '正解数';
+
+  @override
+  String get quizCmpGames => 'プレイ回数';
+
+  @override
+  String get quizCmpSpeed => '平均回答時間';
+
+  @override
+  String get quizCmpBest => 'ベストスコア';
+
+  @override
+  String get quizCmpDuel => '直接対決';
+
+  @override
+  String get quizCmpDuelWins => '勝利数';
+
+  @override
+  String get quizCmpMetric => '指標';
+
+  @override
+  String get quizCmpSeconds => '秒';
+
+  @override
+  String get quizCmpMetricCumul => '累計ポイント';
+
+  @override
+  String get quizCmpMetricPoints => '1日のポイント';
+
+  @override
+  String get quizCmpMetricAccuracy => '正解率 (%)';
+
+  @override
+  String get quizCmpTabOverview => '概要';
+
+  @override
+  String get quizCmpTabSeries => 'シリーズ別';
+
+  @override
+  String get quizCmpTabKinds => '問題の種類別';
+
+  @override
+  String get quizCmpTabPlatforms => 'プラットフォーム別';
+
+  @override
+  String get quizCmpTabDays => '日別';
+
+  @override
+  String quizCmpDuelFoot(int games, int ties) {
+    return '両者がプレイした回数: $games · 引き分け: $ties';
+  }
+
+  @override
+  String get quizCmpSaveFailed => '設定を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get quizCmpToSetting => '設定を開く';
+
+  @override
+  String get iosDocumentsHint => '音楽は My Music フォルダに入れてください';
 }

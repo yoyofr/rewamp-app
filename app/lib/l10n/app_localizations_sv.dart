@@ -3756,6 +3756,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsPmHardcut => 'Hardcut';
 
   @override
+  String get settingsPmShowPresetName => 'Visa presetens namn när den byts';
+
+  @override
   String get settingsPmHardcutSubtitle => 'Beat-synkat presetbyte';
 
   @override
@@ -5350,48 +5353,40 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inga nyligen spelade låtar att börja med';
 
   @override
-  String get releaseNotesV12BlindTest =>
-      'Blindtest i appen: dagens quiz och dina egna blindtester, skapade ur katalogen.';
+  String get releaseNotesV13Compare =>
+      'Blindtest mot varandra: jämför din statistik med en annan spelare på topplistan — kurvor dag för dag (poäng, rätta svar, totalt), per serie, frågetyp och plattform. Under Konto väljer du om andra får jämföra sig med dig.';
 
   @override
-  String get releaseNotesV12VizLayout =>
-      'Flera visualiseringar samtidigt: en vy av rutor som du flyttar, lägger till eller tar bort med gester, med soloverläge.';
+  String get releaseNotesV13Remix =>
+      'Remixar: OC ReMix, AmigaRemix och RKO anger originalkompositören, leder till originalsoundtracket och spelar originallåten; OC ReMix-album får ett eget kort (medverkande, referenser).';
 
   @override
-  String get releaseNotesV12Stats =>
-      'Rikare statistik: lyssningsrytm, upptäckter, plattformar, epoker, pallplatser, enheter och mest spelade demoscengrupper, jämfört med föregående period — varje värde leder till en sökning.';
+  String get releaseNotesV13Sid =>
+      'SID: covers som listas i STIL anger originalkompositören, delspår för delspår.';
 
   @override
-  String get releaseNotesV12Live =>
-      'Live: vem som lyssnar just nu, den här timmen och i dag; ditt kontos lyssningar visas under ”Nyligen spelat”.';
+  String get releaseNotesV13Live =>
+      'Live: uppdateras var 20:e sekund och så fort ditt spår byts, med ett val för att även se dina egna lyssningar.';
 
   @override
-  String get releaseNotesV12Resume =>
-      'Fortsätt där du slutade på en annan enhet: sessionen följer ditt konto.';
+  String get releaseNotesV13Playlists =>
+      'Synkade spellistor: när två enheter ändrar samma spellista samtidigt slås ändringarna ihop i stället för att skrivas över, utan dubbletter.';
 
   @override
-  String get releaseNotesV12ModArchive =>
-      'The Mod Archive: dess data och topplistor i appen.';
+  String get releaseNotesV13Search =>
+      'Sök: grupper och produktioner följer samlingsfiltret; statistiken räknar varje artist i en delad kreditering.';
 
   @override
-  String get releaseNotesV12Artists =>
-      'Artister: landet utskrivet på ditt språk, och bilden i helskärm med ett tryck.';
+  String get releaseNotesV13Desktop =>
+      'Dator: kompakta rader i kön och spårdetaljer i minispelaren.';
 
   @override
-  String get releaseNotesV12Intro =>
-      'Nio nya introeffekter vid start: plasma, tunnel, neonrutnät, eld, moaré, metabollar, glenz, punktsfär och vågor.';
+  String get releaseNotesV13ProjectM =>
+      'projectM: en inställning för att sluta visa presetens namn vid varje byte.';
 
   @override
-  String get releaseNotesV12LinkedFolders =>
-      'Snabbare länkade mappar: en diskret genomsökning i bakgrunden, en uppdatering när en mapp öppnas, och på Android läses filerna på plats, utan kopiering.';
-
-  @override
-  String get releaseNotesV12Transitions =>
-      'Övergångar: övertoning och gapless fungerar nu från spår till spår i en kö som blandar motorer, album och monospår.';
-
-  @override
-  String get releaseNotesV12Fixes =>
-      'Åtgärdat: kontosynk och att skapa spellistor på Android 13 och äldre, arkiv som laddades ner i onödan, taggar på album- och delspårsskärmar, tysta KSS-spår hoppas över.';
+  String get releaseNotesV13Fixes =>
+      'Åtgärdat: MIDI-toner som bröts direkt efter anslaget, vissa tysta GBS-filer, FM-moduler (OPL) som höll en processorkärna upptagen, ett gränssnitt förskjutet ett halvt fönster på Linux med NVIDIA, spellisterader dolda under minispelaren, ”Visa album” från en rads meny.';
 
   @override
   String get settingsRenderBackend => 'Renderingsmotor';
@@ -5514,6 +5509,14 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get settingsShareListeningSubtitle =>
       'Dina uppspelningar räknas fortfarande i din statistik och topplistorna; de listas bara aldrig i Live.';
+
+  @override
+  String get settingsLiveShowSelfTitle =>
+      'Se även mina egna uppspelningar i Live';
+
+  @override
+  String get settingsLiveShowSelfSubtitle =>
+      'Live utelämnar normalt det du själv lyssnar på. Detta ändrar bara vad du ser, inte vad andra ser.';
 
   @override
   String get shortcutVizInfo => 'Visa spårets och förinställningens namn';
@@ -5711,6 +5714,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get quizPreparing => 'Förbereder klippen…';
+
+  @override
+  String get quizReady => 'Klippen är klara. Tiden startar med det första.';
 
   @override
   String quizPrepStep(int done, int total, String mb) {
@@ -6130,6 +6136,50 @@ class AppLocalizationsSv extends AppLocalizations {
   String get searchCategoryGameGenre => 'Spelgenrer';
 
   @override
+  String get songViewOnSite => 'Visa på källwebbplatsen';
+
+  @override
+  String songAfterComposers(String names) {
+    return 'Efter $names';
+  }
+
+  @override
+  String get songListenOriginal => 'Lyssna på originalet';
+
+  @override
+  String get songOriginalProduction => 'Originalproduktion';
+
+  @override
+  String get songOriginalSoundtrack => 'Originalsoundtrack';
+
+  @override
+  String get albumInfo => 'Albuminfo';
+
+  @override
+  String get albumCreditArrangers => 'Arrangörer';
+
+  @override
+  String get albumCreditComposers => 'Kompositörer';
+
+  @override
+  String get albumCreditDirectors => 'Ledning';
+
+  @override
+  String get albumCreditAssistantDirectors => 'Biträdande ledning';
+
+  @override
+  String get albumCreditPerformers => 'Medverkande';
+
+  @override
+  String get albumCreditArtwork => 'Illustrationer';
+
+  @override
+  String get albumCreditLyrics => 'Texter';
+
+  @override
+  String get albumCreditAudioEngineers => 'Ljudtekniker';
+
+  @override
   String songGuessedArtists(String names) {
     return 'Trolig upphovsperson: $names';
   }
@@ -6205,4 +6255,106 @@ class AppLocalizationsSv extends AppLocalizations {
   String modarchiveLicense(String license) {
     return 'Licens: $license';
   }
+
+  @override
+  String get quizCmpOpen => 'Jämför med din statistik';
+
+  @override
+  String get quizCmpTitle => 'Jämför';
+
+  @override
+  String get quizCmpYou => 'Du';
+
+  @override
+  String get quizCmpVs => 'mot';
+
+  @override
+  String get quizCmpNone => 'Inte spelat';
+
+  @override
+  String get quizCmpHidden => 'Den här spelaren delar inte sin statistik.';
+
+  @override
+  String get quizCmpEmpty => 'Inget att jämföra för den här perioden.';
+
+  @override
+  String get quizCmpOnlyThem =>
+      'Spela en dagsserie för att se dina egna siffror här.';
+
+  @override
+  String get quizCmpNeedPublic =>
+      'Gör din egen statistik synlig för att jämföra med andra spelare.';
+
+  @override
+  String get quizCmpPublicLabel => 'Min blindteststatistik är synlig';
+
+  @override
+  String get quizCmpPublicHelp =>
+      'Andra spelare kan jämföra den med sin egen, och du kan jämföra med dem. Avmarkerad räknas dina omgångar fortfarande på topplistan.';
+
+  @override
+  String get quizCmpPoints => 'Poäng';
+
+  @override
+  String get quizCmpAccuracy => 'Rätta svar';
+
+  @override
+  String get quizCmpGames => 'Spelade omgångar';
+
+  @override
+  String get quizCmpSpeed => 'Genomsnittlig svarstid';
+
+  @override
+  String get quizCmpBest => 'Bästa omgång';
+
+  @override
+  String get quizCmpDuel => 'Inbördes möten';
+
+  @override
+  String get quizCmpDuelWins => 'Vunna omgångar';
+
+  @override
+  String get quizCmpMetric => 'Mått';
+
+  @override
+  String get quizCmpSeconds => 's';
+
+  @override
+  String get quizCmpMetricCumul => 'Ackumulerade poäng';
+
+  @override
+  String get quizCmpMetricPoints => 'Poäng per dag';
+
+  @override
+  String get quizCmpMetricAccuracy => 'Rätta svar (%)';
+
+  @override
+  String get quizCmpTabOverview => 'Översikt';
+
+  @override
+  String get quizCmpTabSeries => 'Per serie';
+
+  @override
+  String get quizCmpTabKinds => 'Per frågetyp';
+
+  @override
+  String get quizCmpTabPlatforms => 'Per plattform';
+
+  @override
+  String get quizCmpTabDays => 'Per dag';
+
+  @override
+  String quizCmpDuelFoot(int games, int ties) {
+    return 'Omgångar som båda spelat: $games · oavgjorda: $ties';
+  }
+
+  @override
+  String get quizCmpSaveFailed =>
+      'Inställningen kunde inte sparas. Försök igen.';
+
+  @override
+  String get quizCmpToSetting => 'Öppna inställningen';
+
+  @override
+  String get iosDocumentsHint => 'Lägg din musik i mappen My Music';
 }

@@ -117,13 +117,18 @@ const OpfsStore = (() => {
         root = await top.getDirectoryHandle('rewamp-x', { create: true });
         const est = await navigator.storage.estimate?.().catch(() => null);
         cap = Math.max(256 << 20, Math.min(4 * 2 ** 30, (est?.quota || 2 ** 31) * 0.25));
-        for await (const [k, h] of root.entries()) {
-          if (h.kind !== 'directory') continue;
-          const meta = await readMeta(h);
-          if (meta) index.set(k, { bytes: meta.bytes, used: meta.used || 0 });
-          else await root.removeEntry(k, { recursive: true }).catch(() => {});   // écriture interrompue
+        // Noms relevés AVANT d'effacer: on ne modifie pas un dossier qu'on parcourt.
+        const found = [];
+        for await (const [k, h] of root.entries()) found.push([k, h]);
+        let orphans = 0, stuck = 0;
+        for (const [k, h] of found) {
+          const meta = h.kind === 'directory' ? await readMeta(h) : null;
+          if (meta) { index.set(k, { bytes: meta.bytes, used: meta.used || 0 }); continue; }
+          orphans++;                                          // écriture interrompue
+          await root.removeEntry(k, { recursive: true }).catch(() => { stuck++; });
         }
-        say(`prêt: ${index.size} dossiers, ${(total() / 1e6).toFixed(0)} Mo sur ${(cap / 1e6).toFixed(0)} Mo permis`);
+        say(`prêt: ${index.size} dossiers, ${(total() / 1e6).toFixed(0)} Mo sur ${(cap / 1e6).toFixed(0)} Mo permis`
+          + (orphans ? `; ${orphans} dossiers incomplets effacés${stuck ? `, ${stuck} refusés` : ''}` : ''));
       } catch (err) { root = null; say('indisponible: ' + (err?.message || err)); }
     },
 
@@ -222,6 +227,39 @@ const OpfsStore = (() => {
     },
     // Dossiers montés sous `dir` (drop d'un dossier parent).
     unmountUnder(dir) { for (const d of [...mounted.keys()]) if (d === dir || d.startsWith(dir + '/')) this.unmount(d); },
+
+    // Oublie les dossiers sous `dir` (ou TOUS, sans argument): la source a
+    // changé, ou l'utilisateur vide ses fichiers. Un dossier monté en ce moment
+    // perd son _meta.json — unmount() l'effacera, et sinon le démarrage suivant
+    // (un dossier sans méta est une écriture interrompue).
+    async forget(dir) {
+      if (!root) return;
+      const busy = new Set([...mounted.keys()].map(keyOf));
+      for (const k of [...index.keys()]) {
+        const d = decodeURIComponent(k);
+        if (dir != null && d !== dir && !d.startsWith(dir + '/')) continue;
+        index.delete(k);
+        if (busy.has(k)) await root.getDirectoryHandle(k).then(h => h.removeEntry(META)).catch(() => {});
+        else await root.removeEntry(k, { recursive: true }).catch(() => {});
+      }
+    },
+
+    // « Effacer les fichiers téléchargés »: tout ce que le dossier contient
+    // VRAIMENT, pas seulement ce que l'index connaît (un dossier incomplet n'y
+    // est pas). Ce qui est monté perd son méta et part à son unmount().
+    async wipe() {
+      if (!root) return { ready: false };
+      const busy = new Set([...mounted.keys()].map(keyOf)), names = [];
+      for await (const [k] of root.entries()) names.push(k);
+      let removed = 0, kept = 0, failed = 0;
+      for (const k of names) {
+        index.delete(k);
+        if (busy.has(k)) { kept++; await root.getDirectoryHandle(k).then(h => h.removeEntry(META)).catch(() => {}); continue; }
+        await root.removeEntry(k, { recursive: true }).then(() => { removed++; }, () => { failed++; });
+      }
+      say(`vidé: ${removed} dossiers effacés, ${kept} en cours d'usage, ${failed} refusés`);
+      return { ready: true, removed, kept, failed };
+    },
 
     stats() {
       let open = 0, bytes = 0;

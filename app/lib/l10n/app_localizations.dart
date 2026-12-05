@@ -95,8 +95,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -104,9 +103,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -6145,6 +6142,12 @@ abstract class AppLocalizations {
   /// **'Hardcut'**
   String get settingsPmHardcut;
 
+  /// No description provided for @settingsPmShowPresetName.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the preset name when it changes'**
+  String get settingsPmShowPresetName;
+
   /// No description provided for @settingsPmHardcutSubtitle.
   ///
   /// In en, this message translates to:
@@ -8821,71 +8824,59 @@ abstract class AppLocalizations {
   /// **'No recent listens to start from'**
   String get sleepTimerNothingToPlay;
 
-  /// Release note: blind test tab in the app (daily quiz, custom blind tests)
+  /// Release note: compare blind test statistics with another player
   ///
   /// In en, this message translates to:
-  /// **'Blind test in the app: the daily quiz and your own blind tests, built from the catalogue.'**
-  String get releaseNotesV12BlindTest;
+  /// **'Blind test head to head: compare your statistics with another player from the leaderboard — day-by-day curves (points, correct answers, running total), by series, question type and platform. In Account, choose whether others can compare with you.'**
+  String get releaseNotesV13Compare;
 
-  /// Release note: several visualizers at once in a tiled layout
+  /// Release note: OC ReMix / AmigaRemix / RKO original composer, soundtrack and tune
   ///
   /// In en, this message translates to:
-  /// **'Several visualizers at once: a view made of tiles you move, add or remove by gesture, with a solo mode.'**
-  String get releaseNotesV12VizLayout;
+  /// **'Remixes: OC ReMix, AmigaRemix and RKO credit the original composer, lead to the original soundtrack and play the original tune; OC ReMix albums get their own record (credits, references).'**
+  String get releaseNotesV13Remix;
 
-  /// Release note: richer listening statistics
+  /// Release note: SID covers listed in STIL credit the original composer per subsong
   ///
   /// In en, this message translates to:
-  /// **'Richer statistics: listening rhythm, discoveries, platforms, eras, podiums, devices and most-played demoscene groups, compared with the previous period — each value leads to a search.'**
-  String get releaseNotesV12Stats;
+  /// **'SID: covers listed in STIL credit the original composer, subsong by subsong.'**
+  String get releaseNotesV13Sid;
 
-  /// Release note: Live — who is listening now, and account plays in Recently played
+  /// Release note: Live feed refreshed every 20 s, option to see your own plays
   ///
   /// In en, this message translates to:
-  /// **'Live: who is listening right now, this hour and today; your account\'s plays appear in Recently played.'**
-  String get releaseNotesV12Live;
+  /// **'Live: refreshed every 20 seconds and as soon as your track changes, with an option to see your own plays.'**
+  String get releaseNotesV13Live;
 
-  /// Release note: resume a listening session on another device
+  /// Release note: synced playlists merged across devices
   ///
   /// In en, this message translates to:
-  /// **'Pick up where you left off on another device: the session follows your account.'**
-  String get releaseNotesV12Resume;
+  /// **'Synced playlists: when two devices change the same playlist at once, the changes are merged instead of overwritten, without duplicates.'**
+  String get releaseNotesV13Playlists;
 
-  /// Release note: The Mod Archive data in the app
+  /// Release note: search follows the collection filter; stats per artist of a credit
   ///
   /// In en, this message translates to:
-  /// **'The Mod Archive: its data and charts in the app.'**
-  String get releaseNotesV12ModArchive;
+  /// **'Search: groups and productions follow the collection filter; statistics count every artist of a shared credit.'**
+  String get releaseNotesV13Search;
 
-  /// Release note: artist country names and full-screen artist picture
+  /// Release note: desktop queue rows and mini player details
   ///
   /// In en, this message translates to:
-  /// **'Artists: the country spelled out in your language, and the picture full screen with a tap.'**
-  String get releaseNotesV12Artists;
+  /// **'Desktop: compact queue rows and track details in the mini player.'**
+  String get releaseNotesV13Desktop;
 
-  /// Release note: nine new launch intro effects
+  /// Release note: projectM setting to hide the preset name on change
   ///
   /// In en, this message translates to:
-  /// **'Nine new launch intro effects: plasma, tunnel, neon grid, fire, moiré, metaballs, glenz, dot sphere and wobble.'**
-  String get releaseNotesV12Intro;
+  /// **'projectM: a setting to stop showing the preset name on every change.'**
+  String get releaseNotesV13ProjectM;
 
-  /// Release note: faster linked folders, Android reads in place
+  /// Release note: list of fixes
   ///
   /// In en, this message translates to:
-  /// **'Faster linked folders: a quiet background scan, a refresh when you open a folder, and on Android files are read in place, without copying.'**
-  String get releaseNotesV12LinkedFolders;
-
-  /// Release note: reliable crossfade/gapless across engines, albums and mono tracks
-  ///
-  /// In en, this message translates to:
-  /// **'Transitions: crossfade and gapless now work from one track to the next in a queue mixing engines, albums and mono tracks.'**
-  String get releaseNotesV12Transitions;
-
-  /// Release note: fixes in 1.2
-  ///
-  /// In en, this message translates to:
-  /// **'Fixed: account sync and playlist creation on Android 13 and earlier, archives downloaded again for nothing, tags on album and subsong screens, silent KSS tracks skipped.'**
-  String get releaseNotesV12Fixes;
+  /// **'Fixed: MIDI notes cut right after being struck, some silent GBS files, FM (OPL) modules keeping a processor core busy, the interface shifted by half a window on Linux with NVIDIA, playlist rows hidden under the mini player, “View album” from a row\'s menu.'**
+  String get releaseNotesV13Fixes;
 
   /// Settings (macOS): rendering engine choice (Impeller / Skia)
   ///
@@ -9036,6 +9027,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your plays still count for your stats and the charts; they are just never listed in Live.'**
   String get settingsShareListeningSubtitle;
+
+  /// No description provided for @settingsLiveShowSelfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also see my own plays in Live'**
+  String get settingsLiveShowSelfTitle;
+
+  /// No description provided for @settingsLiveShowSelfSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live normally leaves out what you are playing yourself. This only changes what you see, not what others see.'**
+  String get settingsLiveShowSelfSubtitle;
 
   /// No description provided for @shortcutVizInfo.
   ///
@@ -9372,6 +9375,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preparing the clips…'**
   String get quizPreparing;
+
+  /// No description provided for @quizReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The clips are ready. The timer starts with the first one.'**
+  String get quizReady;
 
   /// Blind test (quiz) — from webapp/lang quiz.prepStep.
   ///
@@ -10057,6 +10066,90 @@ abstract class AppLocalizations {
   /// **'Game genres'**
   String get searchCategoryGameGenre;
 
+  /// No description provided for @songViewOnSite.
+  ///
+  /// In en, this message translates to:
+  /// **'View on the source site'**
+  String get songViewOnSite;
+
+  /// Info panel: composers of the ORIGINAL work an arrangement is based on (never co-authors)
+  ///
+  /// In en, this message translates to:
+  /// **'After {names}'**
+  String songAfterComposers(String names);
+
+  /// No description provided for @songListenOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the original'**
+  String get songListenOriginal;
+
+  /// No description provided for @songOriginalProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Original production'**
+  String get songOriginalProduction;
+
+  /// No description provided for @songOriginalSoundtrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Original soundtrack'**
+  String get songOriginalSoundtrack;
+
+  /// No description provided for @albumInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Album info'**
+  String get albumInfo;
+
+  /// No description provided for @albumCreditArrangers.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrangers'**
+  String get albumCreditArrangers;
+
+  /// No description provided for @albumCreditComposers.
+  ///
+  /// In en, this message translates to:
+  /// **'Composers'**
+  String get albumCreditComposers;
+
+  /// No description provided for @albumCreditDirectors.
+  ///
+  /// In en, this message translates to:
+  /// **'Directors'**
+  String get albumCreditDirectors;
+
+  /// No description provided for @albumCreditAssistantDirectors.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant directors'**
+  String get albumCreditAssistantDirectors;
+
+  /// No description provided for @albumCreditPerformers.
+  ///
+  /// In en, this message translates to:
+  /// **'Performers'**
+  String get albumCreditPerformers;
+
+  /// No description provided for @albumCreditArtwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Artwork'**
+  String get albumCreditArtwork;
+
+  /// No description provided for @albumCreditLyrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get albumCreditLyrics;
+
+  /// No description provided for @albumCreditAudioEngineers.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio engineers'**
+  String get albumCreditAudioEngineers;
+
   /// Info panel: artist(s) whose credit is only guessed
   ///
   /// In en, this message translates to:
@@ -10116,6 +10209,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Licence: {license}'**
   String modarchiveLicense(String license);
+
+  /// No description provided for @quizCmpOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with your stats'**
+  String get quizCmpOpen;
+
+  /// No description provided for @quizCmpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get quizCmpTitle;
+
+  /// No description provided for @quizCmpYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get quizCmpYou;
+
+  /// No description provided for @quizCmpVs.
+  ///
+  /// In en, this message translates to:
+  /// **'vs'**
+  String get quizCmpVs;
+
+  /// No description provided for @quizCmpNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not played'**
+  String get quizCmpNone;
+
+  /// No description provided for @quizCmpHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'This player does not share their statistics.'**
+  String get quizCmpHidden;
+
+  /// No description provided for @quizCmpEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to compare over this period.'**
+  String get quizCmpEmpty;
+
+  /// No description provided for @quizCmpOnlyThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a daily series to see your own numbers here.'**
+  String get quizCmpOnlyThem;
+
+  /// No description provided for @quizCmpNeedPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Make your own statistics visible to compare with other players.'**
+  String get quizCmpNeedPublic;
+
+  /// No description provided for @quizCmpPublicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'My blind test statistics are visible'**
+  String get quizCmpPublicLabel;
+
+  /// No description provided for @quizCmpPublicHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Other players can compare them with theirs, and you can compare with them. Unticked, your games still count on the leaderboard.'**
+  String get quizCmpPublicHelp;
+
+  /// No description provided for @quizCmpPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get quizCmpPoints;
+
+  /// No description provided for @quizCmpAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answers'**
+  String get quizCmpAccuracy;
+
+  /// No description provided for @quizCmpGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Games played'**
+  String get quizCmpGames;
+
+  /// No description provided for @quizCmpSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Average answer time'**
+  String get quizCmpSpeed;
+
+  /// No description provided for @quizCmpBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best game'**
+  String get quizCmpBest;
+
+  /// No description provided for @quizCmpDuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Head to head'**
+  String get quizCmpDuel;
+
+  /// No description provided for @quizCmpDuelWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Games won'**
+  String get quizCmpDuelWins;
+
+  /// No description provided for @quizCmpMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure'**
+  String get quizCmpMetric;
+
+  /// Unit after an average answer time, e.g. "6.2 s".
+  ///
+  /// In en, this message translates to:
+  /// **'s'**
+  String get quizCmpSeconds;
+
+  /// No description provided for @quizCmpMetricCumul.
+  ///
+  /// In en, this message translates to:
+  /// **'Cumulative points'**
+  String get quizCmpMetricCumul;
+
+  /// No description provided for @quizCmpMetricPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points per day'**
+  String get quizCmpMetricPoints;
+
+  /// No description provided for @quizCmpMetricAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answers (%)'**
+  String get quizCmpMetricAccuracy;
+
+  /// No description provided for @quizCmpTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get quizCmpTabOverview;
+
+  /// No description provided for @quizCmpTabSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'By series'**
+  String get quizCmpTabSeries;
+
+  /// No description provided for @quizCmpTabKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'By question type'**
+  String get quizCmpTabKinds;
+
+  /// No description provided for @quizCmpTabPlatforms.
+  ///
+  /// In en, this message translates to:
+  /// **'By platform'**
+  String get quizCmpTabPlatforms;
+
+  /// No description provided for @quizCmpTabDays.
+  ///
+  /// In en, this message translates to:
+  /// **'By day'**
+  String get quizCmpTabDays;
+
+  /// No description provided for @quizCmpDuelFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Games both played: {games} · ties: {ties}'**
+  String quizCmpDuelFoot(int games, int ties);
+
+  /// No description provided for @quizCmpSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the setting. Try again.'**
+  String get quizCmpSaveFailed;
+
+  /// No description provided for @quizCmpToSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the setting'**
+  String get quizCmpToSetting;
+
+  /// Name (and text) of the file Rewamp puts in its iOS Documents folder so the folder shows in the Files app. 'My Music' is the folder's name and stays in English. No / or : characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Put your music in the My Music folder'**
+  String get iosDocumentsHint;
 }
 
 class _AppLocalizationsDelegate

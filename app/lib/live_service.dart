@@ -35,6 +35,10 @@ class LiveService extends ChangeNotifier with WidgetsBindingObserver {
   /// Vrai quand le dernier battement a annoncé un morceau: nous comptons
   /// alors parmi les « en écoute » — que `live_feed` ne nous montre pas.
   bool get announcing => _lastSent != null;
+
+  /// Le morceau annoncé par le dernier battement (`uuid` / `uuid#N`), null si
+  /// aucun.
+  String? get announced => _lastSent;
   PlayerController? _player;
   Timer? _timer;
   bool _off = false;

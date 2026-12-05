@@ -3595,6 +3595,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPmHardcut => 'Hardcut';
 
   @override
+  String get settingsPmShowPresetName => '预设切换时显示名称';
+
+  @override
   String get settingsPmHardcutSubtitle => '跟随节拍切换预设';
 
   @override
@@ -5122,43 +5125,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sleepTimerNothingToPlay => '没有可开始播放的最近收听记录';
 
   @override
-  String get releaseNotesV12BlindTest => '应用内盲听测试：每日竞猜，以及用曲库制作的自定义盲听测试。';
+  String get releaseNotesV13Compare =>
+      '盲听测试一对一：与排行榜上的其他玩家比较成绩——逐日曲线（得分、答对数、累计），并按系列、题型和平台细分。可在“账户”中选择是否允许他人与你比较。';
 
   @override
-  String get releaseNotesV12VizLayout =>
-      '同时显示多个可视化：由图块组成的视图，可用手势移动、添加或移除，并支持独奏模式。';
+  String get releaseNotesV13Remix =>
+      '混音：OC ReMix、AmigaRemix 和 RKO 会注明原作曲者，链接到原声音乐并可播放原曲；OC ReMix 专辑有自己的资料页（制作人员、参考链接）。';
 
   @override
-  String get releaseNotesV12Stats =>
-      '更丰富的统计：收听节奏、新发现、平台、年代、名次、设备以及收听最多的演示场景团体，并与上一时段对比——每项数值都可跳转到搜索。';
+  String get releaseNotesV13Sid => 'SID：STIL 列出的翻奏曲会按子曲目注明原作曲者。';
 
   @override
-  String get releaseNotesV12Live => '直播：此刻、本小时和今天谁在收听；你账户的播放记录会出现在“最近播放”中。';
+  String get releaseNotesV13Live => '实时：每 20 秒刷新一次，你的曲目一切换也会立即刷新，并可选择显示你自己的播放。';
 
   @override
-  String get releaseNotesV12Resume => '在另一台设备上从中断处继续：会话随你的账户同步。';
+  String get releaseNotesV13Playlists =>
+      '同步播放列表：两台设备同时修改同一播放列表时，更改会合并而不是相互覆盖，也不会产生重复。';
 
   @override
-  String get releaseNotesV12ModArchive => 'The Mod Archive：其数据和排行榜现已进入应用。';
+  String get releaseNotesV13Search => '搜索：团体和作品会遵循合集筛选；统计会为共同署名的每位艺术家计数。';
 
   @override
-  String get releaseNotesV12Artists => '艺术家：以你的语言显示国家全称，轻点即可全屏查看照片。';
+  String get releaseNotesV13Desktop => '桌面：队列行更紧凑，迷你播放器显示曲目详情。';
 
   @override
-  String get releaseNotesV12Intro =>
-      '九种新的启动片头效果：等离子、隧道、霓虹网格、火焰、摩尔纹、元球、glenz、点阵球体和波动。';
+  String get releaseNotesV13ProjectM => 'projectM：新增设置，可不再在每次切换时显示预设名称。';
 
   @override
-  String get releaseNotesV12LinkedFolders =>
-      '关联文件夹更快：后台低调扫描，打开文件夹时刷新；在 Android 上文件就地读取，无需复制。';
-
-  @override
-  String get releaseNotesV12Transitions =>
-      '过渡：在混合多种引擎、专辑和单声道曲目的队列中，曲目之间的交叉淡入淡出和无缝播放现已正常工作。';
-
-  @override
-  String get releaseNotesV12Fixes =>
-      '已修复：Android 13 及更早版本上的账户同步和播放列表创建、压缩包无故重复下载、专辑和子曲目页面的标签、跳过无声的 KSS 曲目。';
+  String get releaseNotesV13Fixes =>
+      '已修复：MIDI 音符刚弹出就被切断、部分 GBS 无声、FM（OPL）模块占用一个处理器核心、Linux 上使用 NVIDIA 时界面偏移半个窗口、播放列表行被迷你播放器遮挡、从行菜单“查看专辑”。';
 
   @override
   String get settingsRenderBackend => '渲染引擎';
@@ -5273,6 +5268,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsShareListeningSubtitle => '你的播放仍会计入你的统计和排行榜，只是不会在“实时”中列出。';
+
+  @override
+  String get settingsLiveShowSelfTitle => '在实时中也看到我自己的播放';
+
+  @override
+  String get settingsLiveShowSelfSubtitle =>
+      '实时通常不会列出你自己正在播放的内容。这只改变你看到的内容，不影响其他人看到的内容。';
 
   @override
   String get shortcutVizInfo => '显示曲目和预设名称';
@@ -5459,6 +5461,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get quizPreparing => '正在准备片段…';
+
+  @override
+  String get quizReady => '片段已准备就绪。计时从第一段开始。';
 
   @override
   String quizPrepStep(int done, int total, String mb) {
@@ -5849,6 +5854,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchCategoryGameGenre => '游戏类型';
 
   @override
+  String get songViewOnSite => '在来源网站查看';
+
+  @override
+  String songAfterComposers(String names) {
+    return '原曲作者：$names';
+  }
+
+  @override
+  String get songListenOriginal => '收听原曲';
+
+  @override
+  String get songOriginalProduction => '原作品';
+
+  @override
+  String get songOriginalSoundtrack => '原声音乐';
+
+  @override
+  String get albumInfo => '专辑信息';
+
+  @override
+  String get albumCreditArrangers => '编曲';
+
+  @override
+  String get albumCreditComposers => '作曲';
+
+  @override
+  String get albumCreditDirectors => '总监';
+
+  @override
+  String get albumCreditAssistantDirectors => '助理总监';
+
+  @override
+  String get albumCreditPerformers => '演奏';
+
+  @override
+  String get albumCreditArtwork => '美术设计';
+
+  @override
+  String get albumCreditLyrics => '作词';
+
+  @override
+  String get albumCreditAudioEngineers => '音频工程师';
+
+  @override
   String songGuessedArtists(String names) {
     return '推测作者：$names';
   }
@@ -5920,4 +5969,103 @@ class AppLocalizationsZh extends AppLocalizations {
   String modarchiveLicense(String license) {
     return '许可：$license';
   }
+
+  @override
+  String get quizCmpOpen => '与你的成绩比较';
+
+  @override
+  String get quizCmpTitle => '比较';
+
+  @override
+  String get quizCmpYou => '你';
+
+  @override
+  String get quizCmpVs => '对';
+
+  @override
+  String get quizCmpNone => '未参与';
+
+  @override
+  String get quizCmpHidden => '该玩家未公开其成绩。';
+
+  @override
+  String get quizCmpEmpty => '该时段内没有可比较的内容。';
+
+  @override
+  String get quizCmpOnlyThem => '玩一局每日系列，即可在此看到你自己的成绩。';
+
+  @override
+  String get quizCmpNeedPublic => '公开你自己的成绩后才能与其他玩家比较。';
+
+  @override
+  String get quizCmpPublicLabel => '公开我的盲测成绩';
+
+  @override
+  String get quizCmpPublicHelp =>
+      '其他玩家可以将其与自己的成绩比较，你也可以与他们比较。取消勾选后，你的对局仍计入排行榜。';
+
+  @override
+  String get quizCmpPoints => '得分';
+
+  @override
+  String get quizCmpAccuracy => '答对题数';
+
+  @override
+  String get quizCmpGames => '已玩局数';
+
+  @override
+  String get quizCmpSpeed => '平均答题时间';
+
+  @override
+  String get quizCmpBest => '最佳一局';
+
+  @override
+  String get quizCmpDuel => '正面对决';
+
+  @override
+  String get quizCmpDuelWins => '获胜局数';
+
+  @override
+  String get quizCmpMetric => '指标';
+
+  @override
+  String get quizCmpSeconds => '秒';
+
+  @override
+  String get quizCmpMetricCumul => '累计得分';
+
+  @override
+  String get quizCmpMetricPoints => '每日得分';
+
+  @override
+  String get quizCmpMetricAccuracy => '正确率 (%)';
+
+  @override
+  String get quizCmpTabOverview => '概览';
+
+  @override
+  String get quizCmpTabSeries => '按系列';
+
+  @override
+  String get quizCmpTabKinds => '按题型';
+
+  @override
+  String get quizCmpTabPlatforms => '按平台';
+
+  @override
+  String get quizCmpTabDays => '按日期';
+
+  @override
+  String quizCmpDuelFoot(int games, int ties) {
+    return '双方都玩过的局数: $games · 平局: $ties';
+  }
+
+  @override
+  String get quizCmpSaveFailed => '无法保存设置，请重试。';
+
+  @override
+  String get quizCmpToSetting => '打开设置';
+
+  @override
+  String get iosDocumentsHint => '请将音乐放入 My Music 文件夹';
 }

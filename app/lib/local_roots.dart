@@ -28,6 +28,9 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'engines.dart' show kEngines;
+import 'l10n/app_localizations.dart'
+    show AppLocalizations, lookupAppLocalizations;
+import 'locale_resolution.dart' show resolveAppLocale;
 import 'formats.dart' show kCompanionOnlyExts;
 import 'local_db.dart';
 import 'local_ops.dart';
@@ -422,6 +425,31 @@ class LocalRoots extends ChangeNotifier {
   /// rouvre chaque signet. Une racine qu'on ne peut pas rouvrir reste LISTÉE
   /// (grisée) — ses ♥ et playlists ne disparaissent pas parce qu'un disque
   /// n'est pas branché.
+  /// iOS: Fichiers › Sur mon iPhone ne montre le dossier d'une app que si son
+  /// `Documents` contient quelque chose (constaté: invisible tant que rien n'a
+  /// été téléchargé, rewamp-app#6). Au premier lancement on y pose un dossier
+  /// « My Music » et un court fichier texte, au nom traduit, qui dit d'y mettre
+  /// sa musique. UNE fois par installation (marqueur dans le dossier de
+  /// support): ce que l'utilisateur efface ne revient pas. Le texte n'entre pas
+  /// dans la bibliothèque (le parcours n'indexe que le jouable).
+  static Future<void> _seedAppFolder(Directory docs) async {
+    try {
+      final marker = File(p.join(
+          (await getApplicationSupportDirectory()).path, 'documents_seeded'));
+      if (await marker.exists()) return;
+      await Directory(p.join(docs.path, 'My Music')).create(recursive: true);
+      final l10n = lookupAppLocalizations(resolveAppLocale(
+          PlatformDispatcher.instance.locale,
+          AppLocalizations.supportedLocales));
+      final hint = l10n.iosDocumentsHint.replaceAll(RegExp(r'[/:\\]'), ' ').trim();
+      final note = File(p.join(docs.path, '$hint.txt'));
+      if (!await note.exists()) await note.writeAsString('$hint\n');
+      await marker.create(recursive: true);
+    } catch (e) {
+      debugPrint('[roots] dossier Documents: $e');
+    }
+  }
+
   Future<void> init() async {
     if (_loaded || !supported) return;
     _loaded = true;
@@ -451,6 +479,7 @@ class LocalRoots extends ChangeNotifier {
     if (Platform.isIOS) {
       try {
         final docs = await getApplicationDocumentsDirectory();
+        await _seedAppFolder(docs);
         resolved.insert(0, LocalRoot(
           id: appFolderId,
           kind: LocalRootKind.folder,

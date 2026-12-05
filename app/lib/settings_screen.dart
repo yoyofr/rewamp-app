@@ -1405,6 +1405,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         value: _settings.shareListening,
         onChanged: (v) => _settings.shareListening = v,
       ),
+      SwitchListTile(
+        secondary: const _ResetDot('liveShowSelf'),
+        title: Text(l10n.settingsLiveShowSelfTitle),
+        subtitle: Text(l10n.settingsLiveShowSelfSubtitle),
+        value: _settings.shareListening && _settings.liveShowSelf,
+        onChanged: _settings.shareListening
+            ? (v) => _settings.liveShowSelf = v
+            : null,
+      ),
       const Divider(height: 24, indent: 16, endIndent: 16),
       // Déclic de début de piste des rips CD — voir UserSettings.cdRipDeclick.
       // Pris en compte à l'ouverture du morceau suivant.
@@ -4068,6 +4077,11 @@ class _ProjectMSettingsScreenState extends State<ProjectMSettingsScreen> {
             min: 3, max: 60, divisions: 57,
             format: (v) => l10n.settingsValueSeconds(v.round()),
             onChanged: (v) => _s.pmPresetDuration = v,
+          ),
+          SwitchListTile(
+            title: _pmTitle(l10n.settingsPmShowPresetName, 'pmShowPresetName'),
+            value: _s.pmShowPresetName,
+            onChanged: (v) => _s.pmShowPresetName = v,
           ),
           _SubHeader(
               label: l10n.settingsPmTransitions, cs: cs, textTheme: textTheme),

@@ -18,9 +18,11 @@ import 'dart:math' as math;
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'account_screen.dart';
 import 'artwork_image.dart';
 import 'l10n.dart';
 import 'player_controller.dart';
+import 'quiz_compare_screen.dart';
 import 'quiz_core.dart';
 import 'quiz_custom_screen.dart';
 import 'quiz_playback.dart';
@@ -182,11 +184,21 @@ class _QuizScreenState extends State<QuizScreen> {
     super.dispose();
   }
 
+  late int _accountSerial = svc.accountSerial;
+
   void _changed() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    // Compte changé (connexion par e-mail): le classement affiché était celui
+    // de l'ancien — le service l'a jeté, on le redemande.
+    if (svc.accountSerial != _accountSerial) {
+      _accountSerial = svc.accountSerial;
+      _loadBoards();
+    }
   }
 
   void _loadBoards() {
+    unawaited(svc.loadQuizPublic());
     unawaited(svc.board('day', _day));
     if (_boardTab != 'day') unawaited(svc.board(_boardTab, _day));
   }
@@ -520,7 +532,11 @@ class _QuizScreenState extends State<QuizScreen> {
         final isMe = x['me'] == true, rank = (x['rank'] as num?)?.toInt() ?? 0;
         final total = (x['total'] as num?)?.toInt() ?? 0, correct = (x['correct'] as num?)?.toInt() ?? 0;
         final name = (x['name'] as String?)?.trim();
-        return Container(
+        // Un AUTRE joueur que le serveur désigne (`pid`) se touche: comparaison
+        // de ses statistiques aux nôtres. Sans `pid` (retiré, nous, anonyme),
+        // la ligne reste inerte.
+        final pid = isMe ? null : x['pid'] as String?;
+        final row = Container(
           decoration: !isMe
               ? null
               : x['shadow'] == true
@@ -528,7 +544,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   : BoxDecoration(color: theme.colorScheme.primaryContainer.withValues(alpha: .4)),
           padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
           child: Row(children: [
-            SizedBox(width: 32, child: Text('$rank', style: theme.textTheme.titleSmall)),
+            SizedBox(width: 32, child: Align(alignment: AlignmentDirectional.centerStart, child: _RankBadge(rank))),
             Expanded(
               child: Text(
                 '${name == null || name.isEmpty ? l.quizAnonPlayer : name}${isMe ? ' ${l.quizYou}' : ''}',
@@ -540,10 +556,32 @@ class _QuizScreenState extends State<QuizScreen> {
             Text('${(x['points'] as num?)?.toInt() ?? 0}', style: theme.textTheme.titleSmall),
           ]),
         );
+        if (pid == null || pid.isEmpty) return row;
+        return Tooltip(
+          message: l.quizCmpOpen,
+          waitDuration: const Duration(milliseconds: 600),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => QuizCompareScreen(pid: pid, name: name),
+            )),
+            child: row,
+          ),
+        );
       }
 
+      final pub = svc.quizPublic;
       body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final x in top) line(x),
+        // Hauteur bornée, la liste défile; notre ligne, hors du haut du
+        // classement, reste dessous quel que soit le défilement.
+        ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: math.min(400, MediaQuery.sizeOf(context).height * .46)),
+          child: ListView(
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            children: [for (final x in top) line(x)],
+          ),
+        ),
         if (me != null && !inTop) ...[const Center(child: Text('⋯')), line(me)],
         const SizedBox(height: 6),
         Text([l.quizBoardFoot(players, avg), if (better != null) l.quizBetterThan(better)].join(' · '),
@@ -552,6 +590,23 @@ class _QuizScreenState extends State<QuizScreen> {
           Text(l.quizShadowRank(ghostRank), style: theme.textTheme.bodySmall)
         else if (!UserSettings.instance.hasAuthToken)
           Text(l.quizSignInBoard, style: theme.textTheme.bodySmall),
+        // « Mes statistiques sont visibles » vit dans l'écran Compte; coupé,
+        // la comparaison l'est aussi dans l'autre sens: on le dit ici, avec
+        // le chemin vers le réglage.
+        if (pub == false) ...[
+          const SizedBox(height: 8),
+          Text(l.quizCmpNeedPublic, style: theme.textTheme.bodySmall),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () async {
+                await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AccountScreen()));
+                _loadBoards();
+              },
+              child: Text(l.quizCmpToSetting),
+            ),
+          ),
+        ],
       ]);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -734,6 +789,42 @@ class _QuizSaveBoxState extends State<_QuizSaveBox> {
 }
 
 // ── Une partie ───────────────────────────────────────────────────────────────
+/// Le rang dans une pastille ronde; les trois premiers aux couleurs des
+/// médailles (or, argent, bronze), comme le classement du web (.qz-rk).
+class _RankBadge extends StatelessWidget {
+  final int rank;
+  const _RankBadge(this.rank);
+
+  static const _medals = {
+    1: (bg: Color(0xFFF2C230), fg: Color(0xFF3A2C00)),
+    2: (bg: Color(0xFFC3C9D1), fg: Color(0xFF2A2F36)),
+    3: (bg: Color(0xFFD99A5B), fg: Color(0xFF3A2000)),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final m = _medals[rank];
+    return Container(
+      width: 24,
+      height: 24,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: m?.bg ?? cs.surfaceContainerHighest),
+      child: Text(
+        '$rank',
+        maxLines: 1,
+        softWrap: false,
+        style: TextStyle(
+          fontSize: rank >= 100 ? 10 : 12,
+          fontWeight: FontWeight.w700,
+          color: m?.fg ?? cs.onSurface,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+}
+
 class QuizGameScreen extends StatefulWidget {
   final PlayerController controller;
   final String series;
@@ -749,7 +840,7 @@ class QuizGameScreen extends StatefulWidget {
   State<QuizGameScreen> createState() => _QuizGameScreenState();
 }
 
-enum _Phase { intro, loading, confirm, preparing, question, result, error }
+enum _Phase { intro, loading, confirm, preparing, ready, question, result, error }
 
 class _QuizGameScreenState extends State<QuizGameScreen> {
   final svc = QuizService.instance;
@@ -853,6 +944,12 @@ class _QuizGameScreenState extends State<QuizGameScreen> {
       await Future.wait(qs.map((q) async {
         final r = rows[q] = await quizRowOf(q).catchError((_) => null);
         if (srv || r == null) return;
+        // Illisible par un navigateur: écartée ici aussi, pour que le même
+        // tirage donne le même quiz sur le web (QuizPlayback.webPlayable).
+        if (!await QuizPlayback.webPlayable(r)) {
+          heavy.add(q);
+          return;
+        }
         final b = bytes[q] = await QuizPlayback.bytesOf(r);
         if (_mb > 0 && b != null && b > _mb * 1e6) heavy.add(q);
       }));
@@ -911,6 +1008,12 @@ class _QuizGameScreenState extends State<QuizGameScreen> {
         return;
       }
     }
+    // PAUSE: le téléchargement a pu durer (et finir pendant qu'on regardait
+    // ailleurs) — la première question, et son chrono, ne partent qu'au geste.
+    final go = _go = Completer<bool>();
+    setState(() => phase = _Phase.ready);
+    _focus.requestFocus();
+    if (!await go.future || !mounted || gen != _gen) return;
     _ask();
   }
 
@@ -1064,8 +1167,17 @@ class _QuizGameScreenState extends State<QuizGameScreen> {
   }
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
-    if (e is! KeyDownEvent || phase != _Phase.question) return KeyEventResult.ignored;
+    if (e is! KeyDownEvent) return KeyEventResult.ignored;
     final k = e.logicalKey;
+    // Écran « prêt »: Entrée / Espace lancent la première question.
+    if (phase == _Phase.ready) {
+      if (k != LogicalKeyboardKey.enter && k != LogicalKeyboardKey.space && k != LogicalKeyboardKey.numpadEnter) {
+        return KeyEventResult.ignored;
+      }
+      if (_go?.isCompleted == false) _go!.complete(true);
+      return KeyEventResult.handled;
+    }
+    if (phase != _Phase.question) return KeyEventResult.ignored;
     final n = [LogicalKeyboardKey.digit1, LogicalKeyboardKey.digit2, LogicalKeyboardKey.digit3, LogicalKeyboardKey.digit4].indexOf(k);
     final np = [LogicalKeyboardKey.numpad1, LogicalKeyboardKey.numpad2, LogicalKeyboardKey.numpad3, LogicalKeyboardKey.numpad4].indexOf(k);
     final c = n >= 0 ? n : np;
@@ -1170,6 +1282,19 @@ class _QuizGameScreenState extends State<QuizGameScreen> {
           LinearProgressIndicator(value: prepTotal > 0 ? prepDone / prepTotal : null),
           const SizedBox(height: 8),
           Text('$prepDone / $prepTotal', style: theme.textTheme.bodySmall),
+        ]);
+      case _Phase.ready:
+        return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Text(l.quizReady, textAlign: TextAlign.center),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            key: const ValueKey('quiz-go'),
+            onPressed: () {
+              if (_go?.isCompleted == false) _go!.complete(true);
+            },
+            icon: const Icon(Icons.play_arrow),
+            label: Text(l.quizStart),
+          ),
         ]);
       case _Phase.question:
         return _question(l);

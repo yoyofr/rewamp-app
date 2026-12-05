@@ -6,7 +6,7 @@ import 'dart:math' as math;
 import 'dart:isolate';
 
 import 'package:archive/archive.dart';
-import 'package:crypto/crypto.dart' show sha1;
+import 'package:crypto/crypto.dart' show md5, sha1;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
@@ -2606,6 +2606,14 @@ class Artist {
   /// informative only.
   final String? source;
 
+  /// The credit names who wrote the ORIGINAL work — the game music a remix
+  /// arranges (`ocremix-composer`, `remix-composer` for AmigaRemix / RKO), the
+  /// piece a SID covers (`stil`) — not an author of this song: shown as
+  /// « after … », never on the artist line.
+  bool get isOriginalWork =>
+      source == 'ocremix-composer' || source == 'remix-composer' ||
+      source == 'stil';
+
   const Artist(
       {required this.id, required this.name, this.guessed = false, this.source});
 
@@ -3150,10 +3158,18 @@ class SongContext {
   /// md5 of the file — the key of its The Mod Archive record. Null for an
   /// archive or a non-tracker format.
   final String? md5;
+  /// The song's MAIN page on its source site (`page_url`; OC ReMix fills it:
+  /// the remix's page, or the album's for an album track). Null = none.
+  final String? pageUrl;
+  /// Secondary pages (`extra_urls`), in the server's order. Links to OPEN IN
+  /// THE BROWSER, never to embed: an in-app video comes from [videos].
+  final List<SongLink> extraUrls;
 
   const SongContext(
       {required this.song,
       this.md5,
+      this.pageUrl,
+      this.extraUrls = const [],
       this.artists = const [],
       this.tags = const {},
       this.videos = const [],
@@ -3196,17 +3212,272 @@ class SongContext {
     // Shape the payload like a search row so SearchResult.fromJson applies
     // (context has artists[{id,name}] instead of artist_names).
     final m = Map<String, dynamic>.of(j);
-    m['artist_names'] = artists.map((a) => a.name).toList();
+    // ⚠️ AUTHORS only, as the listings send them: the composers of the game
+    // music a remix arranges are in `artists` too ([Artist.isOriginalWork]),
+    // and a row rebuilt from the context — « re-download » — brought them back
+    // as co-authors of the remix.
+    final authors = [
+      for (final a in artists)
+        if (!a.isOriginalWork) a
+    ];
+    m['artist_names'] = [for (final a in authors) a.name];
+    if (authors.every((a) => a.id.isNotEmpty)) {
+      m['artist_ids'] = [for (final a in authors) a.id];
+    }
     final md5 = j['md5'];
+    final page = j['page_url'];
     return SongContext(
         song: SearchResult.fromJson(m),
         md5: md5 is String && md5.isNotEmpty ? md5 : null,
+        pageUrl: page is String && page.isNotEmpty ? page : null,
+        extraUrls: SongLink.listFrom(j['extra_urls']),
         artists: artists,
         tags: tags,
         videos: SongVideo.listFrom(j['videos']),
         notes: SongNote.listFrom(j['notes']),
         productions: ProductionRef.listFrom(j['productions']),
         subsongScores: SubsongScore.mapFrom(j['subsong_scores']));
+  }
+}
+
+/// One secondary page of a song (`get_song_context.extra_urls[]`). [kind]
+/// only picks an icon: 'video', 'reference' (a database or a source), 'other'.
+class SongLink {
+  final String url;
+  final String label;
+  final String kind;
+  const SongLink({required this.url, required this.label, this.kind = 'other'});
+
+  static List<SongLink> listFrom(Object? raw) => [
+        if (raw is List)
+          for (final x in raw)
+            if (x is Map && x['url'] is String && (x['url'] as String).isNotEmpty)
+              SongLink(
+                url: x['url'] as String,
+                label: (x['label'] is String && (x['label'] as String).isNotEmpty)
+                    ? x['label'] as String
+                    : Uri.tryParse(x['url'] as String)?.host ?? x['url'] as String,
+                kind: x['kind'] is String ? x['kind'] as String : 'other',
+              ),
+      ];
+}
+
+/// A game an OC ReMix arranges, with the albums of OUR catalogue that are its
+/// original soundtrack (`get_ocremix_info.games[]`).
+class OcremixGame {
+  final String name;
+  final List<({String albumId, String name, String? collection, String? platform, String? artworkUrl})> albums;
+  const OcremixGame({required this.name, this.albums = const []});
+}
+
+/// A community remix site's record of a remix (`get_remix_info`: AmigaRemix,
+/// RKO), reduced to what the info panel shows about the ORIGINAL work.
+class RemixInfo {
+  /// The site's text for the original composer, as written there
+  /// (« Jochen Hippel (Mad Max) ») — shown only when no catalogue artist is
+  /// credited `remix-composer`.
+  final String? composer;
+
+  /// Albums of our catalogue that are the original soundtrack.
+  final List<OcremixGame> games;
+
+  /// The EXACT original pieces we carry (RKO: the hvsc .sid and the remixed
+  /// subsong, 0-based; AmigaRemix: the original module, up to three copies).
+  final List<({String songId, String title, String? collection, int subsongIndex})> songs;
+
+  /// The demozoo productions the original comes from.
+  final List<({int id, String title})> productions;
+
+  const RemixInfo({
+    this.composer,
+    this.games = const [],
+    this.songs = const [],
+    this.productions = const [],
+  });
+
+  factory RemixInfo.fromJson(Map<String, dynamic> j) {
+    final o = j['original'] is Map
+        ? Map<String, dynamic>.from(j['original'] as Map)
+        : const <String, dynamic>{};
+    String? str(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
+    List list(String k) => o[k] is List ? o[k] as List : const [];
+    final albums = [
+      for (final a in list('albums'))
+        if (a is Map && a['album_id'] is String && a['name'] is String)
+          (
+            albumId: a['album_id'] as String,
+            name: a['name'] as String,
+            collection: a['collection'] as String?,
+            platform: a['platform'] as String?,
+            artworkUrl: a['artwork_url'] as String?,
+          ),
+    ];
+    return RemixInfo(
+      composer: str(o['composer']),
+      games: [
+        if (albums.isNotEmpty)
+          OcremixGame(name: str(o['title']) ?? '', albums: albums),
+      ],
+      songs: [
+        for (final s in list('songs'))
+          if (s is Map && s['song_id'] is String)
+            (
+              songId: s['song_id'] as String,
+              title: str(s['title']) ?? str(o['title']) ?? '',
+              collection: str(s['collection']),
+              subsongIndex: (s['subsong_index'] as num?)?.toInt() ?? 0,
+            ),
+      ],
+      productions: [
+        for (final p in list('productions'))
+          if (p is Map && p['id'] is num && p['title'] is String)
+            (id: (p['id'] as num).toInt(), title: p['title'] as String),
+      ],
+    );
+  }
+}
+
+/// OC ReMix's record of a remix or an album (`get_ocremix_info`), reduced to
+/// what the client shows: the original composers and the original games.
+class OcremixInfo {
+  /// Composers of the ORIGINAL pieces, deduplicated, in the server's order.
+  final List<String> composers;
+  final List<OcremixGame> games;
+
+  /// `remix` or `album` — what the server says the record IS. A track of an
+  /// OC ReMix album can have a remix record of its own: the song's `album_id`
+  /// says nothing about which one comes back.
+  final String kind;
+  bool get isRemix => kind == 'remix';
+
+  // ── Album record only (absent from a remix's) ───────────────────────────
+  /// OC ReMix's catalogue number (« OCRA-0029 »).
+  final String? catalog;
+  final DateTime? published;
+
+  /// The album's page on ocremix.org.
+  final String? pageUrl;
+
+  /// Credits by role, roles and names in the server's order. [role] is the
+  /// server's English key (« Arrangers », « Artwork »…): the screen
+  /// translates the ones it knows.
+  final List<({String role, List<String> names})> credits;
+
+  /// Other pages about the album (VGMdb, MusicBrainz, a trailer…).
+  final List<SongLink> refs;
+
+  const OcremixInfo({
+    this.composers = const [],
+    this.games = const [],
+    this.kind = 'remix',
+    this.catalog,
+    this.published,
+    this.pageUrl,
+    this.credits = const [],
+    this.refs = const [],
+  });
+
+  /// « Album: Record - MusicBrainz » → « MusicBrainz », « Album Record: VGMDb »
+  /// → « VGMDb »: the site, without OC ReMix's own filing prefix.
+  static String refLabel(String key) {
+    var k = key;
+    final dash = k.lastIndexOf(' - ');
+    if (dash >= 0) {
+      k = k.substring(dash + 3);
+    } else {
+      final colon = k.lastIndexOf(': ');
+      if (colon >= 0) k = k.substring(colon + 2);
+    }
+    k = k.trim();
+    return k.isEmpty ? key : k;
+  }
+
+  factory OcremixInfo.fromJson(Map<String, dynamic> j) {
+    final composers = <String>[];
+    void take(Object? list) {
+      if (list is! List) return;
+      for (final c in list) {
+        final n = c is Map ? c['name'] : null;
+        if (n is String && n.isNotEmpty && !composers.contains(n)) composers.add(n);
+      }
+    }
+    // Old servers sent no kind: a record with sources is a remix.
+    final sources = j['sources'];
+    final kind = j['kind'] is String
+        ? j['kind'] as String
+        : (sources is List && sources.isNotEmpty ? 'remix' : 'album');
+    final remix = kind == 'remix';
+    if (remix && sources is List) {
+      for (final x in sources) {
+        if (x is Map) take(x['composers']);
+      }
+    }
+    final games = <OcremixGame>[];
+    final rawGames = j['games'];
+    if (rawGames is List) {
+      for (final g in rawGames) {
+        if (g is! Map || g['name'] is! String) continue;
+        // A remix names its sources; an album only its games — and a remix
+        // with no source listed does NOT inherit every composer of the game.
+        if (!remix) take(g['composers']);
+        final albums = g['albums'];
+        games.add(OcremixGame(name: g['name'] as String, albums: [
+          if (albums is List)
+            for (final a in albums)
+              if (a is Map && a['album_id'] is String && a['name'] is String)
+                (
+                  albumId: a['album_id'] as String,
+                  name: a['name'] as String,
+                  collection: a['collection'] as String?,
+                  platform: a['platform'] as String?,
+                  artworkUrl: a['artwork_url'] as String?,
+                ),
+        ]));
+      }
+    }
+    String? str(String k) =>
+        j[k] is String && (j[k] as String).isNotEmpty ? j[k] as String : null;
+    final credits = <({String role, List<String> names})>[];
+    final rawCredits = j['credits'];
+    if (rawCredits is Map) {
+      for (final e in rawCredits.entries) {
+        final names = <String>[
+          if (e.value is List)
+            for (final c in e.value as List)
+              if (c is Map && c['name'] is String && (c['name'] as String).isNotEmpty)
+                c['name'] as String,
+        ];
+        if (e.key is String && names.isNotEmpty) {
+          credits.add((role: e.key as String, names: names));
+        }
+      }
+    }
+    final refs = <SongLink>[];
+    final rawRefs = j['refs'];
+    if (rawRefs is Map) {
+      for (final e in rawRefs.entries) {
+        final url = e.value;
+        if (e.key is! String || url is! String || url.isEmpty) continue;
+        final key = e.key as String;
+        refs.add(SongLink(
+          url: url,
+          label: refLabel(key),
+          kind: key.contains('Video')
+              ? 'video'
+              : key.contains('Record') ? 'reference' : 'other',
+        ));
+      }
+    }
+    return OcremixInfo(
+      composers: composers,
+      games: games,
+      kind: kind,
+      catalog: str('catalog'),
+      published: DateTime.tryParse(str('published') ?? ''),
+      pageUrl: str('album_page_url'),
+      credits: credits,
+      refs: refs,
+    );
   }
 }
 
@@ -5007,6 +5278,11 @@ class RewampDb {
     String? group,
     int? yearMin,
     int? yearMax,
+    /// Collection scope (server mig 328): `collection_slug`, or `p_collections`
+    /// for a family — a production / group comes back when it has at least one
+    /// song there, and `song_count` only counts those.
+    String? collection,
+    List<String>? collections,
     int limit = 100,
     int offset = 0,
   }) async {
@@ -5023,6 +5299,8 @@ class RewampDb {
               if (group != null && group.isNotEmpty) 'group_name': group,
               if (yearMin != null) 'year_min': yearMin,
               if (yearMax != null) 'year_max': yearMax,
+              if (collection != null) 'collection_slug': collection,
+              if (collection == null && collections != null) 'p_collections': collections,
               'lim': limit,
               'from_offset': offset,
             }))
@@ -5067,6 +5345,11 @@ class RewampDb {
     String query, {
     bool fuzzy = true,
     bool onlyWithVideo = false,
+    /// Collection scope (server mig 328): `collection_slug`, or `p_collections`
+    /// for a family — a production / group comes back when it has at least one
+    /// song there, and `song_count` only counts those.
+    String? collection,
+    List<String>? collections,
     int limit = 30,
     int offset = 0,
   }) async {
@@ -5079,6 +5362,8 @@ class RewampDb {
                 'q': query,
                 'fuzzy': fuzzy,
                 'only_with_video': onlyWithVideo,
+                if (collection != null) 'collection_slug': collection,
+                if (collection == null && collections != null) 'p_collections': collections,
                 'lim': limit,
                 'from_offset': offset,
               }))
@@ -10304,6 +10589,8 @@ class RewampDb {
       paths.add(await _localPath(r));
     } catch (_) {}
     final id = catalogueSongId(r.songId) ?? r.songId;
+    // What the SERVER says of the song is part of « what I have is stale ».
+    if (id.isNotEmpty) forgetOcremixInfo(id);
     if (id.isNotEmpty) {
       try {
         final known = await LocalDb.instance.getTrackByOnlineId(id);
@@ -10322,7 +10609,18 @@ class RewampDb {
     for (final path in paths) {
       try {
         final f = File(path);
-        if (await f.exists()) await f.delete();
+        if (await f.exists()) {
+          // A SID / SAP: what the server said of THIS file (durations, STIL)
+          // is cached under the md5 of its bytes, and goes with them.
+          const stilExts = {'.sid', '.psid', '.rsid', '.sap'};
+          if (stilExts.contains(p.extension(path).toLowerCase())) {
+            try {
+              await LocalDb.instance.forgetSidSapInfo(
+                  md5.convert(await f.readAsBytes()).toString());
+            } catch (_) {}
+          }
+          await f.delete();
+        }
       } catch (_) {}
       // Compagnons: seulement sous `online/` — un fichier IMPORTÉ par
       // l'utilisateur n'a rien à re-télécharger, et son dossier ne nous
@@ -11062,6 +11360,83 @@ class RewampDb {
   static Future<dynamic> rpcJson(String rpc, Map<String, dynamic> body) =>
       _rpc(rpc, body);
 
+  /// OC ReMix's record of a song (`get_ocremix_info`). Null outside that
+  /// collection, on an older server, or on any error — the panel then simply
+  /// has nothing more to say.
+  ///
+  /// Kept [_kOcremixMemoTtl] in memory only, so the panel does not ask again
+  /// at every rebuild; never on disk. The record is edited server-side (a
+  /// track moved from its album's record to a remix record of its own), and a
+  /// memo living as long as the process kept showing the old one until the
+  /// app was restarted — « re-download » included, which now forgets it
+  /// ([forgetOcremixInfo]).
+  static Future<OcremixInfo?> getOcremixInfo(String songId) =>
+      _ocremixRecord(songId, {'p_song_id': songId});
+
+  /// OC ReMix's record of an ALBUM (catalogue number, credits, other pages,
+  /// the games it covers). Same lifetime and same nulls as [getOcremixInfo].
+  static Future<OcremixInfo?> getOcremixAlbumInfo(String albumId) =>
+      _ocremixRecord('album:$albumId', {'p_album_id': albumId});
+
+  static Future<OcremixInfo?> _ocremixRecord(
+      String key, Map<String, dynamic> params) {
+    final now = DateTime.now();
+    final hit = _ocremixMemo[key];
+    if (hit != null && now.difference(hit.at) < _kOcremixMemoTtl) {
+      return hit.record;
+    }
+    final record = () async {
+      try {
+        final v = await _rpc('get_ocremix_info', params);
+        final m = v is List ? (v.isEmpty ? null : v.first) : v;
+        return m is Map<String, dynamic> ? OcremixInfo.fromJson(m) : null;
+      } catch (_) {
+        _ocremixMemo.remove(key); // offline now is not « none » forever
+        return null;
+      }
+    }();
+    _ocremixMemo[key] = (at: now, record: record);
+    return record;
+  }
+
+  /// A community remix site's record of a song (`get_remix_info`: AmigaRemix,
+  /// RKO). Same lifetime and same nulls as [getOcremixInfo].
+  static Future<RemixInfo?> getRemixInfo(String songId) {
+    final now = DateTime.now();
+    final hit = _remixMemo[songId];
+    if (hit != null && now.difference(hit.at) < _kOcremixMemoTtl) {
+      return hit.record;
+    }
+    final record = () async {
+      try {
+        final v = await _rpc('get_remix_info', {'p_song_id': songId});
+        final m = v is List ? (v.isEmpty ? null : v.first) : v;
+        return m is Map<String, dynamic> ? RemixInfo.fromJson(m) : null;
+      } catch (_) {
+        _remixMemo.remove(songId); // offline now is not « none » forever
+        return null;
+      }
+    }();
+    _remixMemo[songId] = (at: now, record: record);
+    return record;
+  }
+
+  static final Map<String, ({DateTime at, Future<RemixInfo?> record})>
+      _remixMemo = {};
+
+  /// Collections whose songs have a [getRemixInfo] record.
+  static const kRemixSiteCollections = {'amigaremix', 'rko'};
+
+  /// Drops the memoized record of [songId] (bare uuid or `uuid#N`).
+  static void forgetOcremixInfo(String songId) {
+    final id = songId.split('#').first.split('?').first;
+    _ocremixMemo.remove(id);
+    _remixMemo.remove(id);
+  }
+  static const _kOcremixMemoTtl = Duration(minutes: 10);
+  static final Map<String, ({DateTime at, Future<OcremixInfo?> record})>
+      _ocremixMemo = {};
+
   /// Emails a 6-digit login code. The answer is deliberately IDENTICAL whether
   /// the address is known or not (account enumeration) — never tell the user
   /// "no such account" here. Limits: 3 per 15 min per address, the code lives
@@ -11463,24 +11838,6 @@ class RewampDb {
     return PlaylistWriteResult.fromJson(json);
   }
 
-  /// Removes entries by [positions] (1-based, ONE precise line each) and/or by
-  /// [songIds] (EVERY occurrence of those songs). Positions shift afterwards:
-  /// reload the list before removing again.
-  static Future<int> removePlaylistItems({
-    required String playlistId,
-    List<int>? positions,
-    List<String>? songIds,
-  }) async {
-    final json = await _rpc('remove_playlist_items', {
-      'p_playlist_id': playlistId,
-      if (positions != null && positions.isNotEmpty) 'p_positions': positions,
-      if (songIds != null && songIds.isNotEmpty)
-        'p_song_ids': _catalogueIds(songIds),
-    });
-    final map = json is List ? json.first : json;
-    return ((map as Map)['removed'] as num?)?.toInt() ?? 0;
-  }
-
   /// FULL replacement of the track list, in display order, duplicates included
   /// ([A, B, A] is accepted as-is). Anything left out is removed.
   ///
@@ -11578,6 +11935,10 @@ class RewampDb {
     );
   }
 
+  /// Vrai quand le serveur a refusé `p_include_self` (404) pendant cette
+  /// session: l'appelant reste retiré du flux côté serveur.
+  static bool liveFeedLacksIncludeSelf = false;
+
   /// Le flux « En direct »: une ligne par (morceau, tranche), tranche `now`
   /// (≥ 3 personnes en écoute), `hour` (heure UTC en cours) ou `today` (les
   /// 23 précédentes). Dans une tranche, l'ordre du serveur (nombre
@@ -11587,11 +11948,28 @@ class RewampDb {
   /// le jeton du compte (dans `_headers`), le serveur retire l'appelant du
   /// flux — sans eux on se verrait soi-même dans « en écoute maintenant »
   /// (mig 308, seuil à 1). Retiré si le serveur ne le connaît pas (404).
-  static Future<List<LiveFeedRow>> liveFeed({int limit = 60, String? sid}) async {
-    final j = await _rpcOptional('live_feed', {
+  ///
+  /// [includeSelf] (réglage « Me voir dans En direct ») demande au serveur de
+  /// ne PAS retirer l'appelant (`p_include_self`,
+  /// docs/live_include_self_proposal.md). Un serveur qui ne connaît pas le
+  /// paramètre répond 404: on le retient ([liveFeedLacksIncludeSelf]) et
+  /// l'appel repart sans — l'écran ajoute alors lui-même l'écoute en cours.
+  static Future<List<LiveFeedRow>> liveFeed(
+      {int limit = 60, String? sid, bool includeSelf = false}) async {
+    final base = {
       'p_limit': limit,
       if (sid != null) 'p_sid': sid,
-    }, const {'p_sid'});
+    };
+    dynamic j;
+    if (includeSelf && !liveFeedLacksIncludeSelf) {
+      try {
+        j = await _rpc('live_feed', {...base, 'p_include_self': true});
+      } on RewampRpcException catch (e) {
+        if (e.statusCode != 404) rethrow;
+        liveFeedLacksIncludeSelf = true;
+      }
+    }
+    j ??= await _rpcOptional('live_feed', base, const {'p_sid'});
     if (j is! List) return const [];
     return [
       for (final r in j)
@@ -12340,6 +12718,11 @@ class RewampDb {
     String q, {
     bool fuzzy = false,
     bool onlyWithContent = false,
+    /// Collection scope (server mig 328): `collection_slug`, or `p_collections`
+    /// for a family — a production / group comes back when it has at least one
+    /// song there, and `song_count` only counts those.
+    String? collection,
+    List<String>? collections,
     int limit = 50,
     int offset = 0,
   }) async {
@@ -12352,6 +12735,8 @@ class RewampDb {
                 if (q.trim().isNotEmpty) 'q': q.trim(),
                 'fuzzy': fuzzy,
                 'only_with_content': onlyWithContent,
+                if (collection != null) 'collection_slug': collection,
+                if (collection == null && collections != null) 'p_collections': collections,
                 'lim': limit,
                 'from_offset': offset,
               }))

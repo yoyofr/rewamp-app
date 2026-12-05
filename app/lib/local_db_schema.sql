@@ -1,5 +1,5 @@
 -- ============================================================
--- Rewamp — schéma SQLite local (sur l'appareil) — version 82
+-- Rewamp — schéma SQLite local (sur l'appareil) — version 86
 -- ============================================================
 --
 -- ⚠️ CE FICHIER EST UNE DOCUMENTATION, généré depuis `_kSchemaStatements`
@@ -146,6 +146,14 @@ CREATE TABLE IF NOT EXISTS account_track_meta (
     PRIMARY KEY (song_id, subsong_idx, ext_key)
   );
 
+CREATE TABLE IF NOT EXISTS account_track_artists (
+    song_id     TEXT    NOT NULL,
+    subsong_idx INTEGER NOT NULL DEFAULT 0,
+    pos         INTEGER NOT NULL,
+    name        TEXT    NOT NULL,
+    PRIMARY KEY (song_id, subsong_idx, pos)
+  );
+
 CREATE TABLE IF NOT EXISTS playlists (
     id          TEXT    PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
     name        TEXT    NOT NULL,
@@ -159,7 +167,8 @@ CREATE TABLE IF NOT EXISTS playlists (
     pushed_at   INTEGER,
     dirty_kind  TEXT,
     pushed_count INTEGER,
-    folder_changed_at INTEGER
+    folder_changed_at INTEGER,
+    base_keys   TEXT   -- (mig 86) entry keys of the list last agreed with the account
   );
 
 CREATE TABLE IF NOT EXISTS playlist_folders (
@@ -189,7 +198,11 @@ CREATE TABLE IF NOT EXISTS playlist_tracks (
     -- (see PlayerController._backfillIdentity, which exists to paper over it).
     album_id    TEXT,
     format_ext  TEXT,
-    duration_s  REAL
+    duration_s  REAL,
+    -- Name of the file the entry designates, kept even when no path is known
+    -- (an entry pulled from the account, not downloaded yet). For a member of
+    -- an archive album it is the only thing that says WHICH track.
+    file_name   TEXT
   );
 
 -- Trigger: update track play stats on every new play event

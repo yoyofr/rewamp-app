@@ -100,22 +100,48 @@ class QuizPlayback {
       }
       return r.fileSize + r.auxFiles.fold<int>(0, (a, f) => a + f.fileSize);
     }
+    final d = await _albumOf(r);
+    return d == null || d.zipSize <= 0 ? null : d.zipSize;
+  }
+
+  static final Map<String, Future<AlbumDetails?>> _albums = {};
+  static Future<AlbumDetails?> _albumOf(SearchResult r) {
     final id = r.albumId;
-    if (id == null || id.isEmpty) return null;
-    final size = await _albumZip.putIfAbsent(id, () async {
+    if (id == null || id.isEmpty) return Future.value(null);
+    return _albums.putIfAbsent(id, () async {
       try {
         final d = await RewampDb.fetchAlbumDetails(r.album ?? '',
             albumId: id,
             collectionSlug: r.collection.isNotEmpty ? r.collection : null);
-        return d.isEmpty || d.first.zipSize <= 0 ? null : d.first.zipSize;
+        return d.isEmpty ? null : d.first;
       } catch (_) {
         return null;
       }
     });
-    return size;
   }
 
-  static final Map<String, Future<int?>> _albumZip = {};
+  static bool _onR2(String? u) =>
+      u != null && u.startsWith('https://files.rewamp.app/');
+
+  /// Un NAVIGATEUR peut-il télécharger cette ligne? Règle du web
+  /// (quizcore.filesOf `ok`): chaque fichier — le morceau et ses compagnons —
+  /// a une url sur files.rewamp.app (miroir, ou origine déjà hébergée), ou, à
+  /// défaut d'url, l'archive de l'album y est. Les collections non mirrorées
+  /// (jw_pc, jw_x360, midi…) ne passent pas.
+  ///
+  /// L'app, elle, SAIT les jouer. Mais un quiz tiré ici (sur mesure, partagé
+  /// par lien ou enregistré sur le compte; entraînement) doit être le MÊME
+  /// sur le web: une question que le web écarte y serait remplacée par une
+  /// autre, et le lien ne désignerait plus le même quiz.
+  static Future<bool> webPlayable(SearchResult r) async {
+    final m = r.mirrorUrl ?? '', d0 = r.downloadUrl ?? '';
+    if (m.isNotEmpty || d0.isNotEmpty) {
+      return (_onR2(m) || _onR2(d0)) &&
+          r.auxFiles.every((a) => _onR2(a.mirrorUrl) || _onR2(a.downloadUrl));
+    }
+    final d = await _albumOf(r);
+    return d != null && (_onR2(d.mirrorZipUrl) || _onR2(d.zipUrl));
+  }
 
   /// Charge l'extrait EN PAUSE, placé à `from` secondes (seek attendu).
   /// Rend la durée annoncée par le moteur, ou null si le chargement échoue.

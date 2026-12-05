@@ -14,6 +14,10 @@ OUT="${TMPDIR:-/tmp}/rewamp_verify_gbr"
 mkdir -p "$OUT"
 
 CC="${CC:-cc}"
+# rewamp_channel_data.c converts Shift-JIS through iconv, which is a separate
+# library on macOS (part of libc on Linux).
+ICONV=""
+[ "$(uname)" = "Darwin" ] && ICONV="-liconv"
 "$CC" -O1 -g -fsanitize=address \
   -DREWAMP_WITH_GBSPLAY=1 \
   -I "$ROOT/src" -I "$ROOT/third_party" -I "$ROOT/third_party/libgbsplay" \
@@ -28,6 +32,6 @@ CC="${CC:-cc}"
   "$ROOT/third_party/libgbsplay/mapper.c" \
   "$ROOT/third_party/libgbsplay/util.c" \
   "$ROOT/third_party/libgbsplay/crc32.c" \
-  -o "$OUT/verify_gbr" -lz -lm
+  -o "$OUT/verify_gbr" -lz -lm $ICONV
 
 exec "$OUT/verify_gbr" "$OUT"

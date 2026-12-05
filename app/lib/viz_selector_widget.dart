@@ -2647,7 +2647,7 @@ class _PmPresetBannerState extends State<_PmPresetBanner>
   void initState() {
     super.initState();
     _refresh(flash: false);
-    _activation = Timer(_kActivationDelay, _doFlash);
+    _activation = Timer(_kActivationDelay, _flashOnChange);
     // Poll: there is no native preset-change callback. One FFI int per tick.
     _poll = Timer.periodic(
         const Duration(milliseconds: 300), (_) => _refresh(flash: true));
@@ -2683,7 +2683,14 @@ class _PmPresetBannerState extends State<_PmPresetBanner>
       _packName = packName;
       _subDir = subDir;
     });
-    if (flash) _doFlash();
+    if (flash) _flashOnChange();
+  }
+
+  /// Le flash AUTOMATIQUE (preset changé, visualiseur activé): soumis au
+  /// réglage. Celui de la touche I ([vizInfoPulse]) est une demande, il passe
+  /// toujours.
+  void _flashOnChange() {
+    if (UserSettings.instance.pmShowPresetName) _doFlash();
   }
 
   void _doFlash() {

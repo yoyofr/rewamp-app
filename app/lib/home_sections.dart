@@ -15,6 +15,7 @@
 // de l'enum: réordonner ou insérer une valeur dans l'enum changerait le sens
 // de tout ce qui est déjà persisté.
 
+import 'shell_insets.dart';
 import 'package:flutter/material.dart';
 
 import 'l10n.dart';
@@ -126,7 +127,7 @@ class _HomeSectionsOrderScreenState extends State<HomeSectionsOrderScreen> {
           ),
           Expanded(
             child: ReorderableListView.builder(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: shellInset(context, const EdgeInsets.only(bottom: 24)),
               itemCount: _order.length,
               // `onReorderItem` et non `onReorder`: celui-ci compte la cible
               // dans la liste d'AVANT le retrait (un de trop dès qu'on

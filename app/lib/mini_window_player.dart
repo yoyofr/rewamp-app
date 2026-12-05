@@ -477,23 +477,108 @@ class _MiniWindowPlayerState extends State<MiniWindowPlayer> {
     // l'en-tête entier (36 px): en dessous, c'est-à-dire sous ~70 px de vue,
     // ce sont les rangées du bas qui déborderaient à leur tour, mais le
     // plancher de la fenêtre n'y descend pas.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: ClipRect(
-            child: OverflowBox(
-              alignment: AlignmentDirectional.topStart,
-              minHeight: 0,
-              maxHeight: double.infinity,
-              child: _header(context, sub: sub, pinned: pinned),
+    //
+    // Fenêtre AGRANDIE en hauteur: la zone entre l'en-tête et les deux rangées
+    // du bas ne reste pas vide, elle porte ce qu'on sait du morceau (année,
+    // plateforme, collection, moteur) puis ce qui vient ensuite dans la file.
+    // Le nombre de lignes se déduit de la hauteur REÇUE — au plancher il vaut
+    // zéro et la mise en page est celle d'avant.
+    final header = _header(context, sub: sub, pinned: pinned);
+    return LayoutBuilder(builder: (context, box) {
+      final extra = _extraLines(context);
+      final room =
+          ((box.maxHeight - _kBottomRows - _kHeaderRoom) / _kExtraLine).floor();
+      final shown = extra.take(room.clamp(0, extra.length)).toList();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (shown.isEmpty)
+            Expanded(child: _clipTop(header))
+          else ...[
+            header,
+            Expanded(
+              child: _clipTop(Column(
+                key: const ValueKey('mw-extra'),
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [const SizedBox(height: 4), ...shown],
+              )),
             ),
-          ),
+          ],
+          ltrMedia(_seekRow(context)),
+          ltrMedia(_transport(context)),
+        ],
+      );
+    });
+  }
+
+  /// Seek (20) + transport (34): les deux rangées qui ne cèdent jamais.
+  static const double _kBottomRows = 54;
+  /// Ce qu'on réserve à l'en-tête avant d'ajouter une ligne: ses 36 px plus
+  /// une marge, pour qu'au plancher (et un peu au-dessus) rien ne s'ajoute.
+  static const double _kHeaderRoom = 46;
+  static const double _kExtraLine = 20;
+
+  /// Donne à [child] sa hauteur naturelle et ROGNE ce qui dépasse par le bas.
+  static Widget _clipTop(Widget child) => ClipRect(
+        child: OverflowBox(
+          alignment: AlignmentDirectional.topStart,
+          minHeight: 0,
+          maxHeight: double.infinity,
+          child: child,
         ),
-        ltrMedia(_seekRow(context)),
-        ltrMedia(_transport(context)),
-      ],
-    );
+      );
+
+  /// Les lignes d'information de la zone libre, de la plus utile à la moins
+  /// utile (on n'en montre que ce que la hauteur permet). Aucune n'a de texte
+  /// à traduire: des faits du morceau et des glyphes.
+  List<Widget> _extraLines(BuildContext context) {
+    final c = widget.controller;
+    if (!c.hasFile) return const [];
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final style = tt.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+    Widget line(Key key, IconData icon, String text, {String? lead}) => SizedBox(
+          key: key,
+          height: _kExtraLine,
+          child: Row(
+            children: [
+              Icon(icon, size: 13, color: cs.onSurfaceVariant),
+              const SizedBox(width: 5),
+              if (lead != null) ...[
+                Text(lead, style: style),
+                const SizedBox(width: 6),
+              ],
+              Expanded(child: ScrollingText(text: text, style: style)),
+            ],
+          ),
+        );
+
+    final facts = <String>[
+      if (c.currentYear != null) '${c.currentYear}',
+      if ((c.currentPlatformName ?? '').isNotEmpty) c.currentPlatformName!,
+      if ((c.currentCollectionSlug ?? '').isNotEmpty) c.currentCollectionSlug!,
+      if (c.backend.isNotEmpty) c.backend,
+    ].join(' · ');
+
+    // La piste SUIVANTE de la file, précédée de la position « 4/25 ».
+    final q = c.queue;
+    final i = c.queueIdx;
+    final next = (i >= 0 && i + 1 < q.length) ? q[i + 1] : null;
+    final nextText = next == null
+        ? null
+        : [
+            next.title,
+            if ((next.artist ?? '').isNotEmpty) next.artist!,
+          ].join(' — ');
+
+    return [
+      if (facts.isNotEmpty)
+        line(const ValueKey('mw-facts'), Icons.info_outline, facts),
+      if (nextText != null)
+        line(const ValueKey('mw-next-up'), Icons.skip_next, nextText,
+            lead: c.queuePositionLabel),
+    ];
   }
 
   /// Titre, sous-titre et boutons de chrome. Hauteur NATURELLE: c'est

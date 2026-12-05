@@ -3770,6 +3770,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settingsPmHardcut => 'Hardcut';
 
   @override
+  String get settingsPmShowPresetName =>
+      'Preset nevének megjelenítése váltáskor';
+
+  @override
   String get settingsPmHardcutSubtitle => 'Ütemre szinkronizált presetváltás';
 
   @override
@@ -5364,48 +5368,40 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nincs legutóbbi hallgatás, amivel kezdeni lehetne';
 
   @override
-  String get releaseNotesV12BlindTest =>
-      'Vakteszt az appban: a napi kvíz és a saját vaktesztjeid, a katalógusból összeállítva.';
+  String get releaseNotesV13Compare =>
+      'Blind test fej fej mellett: hasonlítsd össze a statisztikáidat egy másik játékoséval a ranglistáról — napról napra görbék (pontok, helyes válaszok, összesen), sorozat, kérdéstípus és platform szerint. A Fiók részben döntheted el, hogy mások összehasonlíthatják-e magukat veled.';
 
   @override
-  String get releaseNotesV12VizLayout =>
-      'Több vizualizáció egyszerre: csempékből álló nézet, amelyeket mozdulattal mozgatsz, adsz hozzá vagy veszel el, szóló módban is.';
+  String get releaseNotesV13Remix =>
+      'Remixek: az OC ReMix, az AmigaRemix és az RKO feltünteti az eredeti zeneszerzőt, elvezet az eredeti zenéhez, és lejátssza az eredeti számot; az OC ReMix albumoknak saját adatlapjuk van (közreműködők, hivatkozások).';
 
   @override
-  String get releaseNotesV12Stats =>
-      'Gazdagabb statisztikák: hallgatási ritmus, felfedezések, platformok, korszakok, dobogós helyezések, eszközök és a legtöbbet hallgatott demoscene-csoportok az előző időszakhoz képest — minden érték keresésre visz.';
+  String get releaseNotesV13Sid =>
+      'SID: a STIL-ben felsorolt feldolgozások feltüntetik az eredeti zeneszerzőt, alszámonként.';
 
   @override
-  String get releaseNotesV12Live =>
-      'Élőben: ki hallgat éppen most, ebben az órában és ma; a fiókod lejátszásai megjelennek a „Nemrég hallgatott” listában.';
+  String get releaseNotesV13Live =>
+      'Élő: 20 másodpercenként frissül, és amint a számod vált, egy beállítással pedig a saját lejátszásaidat is láthatod.';
 
   @override
-  String get releaseNotesV12Resume =>
-      'Folytasd egy másik eszközön ott, ahol abbahagytad: a munkamenet követi a fiókodat.';
+  String get releaseNotesV13Playlists =>
+      'Szinkronizált lejátszási listák: ha két eszköz egyszerre módosítja ugyanazt a listát, a változások egyesülnek ahelyett, hogy felülírnák egymást, ismétlődések nélkül.';
 
   @override
-  String get releaseNotesV12ModArchive =>
-      'The Mod Archive: az adatai és toplistái az appban.';
+  String get releaseNotesV13Search =>
+      'Keresés: a csoportok és produkciók követik a gyűjteményszűrőt; a statisztika egy közös feltüntetés minden előadóját számolja.';
 
   @override
-  String get releaseNotesV12Artists =>
-      'Előadók: az ország kiírva a saját nyelveden, és a kép egy koppintással teljes képernyőn.';
+  String get releaseNotesV13Desktop =>
+      'Asztali gép: tömör sorok a sorban és a szám adatai a minilejátszóban.';
 
   @override
-  String get releaseNotesV12Intro =>
-      'Kilenc új intróeffektus induláskor: plazma, alagút, neonrács, tűz, moaré, metaballs, glenz, pontgömb és hullámzás.';
+  String get releaseNotesV13ProjectM =>
+      'projectM: beállítás, hogy ne jelenjen meg a preset neve minden váltáskor.';
 
   @override
-  String get releaseNotesV12LinkedFolders =>
-      'Gyorsabb csatolt mappák: észrevétlen háttérbeli bejárás, frissítés egy mappa megnyitásakor, Androidon pedig a fájlok helyben olvashatók, másolás nélkül.';
-
-  @override
-  String get releaseNotesV12Transitions =>
-      'Átmenetek: az átúsztatás és a szünetmentes lejátszás most számról számra működik egy olyan sorban is, amely motorokat, albumokat és mono számokat kever.';
-
-  @override
-  String get releaseNotesV12Fixes =>
-      'Javítva: fiókszinkron és lejátszási listák létrehozása Android 13-on és régebbin, feleslegesen újra letöltött archívumok, címkék az album- és alszám-képernyőkön, a néma KSS-számok kihagyása.';
+  String get releaseNotesV13Fixes =>
+      'Javítva: leütés után azonnal elhalkuló MIDI-hangok, néhány néma GBS-fájl, egy processzormagot lefoglaló FM-modulok (OPL), fél ablakkal elcsúszott felület Linuxon NVIDIA-val, a minilejátszó alá kerülő listasorok, az „Album megnyitása” egy sor menüjéből.';
 
   @override
   String get settingsRenderBackend => 'Renderelőmotor';
@@ -5531,6 +5527,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settingsShareListeningSubtitle =>
       'A lejátszásaid továbbra is beszámítanak a statisztikádba és a listákba; csak sosem jelennek meg az Élő nézetben.';
+
+  @override
+  String get settingsLiveShowSelfTitle =>
+      'Saját lejátszásaimat is lássam az Élő nézetben';
+
+  @override
+  String get settingsLiveShowSelfSubtitle =>
+      'Az Élő nézet alapból kihagyja, amit te hallgatsz. Ez csak azt változtatja meg, amit te látsz, azt nem, amit mások.';
 
   @override
   String get shortcutVizInfo => 'A szám és a preset nevének megjelenítése';
@@ -5723,6 +5727,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get quizPreparing => 'Részletek előkészítése…';
+
+  @override
+  String get quizReady => 'A részletek készen állnak. Az idő az elsővel indul.';
 
   @override
   String quizPrepStep(int done, int total, String mb) {
@@ -6123,6 +6130,50 @@ class AppLocalizationsHu extends AppLocalizations {
   String get searchCategoryGameGenre => 'Játékműfajok';
 
   @override
+  String get songViewOnSite => 'Megnyitás a forrásoldalon';
+
+  @override
+  String songAfterComposers(String names) {
+    return 'Eredeti szerző: $names';
+  }
+
+  @override
+  String get songListenOriginal => 'Az eredeti meghallgatása';
+
+  @override
+  String get songOriginalProduction => 'Eredeti produkció';
+
+  @override
+  String get songOriginalSoundtrack => 'Eredeti zene';
+
+  @override
+  String get albumInfo => 'Albuminformáció';
+
+  @override
+  String get albumCreditArrangers => 'Hangszerelők';
+
+  @override
+  String get albumCreditComposers => 'Zeneszerzők';
+
+  @override
+  String get albumCreditDirectors => 'Vezetők';
+
+  @override
+  String get albumCreditAssistantDirectors => 'Vezetőhelyettesek';
+
+  @override
+  String get albumCreditPerformers => 'Előadók';
+
+  @override
+  String get albumCreditArtwork => 'Grafika';
+
+  @override
+  String get albumCreditLyrics => 'Dalszöveg';
+
+  @override
+  String get albumCreditAudioEngineers => 'Hangmérnökök';
+
+  @override
   String songGuessedArtists(String names) {
     return 'Valószínű szerző: $names';
   }
@@ -6198,4 +6249,106 @@ class AppLocalizationsHu extends AppLocalizations {
   String modarchiveLicense(String license) {
     return 'Licenc: $license';
   }
+
+  @override
+  String get quizCmpOpen => 'Összehasonlítás a saját statisztikáiddal';
+
+  @override
+  String get quizCmpTitle => 'Összehasonlítás';
+
+  @override
+  String get quizCmpYou => 'Te';
+
+  @override
+  String get quizCmpVs => 'ellen';
+
+  @override
+  String get quizCmpNone => 'Nem játszott';
+
+  @override
+  String get quizCmpHidden => 'Ez a játékos nem osztja meg a statisztikáit.';
+
+  @override
+  String get quizCmpEmpty => 'Ebben az időszakban nincs mit összehasonlítani.';
+
+  @override
+  String get quizCmpOnlyThem =>
+      'Játssz egy napi sorozatot, hogy itt lásd a saját számaidat.';
+
+  @override
+  String get quizCmpNeedPublic =>
+      'Tedd láthatóvá a saját statisztikáidat, hogy összehasonlíthasd másokéval.';
+
+  @override
+  String get quizCmpPublicLabel => 'A blind teszt statisztikáim láthatók';
+
+  @override
+  String get quizCmpPublicHelp =>
+      'Más játékosok összehasonlíthatják a sajátjukkal, és te is összehasonlíthatod magad velük. Kikapcsolva a játszmáid továbbra is számítanak a ranglistán.';
+
+  @override
+  String get quizCmpPoints => 'Pontok';
+
+  @override
+  String get quizCmpAccuracy => 'Helyes válaszok';
+
+  @override
+  String get quizCmpGames => 'Lejátszott játszmák';
+
+  @override
+  String get quizCmpSpeed => 'Átlagos válaszidő';
+
+  @override
+  String get quizCmpBest => 'Legjobb játszma';
+
+  @override
+  String get quizCmpDuel => 'Egymás ellen';
+
+  @override
+  String get quizCmpDuelWins => 'Megnyert játszmák';
+
+  @override
+  String get quizCmpMetric => 'Mutató';
+
+  @override
+  String get quizCmpSeconds => 'mp';
+
+  @override
+  String get quizCmpMetricCumul => 'Összesített pontok';
+
+  @override
+  String get quizCmpMetricPoints => 'Pontok naponta';
+
+  @override
+  String get quizCmpMetricAccuracy => 'Helyes válaszok (%)';
+
+  @override
+  String get quizCmpTabOverview => 'Áttekintés';
+
+  @override
+  String get quizCmpTabSeries => 'Sorozatonként';
+
+  @override
+  String get quizCmpTabKinds => 'Kérdéstípusonként';
+
+  @override
+  String get quizCmpTabPlatforms => 'Platformonként';
+
+  @override
+  String get quizCmpTabDays => 'Naponként';
+
+  @override
+  String quizCmpDuelFoot(int games, int ties) {
+    return 'Mindkettőtök által játszott játszmák: $games · döntetlen: $ties';
+  }
+
+  @override
+  String get quizCmpSaveFailed =>
+      'A beállítást nem sikerült menteni. Próbáld újra.';
+
+  @override
+  String get quizCmpToSetting => 'Beállítás megnyitása';
+
+  @override
+  String get iosDocumentsHint => 'Tedd a zenéidet a My Music mappába';
 }

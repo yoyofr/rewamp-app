@@ -138,6 +138,21 @@
   </screenshots>
 
   <releases>
+    <release version="1.3.0" date="2026-12-05">
+      <description>
+        <ul>
+          <li>Blind test head to head: compare your statistics with another player, day by day and by series, question type and platform</li>
+          <li>Remixes: OC ReMix, AmigaRemix and RKO credit the original composer, lead to the original soundtrack and play the original tune</li>
+          <li>SID: covers listed in STIL credit the original composer, subsong by subsong</li>
+          <li>Live: refreshed every 20 seconds, with an option to see your own plays</li>
+          <li>Synced playlists: changes made on two devices at once are merged, without duplicates</li>
+          <li>Search: groups and productions follow the collection filter</li>
+          <li>Compact queue rows and track details in the mini player</li>
+          <li>projectM: a setting to stop showing the preset name on every change</li>
+          <li>Fixed: interface shifted by half a window with NVIDIA drivers (Flutter 3.50.2), MIDI notes cut right after being struck, some silent GBS files, FM (OPL) modules keeping a processor core busy</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.2.1" date="2026-11-29">
       <description>
         <ul>

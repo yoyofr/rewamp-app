@@ -3741,6 +3741,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsPmHardcut => 'हार्डकट';
 
   @override
+  String get settingsPmShowPresetName => 'प्रीसेट बदलने पर उसका नाम दिखाएँ';
+
+  @override
   String get settingsPmHardcutSubtitle => 'बीट के साथ प्रीसेट बदलना';
 
   @override
@@ -5338,48 +5341,40 @@ class AppLocalizationsHi extends AppLocalizations {
       'शुरू करने के लिए कोई हाल की सुनवाई नहीं';
 
   @override
-  String get releaseNotesV12BlindTest =>
-      'ऐप में ब्लाइंड टेस्ट: रोज़ का क्विज़ और कैटलॉग से बने आपके अपने ब्लाइंड टेस्ट।';
+  String get releaseNotesV13Compare =>
+      'ब्लाइंड टेस्ट आमने-सामने: लीडरबोर्ड के किसी दूसरे खिलाड़ी से अपने आँकड़ों की तुलना करें — दिन-ब-दिन ग्राफ़ (अंक, सही जवाब, कुल), सीरीज़, सवाल के प्रकार और प्लेटफ़ॉर्म के हिसाब से। अकाउंट में चुनें कि दूसरे आपसे तुलना कर सकते हैं या नहीं।';
 
   @override
-  String get releaseNotesV12VizLayout =>
-      'एक साथ कई विज़ुअलाइज़र: टाइलों वाला व्यू, जिन्हें जेस्चर से हिलाया, जोड़ा या हटाया जा सकता है, सोलो मोड के साथ।';
+  String get releaseNotesV13Remix =>
+      'रीमिक्स: OC ReMix, AmigaRemix और RKO मूल संगीतकार का नाम बताते हैं, मूल साउंडट्रैक तक ले जाते हैं और मूल धुन बजाते हैं; OC ReMix एल्बम का अपना विवरण है (क्रेडिट, संदर्भ)।';
 
   @override
-  String get releaseNotesV12Stats =>
-      'और समृद्ध आँकड़े: सुनने की लय, नई खोजें, प्लेटफ़ॉर्म, दौर, पोडियम, डिवाइस और सबसे ज़्यादा सुने गए डेमोसीन समूह, पिछली अवधि से तुलना के साथ — हर मान खोज तक ले जाता है।';
+  String get releaseNotesV13Sid =>
+      'SID: STIL में दर्ज कवर हर सबसॉन्ग के लिए मूल संगीतकार का नाम बताते हैं।';
 
   @override
-  String get releaseNotesV12Live =>
-      'लाइव: अभी, इस घंटे और आज कौन सुन रहा है; आपके खाते के प्ले “हाल ही में सुने गए” में दिखते हैं।';
+  String get releaseNotesV13Live =>
+      'लाइव: हर 20 सेकंड में और आपका ट्रैक बदलते ही ताज़ा होता है, और एक विकल्प से आप अपने खुद के प्ले भी देख सकते हैं।';
 
   @override
-  String get releaseNotesV12Resume =>
-      'दूसरे डिवाइस पर वहीं से जारी रखें जहाँ छोड़ा था: सत्र आपके खाते के साथ चलता है।';
+  String get releaseNotesV13Playlists =>
+      'सिंक की गई प्लेलिस्ट: जब दो डिवाइस एक ही प्लेलिस्ट को एक साथ बदलते हैं, तो बदलाव एक-दूसरे को मिटाने के बजाय मिल जाते हैं, बिना दोहराव के।';
 
   @override
-  String get releaseNotesV12ModArchive =>
-      'The Mod Archive: उसका डेटा और चार्ट अब ऐप में।';
+  String get releaseNotesV13Search =>
+      'खोज: ग्रुप और प्रोडक्शन कलेक्शन फ़िल्टर का पालन करते हैं; आँकड़े साझा क्रेडिट के हर कलाकार को गिनते हैं।';
 
   @override
-  String get releaseNotesV12Artists =>
-      'कलाकार: देश का नाम आपकी भाषा में पूरा लिखा हुआ, और एक टैप में फ़ोटो पूरी स्क्रीन पर।';
+  String get releaseNotesV13Desktop =>
+      'डेस्कटॉप: कतार की छोटी पंक्तियाँ और मिनी प्लेयर में ट्रैक का विवरण।';
 
   @override
-  String get releaseNotesV12Intro =>
-      'शुरुआत के इंट्रो के नौ नए इफ़ेक्ट: प्लाज़्मा, सुरंग, नियॉन ग्रिड, आग, मोइरे, मेटाबॉल, ग्लेन्ज़, बिंदुओं का गोला और लहर।';
+  String get releaseNotesV13ProjectM =>
+      'projectM: हर बदलाव पर प्रीसेट का नाम न दिखाने की सेटिंग।';
 
   @override
-  String get releaseNotesV12LinkedFolders =>
-      'तेज़ जुड़े हुए फ़ोल्डर: बैकग्राउंड में शांत स्कैन, फ़ोल्डर खोलने पर रीफ़्रेश, और Android पर फ़ाइलें बिना कॉपी किए अपनी जगह से पढ़ी जाती हैं।';
-
-  @override
-  String get releaseNotesV12Transitions =>
-      'ट्रांज़िशन: अलग-अलग इंजन, एल्बम और मोनो ट्रैक वाली कतार में भी एक ट्रैक से दूसरे तक क्रॉसफ़ेड और गैपलेस अब काम करते हैं।';
-
-  @override
-  String get releaseNotesV12Fixes =>
-      'ठीक किया गया: Android 13 और पुराने पर खाते का सिंक और प्लेलिस्ट बनाना, बेवजह दोबारा डाउनलोड होने वाले आर्काइव, एल्बम और सबसॉन्ग स्क्रीन पर टैग, बिना आवाज़ वाले KSS ट्रैक छोड़ना।';
+  String get releaseNotesV13Fixes =>
+      'ठीक किया गया: बजते ही कट जाने वाले MIDI सुर, कुछ बिना आवाज़ वाली GBS फ़ाइलें, प्रोसेसर का एक कोर घेरने वाले FM (OPL) मॉड्यूल, NVIDIA वाले Linux पर आधी विंडो खिसका इंटरफ़ेस, मिनी प्लेयर के नीचे छिपी प्लेलिस्ट पंक्तियाँ, पंक्ति के मेनू से “एल्बम देखें”।';
 
   @override
   String get settingsRenderBackend => 'रेंडरिंग इंजन';
@@ -5503,6 +5498,13 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsShareListeningSubtitle =>
       'आपके प्ले अब भी आपके आँकड़ों और चार्ट में गिने जाते हैं; बस लाइव में कभी सूचीबद्ध नहीं होते।';
+
+  @override
+  String get settingsLiveShowSelfTitle => 'लाइव में अपने प्ले भी देखें';
+
+  @override
+  String get settingsLiveShowSelfSubtitle =>
+      'लाइव आम तौर पर वह नहीं दिखाता जो आप खुद सुन रहे हैं। इससे केवल वही बदलता है जो आप देखते हैं, दूसरों को जो दिखता है वह नहीं।';
 
   @override
   String get shortcutVizInfo => 'ट्रैक और प्रीसेट का नाम दिखाएँ';
@@ -5694,6 +5696,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get quizPreparing => 'क्लिप तैयार हो रही हैं…';
+
+  @override
+  String get quizReady => 'क्लिप तैयार हैं। समय पहली क्लिप के साथ शुरू होगा।';
 
   @override
   String quizPrepStep(int done, int total, String mb) {
@@ -6105,6 +6110,50 @@ class AppLocalizationsHi extends AppLocalizations {
   String get searchCategoryGameGenre => 'गेम शैलियाँ';
 
   @override
+  String get songViewOnSite => 'स्रोत साइट पर देखें';
+
+  @override
+  String songAfterComposers(String names) {
+    return 'मूल रचना: $names';
+  }
+
+  @override
+  String get songListenOriginal => 'मूल सुनें';
+
+  @override
+  String get songOriginalProduction => 'मूल प्रोडक्शन';
+
+  @override
+  String get songOriginalSoundtrack => 'मूल साउंडट्रैक';
+
+  @override
+  String get albumInfo => 'एल्बम जानकारी';
+
+  @override
+  String get albumCreditArrangers => 'अरेंजर';
+
+  @override
+  String get albumCreditComposers => 'संगीतकार';
+
+  @override
+  String get albumCreditDirectors => 'निर्देशक';
+
+  @override
+  String get albumCreditAssistantDirectors => 'सहायक निर्देशक';
+
+  @override
+  String get albumCreditPerformers => 'कलाकार';
+
+  @override
+  String get albumCreditArtwork => 'आर्टवर्क';
+
+  @override
+  String get albumCreditLyrics => 'गीत';
+
+  @override
+  String get albumCreditAudioEngineers => 'ऑडियो इंजीनियर';
+
+  @override
   String songGuessedArtists(String names) {
     return 'संभावित रचनाकार: $names';
   }
@@ -6180,4 +6229,106 @@ class AppLocalizationsHi extends AppLocalizations {
   String modarchiveLicense(String license) {
     return 'लाइसेंस: $license';
   }
+
+  @override
+  String get quizCmpOpen => 'अपने आँकड़ों से तुलना करें';
+
+  @override
+  String get quizCmpTitle => 'तुलना';
+
+  @override
+  String get quizCmpYou => 'आप';
+
+  @override
+  String get quizCmpVs => 'बनाम';
+
+  @override
+  String get quizCmpNone => 'नहीं खेला';
+
+  @override
+  String get quizCmpHidden => 'यह खिलाड़ी अपने आँकड़े साझा नहीं करता।';
+
+  @override
+  String get quizCmpEmpty => 'इस अवधि में तुलना के लिए कुछ नहीं है।';
+
+  @override
+  String get quizCmpOnlyThem =>
+      'अपने आँकड़े यहाँ देखने के लिए आज की कोई सीरीज़ खेलें।';
+
+  @override
+  String get quizCmpNeedPublic =>
+      'दूसरे खिलाड़ियों से तुलना करने के लिए अपने आँकड़े दिखाई देने दें।';
+
+  @override
+  String get quizCmpPublicLabel => 'मेरे ब्लाइंड टेस्ट आँकड़े दिखाई देते हैं';
+
+  @override
+  String get quizCmpPublicHelp =>
+      'दूसरे खिलाड़ी इन्हें अपने आँकड़ों से मिला सकते हैं, और आप उनसे तुलना कर सकते हैं। निशान हटाने पर भी आपके खेल लीडरबोर्ड में गिने जाते हैं।';
+
+  @override
+  String get quizCmpPoints => 'अंक';
+
+  @override
+  String get quizCmpAccuracy => 'सही उत्तर';
+
+  @override
+  String get quizCmpGames => 'खेले गए खेल';
+
+  @override
+  String get quizCmpSpeed => 'औसत उत्तर समय';
+
+  @override
+  String get quizCmpBest => 'सर्वश्रेष्ठ खेल';
+
+  @override
+  String get quizCmpDuel => 'आमने-सामने';
+
+  @override
+  String get quizCmpDuelWins => 'जीते गए खेल';
+
+  @override
+  String get quizCmpMetric => 'माप';
+
+  @override
+  String get quizCmpSeconds => 'से';
+
+  @override
+  String get quizCmpMetricCumul => 'कुल जमा अंक';
+
+  @override
+  String get quizCmpMetricPoints => 'प्रतिदिन अंक';
+
+  @override
+  String get quizCmpMetricAccuracy => 'सही उत्तर (%)';
+
+  @override
+  String get quizCmpTabOverview => 'सारांश';
+
+  @override
+  String get quizCmpTabSeries => 'सीरीज़ के अनुसार';
+
+  @override
+  String get quizCmpTabKinds => 'प्रश्न के प्रकार के अनुसार';
+
+  @override
+  String get quizCmpTabPlatforms => 'प्लेटफ़ॉर्म के अनुसार';
+
+  @override
+  String get quizCmpTabDays => 'दिन के अनुसार';
+
+  @override
+  String quizCmpDuelFoot(int games, int ties) {
+    return 'दोनों द्वारा खेले गए खेल: $games · बराबरी: $ties';
+  }
+
+  @override
+  String get quizCmpSaveFailed =>
+      'सेटिंग सहेजी नहीं जा सकी। फिर से कोशिश करें।';
+
+  @override
+  String get quizCmpToSetting => 'सेटिंग खोलें';
+
+  @override
+  String get iosDocumentsHint => 'अपना संगीत My Music फ़ोल्डर में रखें';
 }

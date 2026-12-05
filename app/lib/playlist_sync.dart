@@ -25,6 +25,9 @@ class PlaylistSync {
   /// plus its `song_id` when the catalogue knows it — verified against the
   /// server: an entry carrying both comes back COMPLETE, catalogue columns
   /// included, so nothing is lost by always sending both.
+  @visibleForTesting
+  static PlaylistItemPayload? payloadOf(PlaylistEntry e) => _payloadOf(e);
+
   static PlaylistItemPayload? _payloadOf(PlaylistEntry e) {
     // The CATALOGUE id, never the local one: a container subsong is stored here
     // as '<uuid>#<i>', which the server's uuid column rejects outright (22P02)
@@ -32,13 +35,19 @@ class PlaylistSync {
     // encodes (which entry of the tracklist) is carried by the ext_ref below,
     // which every catalogue entry sends precisely for this.
     final songId = catalogueSongId(e.songId);
-    final fileName = e.filePath != null && e.filePath!.isNotEmpty
-        ? p.basename(e.filePath!)
-        : (e.relPath != null && e.relPath!.isNotEmpty
-            ? p.basename(e.relPath!)
-            : e.track?.filePath != null
-                ? p.basename(e.track!.filePath)
-                : null);
+    // The name the ACCOUNT carried comes first for a catalogue entry: it is the
+    // catalogue's own name for the file, the one the server resolves a member
+    // of an archive album by, while the copy on disk may have been stored under
+    // another extension. It is also all there is for an entry that was pulled
+    // and never downloaded here — deriving the name from a path alone sent
+    // such an entry back with NO name, and the full replacement then erased
+    // from the account which track of the album it was.
+    final carried = e.fileName;
+    final fileName = (songId != null && songId.isNotEmpty &&
+            carried != null && carried.isNotEmpty)
+        ? carried
+        : e.effectiveFileName ??
+            (e.track?.filePath != null ? p.basename(e.track!.filePath) : null);
 
     // The ext_ref goes along even for a catalogue entry. Two reasons, both
     // measured: a song_id the server does not know is dropped SILENTLY (an
@@ -46,11 +55,30 @@ class PlaylistSync {
     // the file name it carries is what lets another device re-bind a copy the
     // user brought over themselves.
     if (fileName == null || fileName.isEmpty) {
-      // Nothing identifies this entry — it cannot be restored anywhere. Only
-      // possible for a row with no snapshot at all (pre-migration-28 residue).
-      return songId != null && songId.isNotEmpty
-          ? PlaylistItemPayload(songId: songId)
-          : null;
+      if (songId == null || songId.isEmpty) {
+        // Nothing identifies this entry — it cannot be restored anywhere. Only
+        // possible for a row with no snapshot at all (pre-migration-28
+        // residue).
+        return null;
+      }
+      // No name, but the entry says WHICH subsong (a rank in the id, or an
+      // index): that is a complete identity for a multi-subsong file, and the
+      // server refuses such a song without an ext_ref (23514, which failed the
+      // push of the whole playlist).
+      if ((e.songId ?? '').contains('#') || e.subsongIdx > 0) {
+        return PlaylistItemPayload(
+          songId: songId,
+          extRef: PlaylistExtRef(
+            fileName:   '',
+            entryPath:  e.entryPath,
+            subsongIdx: catalogueSongRef(e.songId, subsongIdx: e.subsongIdx).$2,
+            albumId:    e.albumId ?? e.track?.albumId,
+          ),
+        );
+      }
+      // A bare id: right for a single-file song. On a multi-track one it names
+      // no track at all and the server refuses it — see [push].
+      return PlaylistItemPayload(songId: songId);
     }
     final catalogued = songId != null && songId.isNotEmpty;
     return PlaylistItemPayload(
@@ -69,7 +97,15 @@ class PlaylistSync {
           ? PlaylistExtRef(
               fileName:   fileName,
               entryPath:  e.entryPath,
-              subsongIdx: e.subsongIdx,
+              // The account's value is the entry's RANK in the server
+              // tracklist when the local id carries one (`<uuid>#<rank>`):
+              // that is how every reader takes it back, translating it to the
+              // index the engine plays. Sending the played index instead made
+              // an entry drift on each pull-then-push round trip for a file
+              // whose numbering is offset (absolute KSS numbers, a .gbs with
+              // silent slots).
+              subsongIdx:
+                  catalogueSongRef(e.songId, subsongIdx: e.subsongIdx).$2,
               albumId:    e.albumId ?? e.track?.albumId,
             )
           : PlaylistExtRef(
@@ -90,15 +126,251 @@ class PlaylistSync {
   /// Identity of an entry for matching a remote row against a local one: the
   /// catalogue id when there is one, else the file name — plus the subsong,
   /// which distinguishes two entries of the same file.
-  static String _entryKey(String? songId, String? path, int subsongIdx) {
-    if (songId != null && songId.isNotEmpty) return 'S:$songId:$subsongIdx';
-    final name = (path == null || path.isEmpty) ? '' : p.basename(path);
+  ///
+  /// The catalogue id is taken in its SERVER form (a local container row is
+  /// `<uuid>#<rank>`, the account only knows `<uuid>`), and the file name is
+  /// part of the key whenever one is known: the tracks of an archive album all
+  /// share one id and subsong 0, and keyed on those alone they were
+  /// interchangeable — a pull handed each entry the local file of another.
+  @visibleForTesting
+  static String entryKey(String? songId, String? path, int subsongIdx,
+      {bool named = true}) {
+    final name = (path == null || path.isEmpty)
+        ? ''
+        : p.basename(path).toLowerCase();
+    final id = catalogueSongId(songId);
+    if (id != null && id.isNotEmpty) {
+      return 'S:$id:$subsongIdx:${named ? name : ''}';
+    }
     return 'F:$name:$subsongIdx';
+  }
+
+  // ── Identity of an entry, for comparing two copies of a playlist ──────────
+  //
+  // ⚠️ The same track is written in SEVERAL ways depending on the device that
+  // added it, all of them valid (measured on one account, 2026-12-03):
+  //   - a member of an archive album: `uuid` + name + subsong 0, or
+  //     `uuid#rank` + name + subsong = the rank;
+  //   - a member of an RSN: its own uuid, or no uuid at all (one the server
+  //     does not know comes back null) — same name, same subsong;
+  //   - a subsong of a file: with its file name, or without (id + subsong).
+  // Comparing (id, name, subsong) took those for different entries and a
+  // merge DOUBLED them. So an entry that has a NAME is that name — plus its
+  // subsong, except for a member of an archive album, where the name alone
+  // says which track and the number is only a rank. An entry WITHOUT a name
+  // borrows the one another spelling of the same (id, subsong) carries; the
+  // id counts only when no name is to be found.
+
+  static const _sep = '\u0001';
+
+  /// (catalogue id, file name, subsong), as stored in `base_keys`.
+  static String _raw(String? songId, String? path, int subsongIdx) {
+    final name = (path == null || path.isEmpty)
+        ? ''
+        : p.basename(path).toLowerCase();
+    return '${catalogueSongId(songId) ?? ''}$_sep$name$_sep$subsongIdx';
+  }
+
+  /// A LOCAL entry in the form the account knows it — computed from what the
+  /// push sends. An entry that is never sent gets an identity of its own.
+  static String _localRaw(PlaylistEntry e) {
+    final pl = _payloadOf(e);
+    if (pl == null) return 'L:${e.rowId}';
+    final ref = pl.extRef;
+    final name = (ref != null && ref.fileName.isNotEmpty)
+        ? ref.fileName
+        : ref?.relPath;
+    return _raw(pl.songId, name, ref?.subsongIdx ?? 0);
+  }
+
+  static String _remoteRaw(SearchResult t) {
+    final ref = t.extRef;
+    final name = (ref != null && ref.fileName.isNotEmpty)
+        ? ref.fileName
+        : ref?.relPath;
+    return _raw(t.songId, name, t.subsongIdx);
+  }
+
+  /// Names (lowercased) that designate ONE file of an album the catalogue
+  /// holds as a single song: for those the subsong number is not part of the
+  /// identity. Told by the name itself — it is not the catalogue file's own
+  /// name. (The extension says nothing: such an album is filed as `.7z`, but
+  /// also as `.psf2` or `.spc`.) An RSN is never unpacked: there the number
+  /// IS the track.
+  static Set<String> _memberNames(List<SearchResult> tracks) {
+    final out = <String>{};
+    for (final t in tracks) {
+      final name = (t.extRef?.fileName ?? '').toLowerCase();
+      if (t.songId.isEmpty || name.isEmpty || name.endsWith('.rsn')) continue;
+      if (name != t.filename.toLowerCase()) out.add(name);
+    }
+    return out;
+  }
+
+  /// Raw identities → comparable keys (see the note above). [universe] is
+  /// every identity in play (both lists and their ancestor): where a nameless
+  /// entry looks for the name of its (id, subsong).
+  @visibleForTesting
+  static List<String> comparableKeys(
+      List<String> raws, Set<String> memberNames,
+      {List<String>? universe}) {
+    final nameOf = <String, String>{};
+    for (final r in universe ?? raws) {
+      final parts = r.split(_sep);
+      if (parts.length != 3 || parts[0].isEmpty || parts[1].isEmpty) continue;
+      nameOf.putIfAbsent('${parts[0]}:${parts[2]}', () => parts[1]);
+    }
+    return [
+      for (final r in raws)
+        () {
+          final parts = r.split(_sep);
+          if (parts.length != 3) return r;
+          final id = parts[0], sub = parts[2];
+          final name =
+              parts[1].isNotEmpty ? parts[1] : (nameOf['$id:$sub'] ?? '');
+          if (name.isEmpty) return 'S:$id:$sub';
+          return memberNames.contains(name) ? 'N:$name' : 'N:$name:$sub';
+        }(),
+    ];
+  }
+
+  @visibleForTesting
+  static String rawIdentity(String? songId, String? path, int subsongIdx) =>
+      _raw(songId, path, subsongIdx);
+
+  /// Duplicates are legal in a playlist: the n-th occurrence of a key is its
+  /// own element, so [A, B, A] holds two distinct A.
+  static List<String> _occurrences(List<String> keys) {
+    final seen = <String, int>{};
+    return [
+      for (final k in keys) '$k\u0000${seen[k] = (seen[k] ?? 0) + 1}',
+    ];
+  }
+
+  /// Three-way merge of a playlist edited on two devices.
+  ///
+  /// [base] is the list both sides last agreed on, [local] and [remote] what
+  /// each made of it. Returned: the merged list, each element pointing at the
+  /// side and index it comes from.
+  ///
+  /// - An entry one side REMOVED stays removed; an entry one side ADDED is
+  ///   kept, placed after the entry that preceded it on its own side.
+  /// - Order: the local one, unless only the other device reordered.
+  /// - No [base] (nothing recorded yet): what both sides share stands for it,
+  ///   so nothing is dropped — a removal made on one side comes back, once.
+  @visibleForTesting
+  static List<({bool remote, int index})> mergeEntryKeys({
+    List<String>? base,
+    required List<String> local,
+    required List<String> remote,
+  }) {
+    final l = _occurrences(local), r = _occurrences(remote);
+    final lSet = l.toSet(), rSet = r.toSet();
+    final bList = base != null
+        ? _occurrences(base)
+        : [for (final k in l) if (rSet.contains(k)) k];
+    final bSet = bList.toSet();
+
+    bool keptLocal(String k)  => !(bSet.contains(k) && !rSet.contains(k));
+    bool keptRemote(String k) => !(bSet.contains(k) && !lSet.contains(k));
+
+    // Did THIS device change the order of what it kept from the base?
+    final localOrder = [for (final k in l) if (bSet.contains(k)) k];
+    final baseOrder  = [for (final k in bList) if (lSet.contains(k)) k];
+    final localReordered = !listEquals(localOrder, baseOrder);
+    final remoteLeads = base != null && !localReordered;
+
+    final lead  = remoteLeads ? r : l;
+    final other = remoteLeads ? l : r;
+    bool keptLead(String k)  => remoteLeads ? keptRemote(k) : keptLocal(k);
+    bool keptOther(String k) => remoteLeads ? keptLocal(k) : keptRemote(k);
+    final leadSet = lead.toSet();
+
+    final keys = <String>[];
+    final out = <({bool remote, int index})>[];
+    for (var i = 0; i < lead.length; i++) {
+      if (!keptLead(lead[i])) continue;
+      keys.add(lead[i]);
+      // An entry both sides hold is always taken from THIS device: it carries
+      // the binding to the local file, which the account copy does not.
+      final here = remoteLeads ? l.indexOf(lead[i]) : i;
+      out.add(here >= 0
+          ? (remote: false, index: here)
+          : (remote: true, index: i));
+    }
+    for (var i = 0; i < other.length; i++) {
+      final k = other[i];
+      if (leadSet.contains(k) || !keptOther(k)) continue;
+      // After the nearest entry that preceded it on its own side and made it
+      // into the result; at the top when there is none.
+      var at = 0;
+      for (var j = i - 1; j >= 0; j--) {
+        final found = keys.indexOf(other[j]);
+        if (found >= 0) {
+          at = found + 1;
+          break;
+        }
+      }
+      keys.insert(at, k);
+      out.insert(at, (remote: !remoteLeads, index: i));
+    }
+    return out;
+  }
+
+  static final _uuidIn = RegExp(
+      r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}');
+
+  /// The song the server refused a bare entry for ("playlist entry on
+  /// multi-track song `uuid` needs an ext_ref", 23514), or null for any other
+  /// error.
+  @visibleForTesting
+  static String? refusedBareSong(Object error) {
+    if (error is! RewampRpcException ||
+        error.code != '23514' ||
+        !error.message.contains('needs an ext_ref')) {
+      return null;
+    }
+    return _uuidIn.firstMatch(error.message)?.group(0)?.toLowerCase();
   }
 
   /// Pushes ONE local playlist to the account, creating the remote copy the
   /// first time. Returns the server id, or null when there is no account yet.
-  static Future<String?> push(UserPlaylist playlist, {bool force = false}) async {
+  ///
+  /// [base] replaces the stored server version as the write's precondition
+  /// (conflict resolution): nothing is recorded as "in sync" before the write
+  /// has actually succeeded.
+  static Future<String?> push(UserPlaylist playlist,
+      {bool force = false, DateTime? base}) async {
+    var current = playlist;
+    // One refusal names ONE song; a playlist can hold several such entries.
+    for (var round = 0; ; round++) {
+      try {
+        return await _pushOnce(current, force: force, base: base);
+      } catch (e) {
+        final song = refusedBareSong(e);
+        if (song == null || round >= 20) rethrow;
+        // A bare entry on a multi-track song: no name, no subsong, so nothing
+        // says which track it was — it plays an arbitrary one, and the account
+        // will never take it. It is removed here rather than left to fail
+        // every push of this playlist from now on.
+        final dead = [
+          for (final e in await LocalDb.instance.getPlaylistEntryRefs(current.id))
+            if (catalogueSongId(e.songId)?.toLowerCase() == song &&
+                _payloadOf(e)?.extRef == null)
+              e.rowId,
+        ];
+        if (dead.isEmpty) rethrow;
+        debugPrint('[PlaylistSync] "${current.name}": ${dead.length} entr(ies) '
+            'on $song name no track — removed');
+        await LocalDb.instance.removePlaylistEntries(current.id, dead);
+        final all = await LocalDb.instance.getPlaylists();
+        current = all.where((p) => p.id == current.id).firstOrNull ?? current;
+      }
+    }
+  }
+
+  static Future<String?> _pushOnce(UserPlaylist playlist,
+      {required bool force, DateTime? base}) async {
     if (!UserSettings.instance.hasAuthToken) return null;
 
     // Nothing changed locally since the last successful push → the account copy
@@ -118,6 +390,12 @@ class PlaylistSync {
     final payload = <PlaylistItemPayload>[
       for (final e in entries)
         if (_payloadOf(e) case final pl?) pl,
+    ];
+    // What the account holds once this push has landed: the ancestor of the
+    // next conflict.
+    final sentKeys = [
+      for (final e in entries)
+        if (_payloadOf(e) != null) _localRaw(e),
     ];
 
     var serverId = playlist.serverId;
@@ -150,7 +428,9 @@ class PlaylistSync {
           await LocalDb.instance.setPlaylistServerLink(playlist.id, r.id,
               serverUpdatedAt: r.updatedAt);
           await LocalDb.instance.setPlaylistPushedState(playlist.id,
-              localUpdatedAt: localUpdated, entryCount: payload.length);
+              localUpdatedAt: localUpdated,
+              entryCount: payload.length,
+              baseKeys: sentKeys);
           return r.id;
         }
       } catch (_) {/* la recherche est un bonus: on crée comme avant */}
@@ -161,7 +441,8 @@ class PlaylistSync {
       );
       serverId = created.id;
       serverVersion = created.updatedAt;
-    } else if (playlist.dirtyKind == 'append' &&
+    } else if (!force &&
+        playlist.dirtyKind == 'append' &&
         playlist.pushedCount > 0 &&
         payload.length > playlist.pushedCount) {
       // Only additions at the END since the last push: send the TAIL. A push is
@@ -184,17 +465,34 @@ class PlaylistSync {
         // rejouer est justement la bonne réponse). On scelle l'état et c'est
         // fini. Compte différent = vraie édition d'un autre appareil, le
         // chemin de conflit ordinaire s'applique.
+        // ⚠️ The COUNT alone does not say so: another device that appended as
+        // many entries as we did leaves the very same count. Taking that for
+        // a lost ack sealed this playlist as in sync while the account held
+        // the OTHER device's entry and not ours — and nothing ever came back
+        // to it. The content is read and compared.
         final srv = added.playlist;
+        var landed = false;
         if (srv != null && srv.trackCount == payload.length) {
+          final theirs = await RewampDb.playlistTracks(serverId);
+          final members = _memberNames(theirs);
+          final theirRaw = [for (final t in theirs) _remoteRaw(t)];
+          final all = [...sentKeys, ...theirRaw];
+          landed = listEquals(
+              comparableKeys(sentKeys, members, universe: all),
+              comparableKeys(theirRaw, members, universe: all));
+        }
+        if (srv != null && landed) {
           debugPrint('[PlaylistSync] append conflict = lost ack '
               '("${playlist.name}", ${payload.length} entries) — sealing');
           await LocalDb.instance.setPlaylistServerLink(playlist.id, serverId,
               serverUpdatedAt: srv.updatedAt ?? added.updatedAt);
           await LocalDb.instance.setPlaylistPushedState(playlist.id,
-              localUpdatedAt: localUpdated, entryCount: payload.length);
+              localUpdatedAt: localUpdated,
+              entryCount: payload.length,
+              baseKeys: sentKeys);
           return serverId;
         }
-        return _retryOnConflict(playlist, serverId, added, force);
+        return _resolveConflict(playlist, serverId, added, force);
       }
       serverVersion = added.updatedAt;
       debugPrint('[PlaylistSync] appended ${tail.length} entr(ies) to '
@@ -203,16 +501,16 @@ class PlaylistSync {
       // The version this push is based on, VERBATIM: synced_at is truncated to
       // the second, and a truncated precondition makes the server consider its
       // own row newer — every write then came back as a conflict.
-      final base = playlist.serverVersion;
+      final precondition = base ?? playlist.serverVersion;
 
       final updated = await RewampDb.updatePlaylist(
         playlistId: serverId,
         name: playlist.name,
         description: playlist.description,
-        ifUnmodifiedSince: base,
+        ifUnmodifiedSince: precondition,
       );
       if (updated.conflict) {
-        return _retryOnConflict(playlist, serverId, updated, force);
+        return _resolveConflict(playlist, serverId, updated, force);
       }
 
       final reordered = await RewampDb.reorderPlaylist(
@@ -220,10 +518,10 @@ class PlaylistSync {
         entries: payload,
         // The update above moved the version — base the second write on what it
         // just returned, else our OWN write looks like someone else's.
-        ifUnmodifiedSince: updated.updatedAt ?? base,
+        ifUnmodifiedSince: updated.updatedAt ?? precondition,
       );
       if (reordered.conflict) {
-        return _retryOnConflict(playlist, serverId, reordered, force);
+        return _resolveConflict(playlist, serverId, reordered, force);
       }
       serverVersion = reordered.updatedAt;
     }
@@ -233,7 +531,9 @@ class PlaylistSync {
     await LocalDb.instance.setPlaylistServerLink(playlist.id, serverId,
         serverUpdatedAt: serverVersion);
     await LocalDb.instance.setPlaylistPushedState(playlist.id,
-        localUpdatedAt: localUpdated, entryCount: payload.length);
+        localUpdatedAt: localUpdated,
+              entryCount: payload.length,
+              baseKeys: sentKeys);
     debugPrint('[PlaylistSync] pushed "${playlist.name}" '
         '(${payload.length} entries) → $serverId');
     return serverId;
@@ -241,26 +541,89 @@ class PlaylistSync {
 
   /// Another device wrote this playlist between our last sync and this push.
   ///
-  /// Nothing was written, so the LOCAL edit is intact — and it is what the
-  /// person in front of this device just did, so it wins. The conflict answer
-  /// already carries the account's current version, so there is nothing to
-  /// re-read: adopt that version as the precondition and push again, ONCE
-  /// (two devices editing in a loop must not ping-pong).
+  /// Nothing was written. The two lists are MERGED against the one both
+  /// devices last agreed on ([mergeEntryKeys]): what either side added stays,
+  /// what either side removed goes. The local playlist takes the merged list,
+  /// then it is pushed on the account's current version — ONCE (two devices
+  /// editing in a loop must not ping-pong). Name and description: the local
+  /// ones win.
   ///
-  /// Pulling the remote content here instead would silently DISCARD the local
-  /// edit — the pull replaces the entries — which is the opposite of what a
-  /// conflict should cost.
-  static Future<String?> _retryOnConflict(UserPlaylist playlist,
+  /// The current version is only passed along as the precondition, never
+  /// stored: recording it before the write succeeds made the next pull take
+  /// the playlist for already in sync, and a push that then failed left it out
+  /// of reach of both directions.
+  static Future<String?> _resolveConflict(UserPlaylist playlist,
       String serverId, PlaylistWriteResult result, bool alreadyRetried) async {
     debugPrint('[PlaylistSync] conflict on "${playlist.name}"'
-        '${alreadyRetried ? " — giving up for this run" : " — retrying on the current version"}');
+        '${alreadyRetried ? " — giving up for this run" : " — merging with the account copy"}');
     if (alreadyRetried) return serverId;
     final fresh = result.playlist?.updatedAt ?? result.updatedAt;
     if (fresh == null) return serverId;
-    await LocalDb.instance
-        .setPlaylistServerLink(playlist.id, serverId, serverUpdatedAt: fresh);
-    final reloaded = await LocalDb.instance.playlistByServerId(serverId);
-    return push(reloaded ?? playlist, force: true);
+
+    await _mergeWithAccount(playlist, serverId, base: playlist.baseKeys);
+    return push(playlist, force: true, base: fresh);
+  }
+
+  /// Merges the account's list into the local playlist ([mergeEntryKeys]).
+  /// Returns the account's keys, and whether the local list ALREADY equals
+  /// them (nothing to push then).
+  static Future<({List<String> remoteKeys, bool equal})> _mergeWithAccount(
+      UserPlaylist playlist, String serverId,
+      {required List<String>? base}) async {
+    final tracks = await RewampDb.playlistTracks(serverId);
+    final local = await LocalDb.instance.getPlaylistEntryRefs(playlist.id);
+    final members = _memberNames(tracks);
+    final remoteRaw  = [for (final t in tracks) _remoteRaw(t)];
+    final localRaw   = [for (final e in local) _localRaw(e)];
+    final all = [...localRaw, ...remoteRaw, ...?base];
+    final localKeys  = comparableKeys(localRaw, members, universe: all);
+    final remoteKeys = comparableKeys(remoteRaw, members, universe: all);
+    if (listEquals(localKeys, remoteKeys)) {
+      return (remoteKeys: remoteRaw, equal: true);
+    }
+    final plan = mergeEntryKeys(
+        base: base == null
+            ? null
+            : comparableKeys(base, members, universe: all),
+        local: localKeys,
+        remote: remoteKeys);
+    var unchanged = plan.length == local.length;
+    for (var i = 0; unchanged && i < plan.length; i++) {
+      unchanged = !plan[i].remote && plan[i].index == i;
+    }
+    if (!unchanged) {
+      final theirs = await _entriesFromRemote(tracks, [...local]);
+      final merged = [
+        for (final s in plan) s.remote ? theirs[s.index] : local[s.index],
+      ];
+      debugPrint('[PlaylistSync] "${playlist.name}": ${local.length} here, '
+          '${tracks.length} on the account → ${merged.length} merged');
+      // touch: false — the caller pushes right away, on its own precondition.
+      await LocalDb.instance.clearPlaylistEntries(playlist.id);
+      await LocalDb.instance
+          .appendPlaylistEntries(playlist.id, merged, touch: false);
+    }
+    return (remoteKeys: remoteRaw, equal: false);
+  }
+
+  /// ONE-SHOT repair: forgets that the linked playlists are "in sync", so the
+  /// pull that follows reads each of them again from the account.
+  ///
+  /// A playlist could be recorded as in sync while holding other entries than
+  /// the account (the count-based lost-ack test above, before it read the
+  /// content). Nothing detects that afterwards — both sides believe they
+  /// agree. The ACCOUNT copy is taken as it is: merging the two lists there,
+  /// with no common ancestor to tell an addition from a leftover, doubled
+  /// entries (tried, 2026-12-03). A playlist with an unpushed edit is skipped
+  /// by the pull and settled by its push.
+  static Future<void> rereadFromAccountOnce() async {
+    if (!UserSettings.instance.hasAuthToken ||
+        UserSettings.instance.playlistsReread) {
+      return;
+    }
+    await LocalDb.instance.forgetPlaylistSyncMarks();
+    UserSettings.instance.playlistCursor = null;
+    UserSettings.instance.playlistsReread = true;
   }
 
   /// Pushes every local playlist. Returns (pushed, failed).
@@ -367,58 +730,23 @@ class PlaylistSync {
         continue;
       }
 
+      // Edited here and not pushed yet: replacing the entries now would throw
+      // that edit away. The push finds the conflict and MERGES the two lists
+      // ([_resolveConflict]); this pass leaves the playlist alone.
+      if (!adopted && existing != null && existing.hasUnpushedEdit) {
+        debugPrint('[PlaylistSync] "${existing.name}" has an unpushed edit — '
+            'left to the push');
+        continue;
+      }
+
       final tracks = await RewampDb.playlistTracks(r.id);
 
-      // What this device already knows about these tunes. The account copy is
-      // authoritative on CONTENT and ORDER, never on where the file lives: it
-      // carries no absolute path, so rebuilding entries from it alone threw the
-      // local binding away and turned entries that played fine into "missing".
-      final known = <String, List<PlaylistEntry>>{};
-      if (existing != null) {
-        for (final e in await LocalDb.instance.getPlaylistEntryRefs(existing.id)) {
-          (known[_entryKey(e.songId, e.filePath ?? e.relPath, e.subsongIdx)] ??=
-              []).add(e);
-        }
-      }
-
-      final entries = <PlaylistEntry>[];
-      for (final t in tracks) {
-        final ref = t.extRef;
-        final songId = t.songId.isEmpty ? null : t.songId;
-        final relPath = ref?.relPath;
-        // Duplicates are legal, so matches are CONSUMED in order rather than
-        // reused: [A, B, A] must keep both A bindings, not the first one twice.
-        final key = _entryKey(songId, ref?.fileName ?? relPath, t.subsongIdx);
-        final prev = known[key];
-        final reuse = (prev != null && prev.isNotEmpty) ? prev.removeAt(0) : null;
-
-        final track = reuse?.track ??
-            await LocalDb.instance.findTrackForSnapshot(
-              songId:     songId,
-              filePath:   reuse?.filePath,
-              relPath:    relPath ?? reuse?.relPath,
-              entryPath:  ref?.entryPath ?? '',
-              subsongIdx: t.subsongIdx,
-            );
-        entries.add(PlaylistEntry(
-          rowId:      0, // assigned by the insert
-          track:      track,
-          songId:     songId,
-          filePath:   track?.filePath ?? reuse?.filePath,
-          relPath:    relPath ?? reuse?.relPath,
-          entryPath:  ref?.entryPath ?? '',
-          subsongIdx: t.subsongIdx,
-          title:      ref?.title  ?? t.title,
-          artist:     ref?.artist ?? (t.artistNames.isEmpty ? null : t.artistNames.first),
-          album:      ref?.album  ?? t.album,
-          // Snapshot first, then the catalogue row, then whatever the local
-          // entry already knew — a device that pushed before migration 38
-          // sends no album_id, and its rows must not lose theirs on a pull.
-          albumId:    ref?.albumId ?? t.albumId ?? reuse?.albumId,
-          formatExt:  ref?.formatExt ?? t.formatExt,
-          durationS:  t.durationMs == null ? null : t.durationMs! / 1000.0,
-        ));
-      }
+      final entries = await _entriesFromRemote(tracks, [
+        if (existing != null)
+          ...await LocalDb.instance.getPlaylistEntryRefs(existing.id),
+      ]);
+      // The list both sides now agree on.
+      final agreed = [for (final t in tracks) _remoteRaw(t)];
 
       if (existing != null) {
         await LocalDb.instance.clearPlaylistEntries(existing.id);
@@ -433,7 +761,8 @@ class PlaylistSync {
         // made: mark it pushed too, otherwise the next run re-uploads it.
         await LocalDb.instance.setPlaylistPushedState(existing.id,
             localUpdatedAt: existing.updatedAt.millisecondsSinceEpoch ~/ 1000,
-            entryCount: entries.length);
+            entryCount: entries.length,
+            baseKeys: agreed);
         updated++;
       } else {
         final localId = await LocalDb.instance.createPlaylist(r.name);
@@ -445,7 +774,8 @@ class PlaylistSync {
         if (fresh != null) {
           await LocalDb.instance.setPlaylistPushedState(fresh.id,
               localUpdatedAt: fresh.updatedAt.millisecondsSinceEpoch ~/ 1000,
-              entryCount: entries.length);
+              entryCount: entries.length,
+              baseKeys: agreed);
         }
         created++;
       }
@@ -466,6 +796,128 @@ class PlaylistSync {
     }
     debugPrint('[PlaylistSync] pulled: $created created, $updated updated');
     return (created, updated);
+  }
+
+  /// Local entries for the rows of an account playlist, in order.
+  ///
+  /// [known] is what this device already holds for that playlist. The account
+  /// copy is authoritative on CONTENT and ORDER, never on where the file
+  /// lives: it carries no absolute path, so rebuilding entries from it alone
+  /// threw the local binding away and turned entries that played fine into
+  /// "missing". [known] is consumed.
+  static Future<List<PlaylistEntry>> _entriesFromRemote(
+      List<SearchResult> tracks, List<PlaylistEntry> known) async {
+    // Duplicates are legal, so a match is CONSUMED rather than reused:
+    // [A, B, A] must keep both A bindings, not the first one twice.
+    PlaylistEntry? take(String? songId, String? name, int subsongIdx) {
+      final want = entryKey(songId, name, subsongIdx,
+          named: name != null && name.isNotEmpty);
+      final i = known.indexWhere((e) =>
+          entryKey(e.songId, e.effectiveFileName, e.subsongIdx,
+              // An account entry with no name at all (written before names
+              // travelled) can only be matched on its id.
+              named: name != null && name.isNotEmpty) == want);
+      return i < 0 ? null : known.removeAt(i);
+    }
+
+    // The tracks of an ARCHIVE ALBUM come back as the album's row, once per
+    // entry: same id, same title. What each one is called is asked of the
+    // server by the name it carries, in batches — only for the entries this
+    // device has never seen.
+    final memberTitles = await _memberCards([
+      for (final t in tracks)
+        if (_isArchiveMember(t) &&
+            !known.any((e) =>
+                entryKey(e.songId, e.effectiveFileName, e.subsongIdx) ==
+                entryKey(t.songId, t.extRef!.fileName, t.subsongIdx)))
+          (songId: t.songId, fileName: t.extRef!.fileName),
+    ]);
+
+    final entries = <PlaylistEntry>[];
+    for (final t in tracks) {
+      final ref = t.extRef;
+      final songId = t.songId.isEmpty ? null : t.songId;
+      final relPath = ref?.relPath;
+      final refName = (ref != null && ref.fileName.isNotEmpty)
+          ? ref.fileName
+          : null;
+      final reuse = take(songId, refName ?? relPath, t.subsongIdx);
+      final card = refName == null
+          ? null
+          : memberTitles['${t.songId}\n${refName.toLowerCase()}'];
+
+      final track = reuse?.track ??
+          await LocalDb.instance.findTrackForSnapshot(
+            songId:     songId,
+            filePath:   reuse?.filePath,
+            relPath:    relPath ?? reuse?.relPath,
+            fileName:   refName ?? reuse?.fileName,
+            entryPath:  ref?.entryPath ?? '',
+            subsongIdx: t.subsongIdx,
+          );
+      entries.add(PlaylistEntry(
+        rowId:      0, // assigned by the insert
+        track:      track,
+        songId:     songId,
+        filePath:   track?.filePath ?? reuse?.filePath,
+        relPath:    relPath ?? reuse?.relPath,
+        fileName:   refName ?? reuse?.fileName,
+        entryPath:  ref?.entryPath ?? '',
+        subsongIdx: t.subsongIdx,
+        // What this device already called the entry, then the member's own
+        // card: the row itself is the ALBUM's for a track of an archive.
+        title:      ref?.title ?? reuse?.title ?? card?.title ?? t.title,
+        artist:     ref?.artist ?? (t.artistNames.isEmpty ? null : t.artistNames.first),
+        album:      ref?.album  ?? t.album,
+        // Snapshot first, then the catalogue row, then whatever the local
+        // entry already knew — a device that pushed before migration 38
+        // sends no album_id, and its rows must not lose theirs on a pull.
+        albumId:    ref?.albumId ?? t.albumId ?? reuse?.albumId,
+        formatExt:  ref?.formatExt ?? t.formatExt,
+        durationS:  reuse?.durationS ??
+            (card?.durationMs != null
+                ? card!.durationMs! / 1000.0
+                : _isArchiveMember(t)
+                    ? null   // the row's duration is the album's first track
+                    : t.durationMs == null ? null : t.durationMs! / 1000.0),
+      ));
+    }
+    return entries;
+  }
+
+  static const _kArchiveExts = {'.zip', '.7z', '.rar', '.lha', '.lzh', '.lzx'};
+
+  /// A row of the account's playlist that designates ONE file inside an archive
+  /// album: the catalogue row is the archive, the entry names something else.
+  static bool _isArchiveMember(SearchResult t) {
+    final name = t.extRef?.fileName ?? '';
+    if (t.songId.isEmpty || name.isEmpty) return false;
+    return _kArchiveExts.contains(p.extension(t.filename).toLowerCase()) &&
+        name.toLowerCase() != t.filename.toLowerCase();
+  }
+
+  /// The catalogue cards of archive members, keyed `<song id>\n<file name>`.
+  /// Best effort: a member the server does not resolve is simply absent.
+  static Future<Map<String, SearchResult>> _memberCards(
+      List<({String songId, String fileName})> refs) async {
+    final out = <String, SearchResult>{};
+    if (refs.isEmpty) return out;
+    final seen = <String>{};
+    final unique = [
+      for (final r in refs)
+        if (seen.add('${r.songId}\n${r.fileName.toLowerCase()}')) r,
+    ];
+    final found = await RewampDb.getSongEntries([
+      for (final r in unique)
+        (songId: r.songId, subsongIndex: null, fileName: r.fileName,
+            entryRank: null),
+    ]);
+    for (var i = 0; i < unique.length; i++) {
+      final card = found[i];
+      if (card == null) continue;
+      out['${unique[i].songId}\n${unique[i].fileName.toLowerCase()}'] = card;
+    }
+    return out;
   }
 
   /// Re-pushes a playlist that is ALREADY linked, after a local edit. Silent

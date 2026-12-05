@@ -61,9 +61,17 @@ import 'user_settings.dart';
 /// est arrivé depuis: blind test, visualiseurs en tuiles, statistiques,
 /// En direct, reprise de session, The Mod Archive, artistes, effets d'intro,
 /// puis les gains (dossiers liés, enchaînements) et les corrections.
-const kReleaseNotesVersion = 12;
+///
+/// **13 = 1.3** (`1.3.0+25`, 2026-12-05). La 1.2 (puis 1.2.1) a été PUBLIÉE,
+/// ses onze puces sont vues et RETIRÉES. Neuf puces: comparaison de blind test,
+/// remixes (OC ReMix, AmigaRemix, RKO) et reprises SID créditées « d'après »,
+/// En direct, playlists fusionnées entre appareils, recherche, bureau,
+/// projectM, puis les corrections (MIDI, GBS, OPL, Linux sur NVIDIA par Flutter
+/// 3.50.2, playlists). Les stores ont leurs variantes (App Store sans bureau ni
+/// Linux, Play en lignes courtes).
+const kReleaseNotesVersion = 13;
 
-const kReleaseNotesLabel = '1.2';
+const kReleaseNotesLabel = '1.3';
 
 /// Les points de la note, dans l'ordre d'affichage. Une note SYNTHÉTIQUE: ce
 /// que l'utilisateur verra changer, pas le journal des commits. Le dernier
@@ -71,17 +79,15 @@ const kReleaseNotesLabel = '1.2';
 /// délibérément en dernier et signalé, c'est la seule ligne qui demande
 /// quelque chose au lecteur plutôt que de lui annoncer un gain.
 List<String> releaseNotesBullets(AppLocalizations l10n) => [
-      l10n.releaseNotesV12BlindTest,
-      l10n.releaseNotesV12VizLayout,
-      l10n.releaseNotesV12Stats,
-      l10n.releaseNotesV12Live,
-      l10n.releaseNotesV12Resume,
-      l10n.releaseNotesV12ModArchive,
-      l10n.releaseNotesV12Artists,
-      l10n.releaseNotesV12Intro,
-      l10n.releaseNotesV12LinkedFolders,
-      l10n.releaseNotesV12Transitions,
-      l10n.releaseNotesV12Fixes,
+      l10n.releaseNotesV13Compare,
+      l10n.releaseNotesV13Remix,
+      l10n.releaseNotesV13Sid,
+      l10n.releaseNotesV13Live,
+      l10n.releaseNotesV13Playlists,
+      l10n.releaseNotesV13Search,
+      l10n.releaseNotesV13Desktop,
+      l10n.releaseNotesV13ProjectM,
+      l10n.releaseNotesV13Fixes,
     ];
 
 /// L'écran lui-même: fond du splash, logo réduit, la note, un bouton.

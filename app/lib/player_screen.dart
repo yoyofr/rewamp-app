@@ -24,6 +24,7 @@ import 'package:flutter/services.dart' show HapticFeedback, MethodChannel;
 import 'competition_screen.dart' show podiumColor;
 import 'info_text_keys.dart';
 import 'modarchive_info.dart';
+import 'song_source_info.dart';
 import 'l10n.dart';
 import 'podium_badge.dart';
 import 'engine_choices.dart' show enginePluginLabel;
@@ -3221,10 +3222,22 @@ class QueuePanel extends StatefulWidget {
   final bool autoplayEnabled;
   final VoidCallback? onToggleAutoplay;
 
+  /// Text-only rows, Winamp playlist style (the mini player's panel, 132 px
+  /// tall at its floor: one regular 60 px row under a 52 px header showed a
+  /// single entry). A row is [kDenseRowHeight] tall and reads
+  /// « n. Title — Artist » on one line, no cover; the header's buttons tighten
+  /// too. Same gestures as the regular rows.
+  final bool dense;
+
   /// Row height and the cover geometry inside a row — shared with the animation
   /// so it can compute the landing rect without measuring a row.
-  static const double kRowHeight   = 60;
-  static const double kCoverSize   = 40;
+  ///
+  /// 44 and 34, not the 60 and 40 they were: the cover keeps 5 px above and
+  /// below, the two text lines (20 + 16) fit with the tile's vertical padding
+  /// lowered to match, and a 600 px panel shows 13 rows instead of 10.
+  static const double kRowHeight   = 44;
+  static const double kCoverSize   = 34;
+  static const double kDenseRowHeight = 20;
   static const double kCoverLeft   = 16 + 18 + 4;  // ListTile padding + index + gap
 
   const QueuePanel({
@@ -3248,6 +3261,7 @@ class QueuePanel extends StatefulWidget {
     this.onRemove,
     this.autoplayEnabled = false,
     this.onToggleAutoplay,
+    this.dense = false,
   });
 
   @override
@@ -3257,7 +3271,8 @@ class QueuePanel extends StatefulWidget {
 class QueuePanelState extends State<QueuePanel> {
   // Fixed row height lets us compute the scroll offset that centers the
   // current track directly, without GlobalKey/ensureVisible plumbing.
-  static const double _kItemExtent = QueuePanel.kRowHeight;
+  double get _itemExtent =>
+      widget.dense ? QueuePanel.kDenseRowHeight : QueuePanel.kRowHeight;
 
   final _scroll = ScrollController();
 
@@ -3296,15 +3311,15 @@ class QueuePanelState extends State<QueuePanel> {
     if (listBox == null || !listBox.hasSize || !_scroll.hasClients) return null;
     const vGap = (QueuePanel.kRowHeight - QueuePanel.kCoverSize) / 2;
     final offset = predictCentered
-        ? (widget.currentIdx * _kItemExtent)
+        ? (widget.currentIdx * _itemExtent)
             .clamp(0.0, _scroll.position.maxScrollExtent)
         : _scroll.offset;
-    final rowTop = 2 + widget.currentIdx * _kItemExtent - offset;
+    final rowTop = 2 + widget.currentIdx * _itemExtent - offset;
     final viewport = listBox.size.height;
     Rect xform(Rect r) =>
         MatrixUtils.transformRect(listBox.getTransformTo(ancestor), r);
     const cx = QueuePanel.kCoverLeft + QueuePanel.kCoverSize / 2;
-    if (rowTop + _kItemExtent <= 0) {
+    if (rowTop + _itemExtent <= 0) {
       return xform(
           Rect.fromCenter(center: const Offset(cx, 0), width: 0, height: 0));
     }
@@ -3340,7 +3355,7 @@ class QueuePanelState extends State<QueuePanel> {
     if (!_scroll.hasClients) return;
     final i = widget.currentIdx;
     if (i < 0 || i >= widget.queue.length) return;
-    final target = (i * _kItemExtent)
+    final target = (i * _itemExtent)
         .clamp(0.0, _scroll.position.maxScrollExtent);
     if (animate) {
       _scroll.animateTo(target,
@@ -3514,6 +3529,33 @@ class QueuePanelState extends State<QueuePanel> {
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.bold));
+                if (widget.dense && !stacked) {
+                  // Tight header: 28 px buttons instead of 48, so the list
+                  // keeps the height.
+                  return Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(4, 2, 4, 0),
+                    child: IconButtonTheme(
+                      data: IconButtonThemeData(
+                        style: IconButton.styleFrom(
+                          iconSize: 18,
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(32, 28),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          if (titleWidget != null)
+                            Expanded(child: titleWidget)
+                          else
+                            const Spacer(),
+                          ...actions,
+                          if (close != null) close,
+                        ],
+                      ),
+                    ),
+                  );
+                }
                 if (stacked) {
                   return Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 0),
@@ -3555,34 +3597,39 @@ class QueuePanelState extends State<QueuePanel> {
             Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.4)),
           Expanded(
             key: widget.listAreaKey,
-            child: widget.onReorder == null
-                ? ListView.builder(
-                    controller: _scroll,
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    itemCount: widget.queue.length,
-                    itemExtent: _kItemExtent,
-                    itemBuilder: _row,
-                  )
-                // Explicit handles only: the default ones make the WHOLE row a
-                // drag target on desktop, which would swallow the tap that
-                // plays a track and the swipe that removes it.
-                : ReorderableListView.builder(
-                    scrollController: _scroll,
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    itemCount: widget.queue.length,
-                    itemExtent: _kItemExtent,
-                    buildDefaultDragHandles: false,
-                    // onReorderItem, not onReorder: the newIndex it hands over
-                    // is already adjusted for the item having left oldIndex
-                    // (the old callback made every caller do that by hand).
-                    onReorderItem: (o, n) {
-                      // A selection is a set of INDICES; moving a row makes
-                      // every one of them mean a different track.
-                      if (_selected.isNotEmpty) setState(_selected.clear);
-                      widget.onReorder!(o, n);
-                    },
-                    itemBuilder: _row,
-                  ),
+            child: Builder(builder: (context) {
+              final pad = widget.dense ? 0.0 : 2.0;
+              final ext = _itemExtent;
+              return widget.onReorder == null
+                  ? ListView.builder(
+                      controller: _scroll,
+                      padding: EdgeInsets.symmetric(vertical: pad),
+                      itemCount: widget.queue.length,
+                      itemExtent: ext,
+                      itemBuilder: _row,
+                    )
+                  // Explicit handles only: the default ones make the WHOLE row
+                  // a drag target on desktop, which would swallow the tap that
+                  // plays a track and the swipe that removes it.
+                  : ReorderableListView.builder(
+                      scrollController: _scroll,
+                      padding: EdgeInsets.symmetric(vertical: pad),
+                      itemCount: widget.queue.length,
+                      itemExtent: ext,
+                      buildDefaultDragHandles: false,
+                      // onReorderItem, not onReorder: the newIndex it hands
+                      // over is already adjusted for the item having left
+                      // oldIndex (the old callback made every caller do that
+                      // by hand).
+                      onReorderItem: (o, n) {
+                        // A selection is a set of INDICES; moving a row makes
+                        // every one of them mean a different track.
+                        if (_selected.isNotEmpty) setState(_selected.clear);
+                        widget.onReorder!(o, n);
+                      },
+                      itemBuilder: _row,
+                    );
+            }),
           ),
         ],
       ),
@@ -3613,14 +3660,24 @@ class QueuePanelState extends State<QueuePanel> {
     final isCurrent = i == widget.currentIdx;
     final selected = _selected.contains(i);
 
+    if (widget.dense) {
+      return _keyedRow(i, e, _denseTile(ctx, i, e, isCurrent, selected));
+    }
+
     final tile = ListTile(
       dense: true,
+      // The tile's own minimums (padding 8, a 64 px two-line height) are
+      // larger than the row it is given: lowered, the lines stay centred
+      // instead of being pushed out of the box.
+      minVerticalPadding: 2,
+      minTileHeight: QueuePanel.kRowHeight,
       // Position marker + cover. The cover is what the player's big
       // artwork flies into when the panel opens, so the CURRENT
       // row's one carries the target key and can be hidden for the
       // duration of that flight.
       leading: SizedBox(
-        width: _editing ? 68 : 62,
+        // marker (18, or the 24 px checkbox) + gap + cover
+        width: (_editing ? 28 : 22) + QueuePanel.kCoverSize,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -3736,6 +3793,100 @@ class QueuePanelState extends State<QueuePanel> {
       tileColor: isCurrent ? _currentRowTint(ctx) : null,
     );
 
+    return _keyedRow(i, e, tile);
+  }
+
+  /// A text-only row (see [QueuePanel.dense]): number, title — artist, and
+  /// the reorder handle. Not a ListTile, which has minimum heights of its own.
+  Widget _denseTile(
+      BuildContext ctx, int i, QueueEntry e, bool isCurrent, bool selected) {
+    final cs = widget.cs;
+    final style = Theme.of(ctx).textTheme.bodySmall?.copyWith(
+          height: 1.0,
+          fontWeight: isCurrent ? FontWeight.bold : null,
+          color: isCurrent ? cs.primary : null,
+        );
+    final artist = e.artist;
+    final label = (artist != null && artist.isNotEmpty)
+        ? '${e.title} — $artist'
+        : e.title;
+    // Number column wide enough for the longest number of THIS queue.
+    final digits = '${widget.queue.length}'.length;
+    final mark = e.autoplay
+        ? Icons.all_inclusive
+        : (e.radio ? Icons.radio : null);
+    return Material(
+      color: selected
+          ? cs.primary.withValues(alpha: 0.10)
+          : (isCurrent ? _currentRowTint(ctx) : Colors.transparent),
+      child: InkWell(
+        onTap: _editing
+            ? () => setState(() =>
+                selected ? _selected.remove(i) : _selected.add(i))
+            : (widget.onTap != null ? () => widget.onTap!(i) : null),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 6, end: 2),
+          child: Row(
+            children: [
+              SizedBox(
+                width: math.max(18.0, 7.0 * digits + 6),
+                child: _editing
+                    ? FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Checkbox(
+                          value: selected,
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          onChanged: (v) => setState(() => v == true
+                              ? _selected.add(i)
+                              : _selected.remove(i)),
+                        ),
+                      )
+                    : Text(
+                        '${i + 1}.',
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.clip,
+                        textAlign: TextAlign.end,
+                        style: style?.copyWith(
+                            fontWeight: FontWeight.normal,
+                            color: isCurrent ? cs.primary : cs.onSurfaceVariant),
+                      ),
+              ),
+              const SizedBox(width: 6),
+              if (mark != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 4),
+                  child: Icon(mark,
+                      size: 11,
+                      color: cs.onSurfaceVariant,
+                      semanticLabel: e.autoplay
+                          ? ctx.l10n.queueAutoplayRow
+                          : ctx.l10n.queueRadioRow),
+                ),
+              Expanded(child: ScrollingText(text: label, style: style)),
+              if (widget.onReorder != null)
+                ReorderableDragStartListener(
+                  index: i,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: Icon(Icons.drag_handle,
+                        size: 14,
+                        color: cs.onSurfaceVariant.withValues(alpha: 0.6),
+                        semanticLabel: ctx.l10n.queueReorder),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Keys a row and, outside edit mode, makes it swipe-to-remove.
+  Widget _keyedRow(int i, QueueEntry e, Widget tile) {
+    final cs = widget.cs;
     // Key the ITEM, never the position — see QueueEntry.id. Falls back to the
     // index only for the synthesized stand-in rows, which are never editable.
     final key = ValueKey(e.id ?? 'idx-$i');
@@ -4693,6 +4844,7 @@ class _TrackInfoSheetBodyState extends State<_TrackInfoSheetBody> {
             const SizedBox(height: 12),
           ],
           ..._modArchiveBits(context),
+          SongSourceInfo(ctrl: widget.ctrl, onLeavePlayer: widget.onLeavePlayer),
           _buildText(context),
         ],
       ),

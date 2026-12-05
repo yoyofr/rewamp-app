@@ -310,19 +310,19 @@ apart from the engines and libraries it bundles. Recomputed at every snapshot.
 [ LANGUAGES BREAKDOWN — lines of code ]
 
                     Rewamp      Bundled        Total
-C                   12,766    1,902,570    1,915,336
+C                   12,766    1,902,579    1,915,345
 C/C++ Header         2,247    1,423,249    1,425,496
 C++                 24,840    1,051,494    1,076,334
-Dart               111,601            0      111,601
+Dart               114,827            0      114,827
 Assembly                 0       36,627       36,627
 Objective-C++          775        3,044        3,819
-Swift                1,894            0        1,894
+Swift                1,940            0        1,940
 GLSL                   837          989        1,826
 Kotlin                 825            0          825
 Objective-C             26            0           26
-Others              10,766      264,608      275,374
+Others              10,807      264,608      275,415
 
-TOTAL              166,577    4,682,581    4,849,158
+TOTAL              169,890    4,682,590    4,852,480
 ```
 <!-- CODE STATS END -->
 

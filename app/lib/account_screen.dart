@@ -8,6 +8,7 @@ import 'app_snack.dart';
 import 'display_name_dialog.dart';
 import 'l10n.dart';
 import 'local_db.dart';
+import 'quiz_service.dart';
 import 'rewamp_db.dart';
 import 'sync_service.dart';
 import 'user_settings.dart';
@@ -69,6 +70,7 @@ class _AccountScreenState extends State<AccountScreen> {
     if (!mounted) return;
     setState(() {
       _account = acc;
+      unawaited(QuizService.instance.loadQuizPublic());
       _loading = false;
       _failed = acc == null;
     });
@@ -382,6 +384,29 @@ class _AccountScreenState extends State<AccountScreen> {
           trailing: const Icon(Icons.chevron_right),
           onTap: _editDisplayName,
         ),
+        // Blind test: « mes statistiques sont visibles » — un réglage du
+        // compte (`quiz_public`), sans objet sans e-mail: personne ne peut
+        // nous comparer. Réciprocité: coupé, on ne compare personne non plus.
+        if (!anon)
+          ListenableBuilder(
+            listenable: QuizService.instance,
+            builder: (context, _) {
+              final v = QuizService.instance.quizPublic;
+              if (v == null) return const SizedBox.shrink();
+              return SwitchListTile(
+                secondary: Icon(Icons.leaderboard_outlined, color: cs.primary),
+                title: Text(l10n.quizCmpPublicLabel),
+                subtitle: Text(l10n.quizCmpPublicHelp),
+                value: v,
+                onChanged: (on) async {
+                  final ok = await QuizService.instance.setQuizPublic(on);
+                  if (!ok && context.mounted) {
+                    AppSnack.show(context, l10n.quizCmpSaveFailed);
+                  }
+                },
+              );
+            },
+          ),
         const Divider(height: 24),
         // Label + bare number rather than "{n} tracks": a noun injected into a
         // counted sentence declines with the number in ru/pl/cs.

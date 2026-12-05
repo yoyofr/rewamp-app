@@ -57,6 +57,13 @@ class GroupScreen extends StatefulWidget {
   /// Preferred over the name whenever known (homonym-proof, mig 201). Null for
   /// a group known only through `productions.groups`.
   final String? tagId;
+  /// Collection the caller's search was bounded to (a single slug): the
+  /// listings open bounded to it too, and a chip says so — without it nothing
+  /// would explain the missing songs. Removing the chip shows the whole group.
+  /// The header (`get_group_details`) takes no collection and stays global.
+  final String? collection;
+  /// Display name of [collection] for the chip; the slug when null.
+  final String? collectionLabel;
   final Future<void> Function(BuildContext, SearchResult)? onTap;
   final OnPlayAlbum?     onPlayAlbum;
   final OnQueueAdd?      onQueueAdd;
@@ -67,6 +74,8 @@ class GroupScreen extends StatefulWidget {
     super.key,
     required this.name,
     this.tagId,
+    this.collection,
+    this.collectionLabel,
     this.onTap,
     this.onPlayAlbum,
     this.onQueueAdd,
@@ -123,6 +132,20 @@ class _GroupScreenState extends State<GroupScreen>
   /// is in (matched `lower()`, so it must NOT be reshaped), the caller's until
   /// then — that is what lets the first tab load before the header resolves.
   String get _name => _details?.name ?? widget.name;
+
+  /// Collection the listings are bounded to; null once the chip is removed.
+  late String? _scope = widget.collection;
+
+  void _clearScope() {
+    setState(() {
+      _scope = null;
+      _artists = [];     _artistsLoaded = false;     _artistTotal = -1;
+      _playlists = [];   _playlistsLoaded = false;   _playlistTotal = -1;
+      _productions = []; _productionsLoaded = false; _productionTotal = -1;
+    });
+    final t = _tabs;
+    if (t != null && _shown.isNotEmpty) _loadTab(_shown[t.index]);
+  }
 
   @override
   void initState() {
@@ -199,6 +222,7 @@ class _GroupScreenState extends State<GroupScreen>
         '',
         tags:          [_name],
         tagCategories: const ['group'],
+        collection:    _scope,
         limit:         _kPage,
         offset:        offset,
       );
@@ -238,6 +262,7 @@ class _GroupScreenState extends State<GroupScreen>
       final res = await RewampDb.listPlaylists(
         tags:          [_name],
         tagCategories: const ['group'],
+        collection:    _scope,
         limit:         _kPage,
         offset:        offset,
       );
@@ -279,6 +304,7 @@ class _GroupScreenState extends State<GroupScreen>
       // group_name, never a tag — productions carry no tags at all.
       final res = await RewampDb.listProductions(
         group:  _name,
+        collection: _scope,
         limit:  _kPage,
         offset: offset,
       );
@@ -382,8 +408,9 @@ class _GroupScreenState extends State<GroupScreen>
         // tag_categories ['group'] is MANDATORY (see the class doc): the
         // same tag resolved across categories would also match a party.
         return BrowseResultsScreen(
-          key:           ValueKey('songs:$_name'),
+          key:           ValueKey('songs:$_name:$_scope'),
           label:         _name,
+          collection:    _scope,
           tags:          [_name],
           tagCategories: const ['group'],
           sortBy:        'name',
@@ -406,8 +433,8 @@ class _GroupScreenState extends State<GroupScreen>
         );
       case _GroupTab.albums:
         return CollectionAlbumsScreen(
-          key:           ValueKey('albums:$_name'),
-          collection:    null,
+          key:           ValueKey('albums:$_name:$_scope'),
+          collection:    _scope,
           title:         _name,
           tags:          [_name],
           tagCategories: const ['group'],
@@ -478,6 +505,19 @@ class _GroupScreenState extends State<GroupScreen>
           : Column(
               children: [
                 if (d != null) _buildHeader(d),
+                if (_scope != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Padding(
+                      padding:
+                          const EdgeInsetsDirectional.fromSTEB(16, 6, 16, 0),
+                      child: InputChip(
+                        label: Text(widget.collectionLabel ?? _scope!),
+                        onDeleted: _clearScope,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  ),
                 if (tabs == null)
                   Expanded(
                     child: Center(child: Text(l10n.searchNoResults)),

@@ -2458,7 +2458,13 @@ fluid_synth_free_voice_by_kill(fluid_synth_t* synth)
      * Typically, drum notes are triggered only very briefly, they run most
      * of the time in release phase.
      */
-    if (_RELEASED(voice)){
+    /* rewamp: upstream tested _RELEASED(voice), which is `chan == NO_CHANNEL`
+     * and never true for a voice that is merely in its release phase. Every
+     * fading tail then outranked a note that had just been struck (see the
+     * loudness term below), and with the polyphony full of tails — drum
+     * rolls, slow string releases — the newest note was the one stolen:
+     * struck, then silent. The envelope section is what says "released". */
+    if (_RELEASED(voice) || voice->volenv_section >= FLUID_VOICE_ENVRELEASE){
       /* The key for this voice has been released. Consider it much less important
        * than a voice, which is still held.
        */
@@ -2484,8 +2490,13 @@ fluid_synth_free_voice_by_kill(fluid_synth_t* synth)
     this_voice_prio -= (synth->noteid - fluid_voice_get_id(voice));
 
     /* take a rough estimate of loudness into account. Louder voices are more important. */
-    if (voice->volenv_section != FLUID_VOICE_ENVATTACK){
+    /* rewamp: a voice still in its delay or attack is about to be as loud as
+     * it gets; upstream gave it no loudness credit at all (the delay section
+     * even counted as silent), ranking it below any audible voice. */
+    if (voice->volenv_section > FLUID_VOICE_ENVATTACK){
       this_voice_prio += voice->volenv_val * 1000.;
+    } else {
+      this_voice_prio += 1000.;
     }
 
     /* check if this voice has less priority than the previous candidate. */

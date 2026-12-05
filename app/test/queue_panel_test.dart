@@ -227,4 +227,71 @@ void main() {
     expect(find.byIcon(Icons.playlist_remove), findsOneWidget);
     expect(find.byIcon(Icons.close), findsOneWidget);
   });
+
+  // Mini player: the panel is as tall as the window (132 px at its floor, a
+  // 105 px view on Linux). With fixed 60 px rows under a 52 px header it showed
+  // ONE entry; dense rows are text only, 20 px each.
+  Widget mini(double height, {int count = 12}) => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 299,
+              height: height,
+              child: QueuePanel(
+                cs: ColorScheme.fromSeed(seedColor: Colors.indigo),
+                queue: List.generate(count, _entry),
+                currentIdx: 0,
+                onTap: (_) {},
+                onAddToPlaylist: () {},
+                onClearQueue: () {},
+                onReorder: (_, __) {},
+                onRemove: (_) {},
+                onToggleAutoplay: () {},
+                dense: true,
+              ),
+            ),
+          ),
+        ),
+      );
+
+  int fullyVisibleRows(WidgetTester tester, double height) {
+    var n = 0;
+    for (var i = 0; i < 12; i++) {
+      final f = find.text('Track number $i — Some artist');
+      if (f.evaluate().isEmpty) continue;
+      final r = tester.getRect(f);
+      if (r.top >= 0 && r.bottom <= height) n++;
+    }
+    return n;
+  }
+
+  for (final height in <double>[105, 132, 200]) {
+    testWidgets('mini queue shows at least three rows at ${height.toInt()} px',
+        (tester) async {
+      await tester.pumpWidget(mini(height));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(fullyVisibleRows(tester, height), greaterThanOrEqualTo(3));
+    });
+  }
+
+  testWidgets('mini queue: edit mode fits the short rows', (tester) async {
+    await tester.pumpWidget(mini(105));
+    await tester.tap(find.byIcon(Icons.checklist));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(Checkbox), findsWidgets);
+  });
+
+  testWidgets('mini queue: rows stay text-only whatever the height',
+      (tester) async {
+    await tester.pumpWidget(mini(500));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(ListTile), findsNothing);
+    expect(fullyVisibleRows(tester, 500), 12);
+  });
 }

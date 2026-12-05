@@ -15,6 +15,7 @@
 // à faire en connaissance de cause, et jamais pour changer un ORDRE
 // D'AFFICHAGE, qui est un réglage.
 
+import 'shell_insets.dart';
 import 'package:flutter/material.dart';
 
 import 'l10n.dart';
@@ -160,7 +161,7 @@ class _ShellTabsOrderScreenState extends State<ShellTabsOrderScreen> {
           ),
           Expanded(
             child: ReorderableListView.builder(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: shellInset(context, const EdgeInsets.only(bottom: 24)),
               itemCount: _order.length,
               onReorderItem: (from, to) {
                 setState(() => _order.insert(to, _order.removeAt(from)));

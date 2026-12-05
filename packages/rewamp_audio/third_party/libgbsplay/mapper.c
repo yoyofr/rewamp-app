@@ -70,11 +70,16 @@ static struct mapper *mapper_new(const uint8_t *rom, size_t rom_size, size_t ram
 static void mapper_map(struct bank *b, uint8_t *data, size_t size, long bank)
 {
 	size_t ofs = bank * b->banksize;
-	size_t len = size - ofs;
-	if (len <= 0) {
-		WARN_ONCE("Bank %ld out of range (0-%ld)!\n", bank, size / b->banksize);
+	/* rewamp: `size - ofs` is unsigned — past the end it wrapped to a huge
+	 * length instead of going negative, the test below never fired, and the
+	 * bank then pointed BEYOND the buffer (reads of whatever follows it on
+	 * the heap). An out-of-range bank is now really unmapped: bank_get
+	 * answers 0xff, bank_put drops the write. */
+	if (bank < 0 || ofs >= size) {
+		WARN_ONCE("Bank %ld out of range (0-%ld)!\n", bank, (long)(size / b->banksize));
 		b->data = NULL;
 		b->size = 0;
+		return;
 	}
 	b->data = data + ofs;
 	b->size = size - ofs;
@@ -117,7 +122,20 @@ static void gbs_rom_put(void *priv, uint32_t addr, uint8_t val)
 	if (addr >= 0x2000 && addr <= 0x3fff) {
 		struct bank *b = priv;
 		struct mapper *m = b->mapper;
-		mapper_map_rom(&m->rom_upper, val + (val == 0));
+		/* rewamp: a bank number beyond the file MIRRORS, as on the
+		 * cartridge (the mapper only decodes the address lines the ROM
+		 * has) and as libgme does. Rips rely on it: a driver cut down to
+		 * two banks still selects the bank number of the original game
+		 * (bank 9 of a 32 KiB file = bank 1). Unmirrored, the song data
+		 * was read out of nowhere and every subsong came out silent. */
+		long bank = val;
+		long count = (long)(m->rom_size / MAPPER_ROMBANK_SIZE);
+		if (count > 0 && bank >= count) {
+			long span = 1;
+			while (span < count) span <<= 1;
+			bank &= span - 1;
+		}
+		mapper_map_rom(&m->rom_upper, bank + (bank == 0));
 	} else {
 		WARN_ONCE("rom write of %02x to %04x ignored\n", val, addr);
 	}

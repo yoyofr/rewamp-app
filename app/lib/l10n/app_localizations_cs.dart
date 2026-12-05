@@ -3854,6 +3854,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsPmHardcut => 'Hardcut';
 
   @override
+  String get settingsPmShowPresetName => 'Zobrazit název presetu při změně';
+
+  @override
   String get settingsPmHardcutSubtitle =>
       'Přepínání presetů synchronizované s beatem';
 
@@ -5473,48 +5476,40 @@ class AppLocalizationsCs extends AppLocalizations {
       'Žádné nedávno přehrávané skladby k zahájení';
 
   @override
-  String get releaseNotesV12BlindTest =>
-      'Blind test v aplikaci: kvíz dne a vlastní blind testy sestavené z katalogu.';
+  String get releaseNotesV13Compare =>
+      'Blind test tváří v tvář: porovnej své statistiky s jiným hráčem z žebříčku — křivky den po dni (body, správné odpovědi, součet), podle série, typu otázky a platformy. V sekci Účet zvol, zda se s tebou mohou ostatní porovnávat.';
 
   @override
-  String get releaseNotesV12VizLayout =>
-      'Několik vizualizací najednou: zobrazení z dlaždic, které gesty přesouváš, přidáváš nebo odebíráš, s režimem sólo.';
+  String get releaseNotesV13Remix =>
+      'Remixy: OC ReMix, AmigaRemix a RKO uvádějí původního skladatele, vedou k původnímu soundtracku a přehrají původní skladbu; alba OC ReMix mají vlastní kartu (autoři, odkazy).';
 
   @override
-  String get releaseNotesV12Stats =>
-      'Bohatší statistiky: rytmus poslechu, objevy, platformy, období, umístění na stupních vítězů, zařízení a nejposlouchanější skupiny demoscény ve srovnání s předchozím obdobím — každá hodnota vede k vyhledávání.';
+  String get releaseNotesV13Sid =>
+      'SID: coververze uvedené v STIL uvádějí původního skladatele, podskladbu po podskladbě.';
 
   @override
-  String get releaseNotesV12Live =>
-      'Živě: kdo právě poslouchá, v této hodině a dnes; přehrání z tvého účtu se zobrazují v „Nedávno přehrané“.';
+  String get releaseNotesV13Live =>
+      'Živě: obnovuje se každých 20 sekund a hned, jak se změní tvá skladba, s volbou zobrazit i vlastní přehrání.';
 
   @override
-  String get releaseNotesV12Resume =>
-      'Pokračuj na jiném zařízení tam, kde jsi skončil: relace následuje tvůj účet.';
+  String get releaseNotesV13Playlists =>
+      'Synchronizované playlisty: když dvě zařízení mění stejný playlist současně, změny se sloučí místo přepsání, bez duplicit.';
 
   @override
-  String get releaseNotesV12ModArchive =>
-      'The Mod Archive: jeho data a žebříčky v aplikaci.';
+  String get releaseNotesV13Search =>
+      'Hledání: skupiny a produkce se řídí filtrem kolekce; statistiky počítají každého umělce sdíleného autorství.';
 
   @override
-  String get releaseNotesV12Artists =>
-      'Umělci: země vypsaná v tvém jazyce a fotka na celou obrazovku po klepnutí.';
+  String get releaseNotesV13Desktop =>
+      'Počítač: kompaktní řádky fronty a podrobnosti skladby v minipřehrávači.';
 
   @override
-  String get releaseNotesV12Intro =>
-      'Devět nových efektů úvodu při spuštění: plazma, tunel, neonová mřížka, oheň, moaré, metaballs, glenz, koule z teček a vlnění.';
+  String get releaseNotesV13ProjectM =>
+      'projectM: nastavení, které přestane zobrazovat název presetu při každé změně.';
 
   @override
-  String get releaseNotesV12LinkedFolders =>
-      'Rychlejší propojené složky: nenápadné prohledávání na pozadí, obnovení při otevření složky a v Androidu se soubory čtou na místě, bez kopírování.';
-
-  @override
-  String get releaseNotesV12Transitions =>
-      'Přechody: prolínání a gapless teď fungují mezi skladbami ve frontě, která míchá různé přehrávače, alba i mono skladby.';
-
-  @override
-  String get releaseNotesV12Fixes =>
-      'Opraveno: synchronizace účtu a vytváření playlistů v Androidu 13 a starších, archivy zbytečně stahované znovu, štítky na obrazovkách alb a podskladeb, přeskakování tichých skladeb KSS.';
+  String get releaseNotesV13Fixes =>
+      'Opraveno: tóny MIDI utnuté hned po úderu, některé tiché soubory GBS, moduly FM (OPL) vytěžující jádro procesoru, rozhraní posunuté o půl okna v Linuxu s NVIDIA, řádky playlistů skryté pod minipřehrávačem, „Zobrazit album“ z nabídky řádku.';
 
   @override
   String get settingsRenderBackend => 'Vykreslovací jádro';
@@ -5648,6 +5643,13 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get settingsShareListeningSubtitle =>
       'Vaše přehrání se dál počítají do statistik a žebříčků; jen se nikdy nezobrazují v sekci Živě.';
+
+  @override
+  String get settingsLiveShowSelfTitle => 'Vidět i svoje přehrání v sekci Živě';
+
+  @override
+  String get settingsLiveShowSelfSubtitle =>
+      'Sekce Živě obvykle vynechává to, co posloucháš ty. Mění se jen to, co vidíš ty, ne to, co vidí ostatní.';
 
   @override
   String get shortcutVizInfo => 'Zobrazit název skladby a presetu';
@@ -5858,6 +5860,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get quizPreparing => 'Příprava ukázek…';
+
+  @override
+  String get quizReady => 'Ukázky jsou připravené. Čas běží od první z nich.';
 
   @override
   String quizPrepStep(int done, int total, String mb) {
@@ -6290,6 +6295,50 @@ class AppLocalizationsCs extends AppLocalizations {
   String get searchCategoryGameGenre => 'Herní žánry';
 
   @override
+  String get songViewOnSite => 'Zobrazit na zdrojovém webu';
+
+  @override
+  String songAfterComposers(String names) {
+    return 'Podle díla: $names';
+  }
+
+  @override
+  String get songListenOriginal => 'Poslechnout originál';
+
+  @override
+  String get songOriginalProduction => 'Původní produkce';
+
+  @override
+  String get songOriginalSoundtrack => 'Původní soundtrack';
+
+  @override
+  String get albumInfo => 'Informace o albu';
+
+  @override
+  String get albumCreditArrangers => 'Aranžéři';
+
+  @override
+  String get albumCreditComposers => 'Skladatelé';
+
+  @override
+  String get albumCreditDirectors => 'Vedení';
+
+  @override
+  String get albumCreditAssistantDirectors => 'Zástupci vedení';
+
+  @override
+  String get albumCreditPerformers => 'Interpreti';
+
+  @override
+  String get albumCreditArtwork => 'Výtvarné zpracování';
+
+  @override
+  String get albumCreditLyrics => 'Texty';
+
+  @override
+  String get albumCreditAudioEngineers => 'Zvukaři';
+
+  @override
   String songGuessedArtists(String names) {
     return 'Pravděpodobné autorství: $names';
   }
@@ -6371,4 +6420,106 @@ class AppLocalizationsCs extends AppLocalizations {
   String modarchiveLicense(String license) {
     return 'Licence: $license';
   }
+
+  @override
+  String get quizCmpOpen => 'Porovnat s vašimi statistikami';
+
+  @override
+  String get quizCmpTitle => 'Porovnání';
+
+  @override
+  String get quizCmpYou => 'Vy';
+
+  @override
+  String get quizCmpVs => 'proti';
+
+  @override
+  String get quizCmpNone => 'Nehráno';
+
+  @override
+  String get quizCmpHidden => 'Tento hráč své statistiky nesdílí.';
+
+  @override
+  String get quizCmpEmpty => 'V tomto období není co porovnávat.';
+
+  @override
+  String get quizCmpOnlyThem =>
+      'Zahrajte si denní sérii a uvidíte zde vlastní čísla.';
+
+  @override
+  String get quizCmpNeedPublic =>
+      'Zviditelněte své vlastní statistiky, abyste se mohli porovnávat s ostatními hráči.';
+
+  @override
+  String get quizCmpPublicLabel => 'Moje statistiky blind testu jsou viditelné';
+
+  @override
+  String get quizCmpPublicHelp =>
+      'Ostatní hráči je mohou porovnat se svými a vy se můžete porovnat s nimi. Po odškrtnutí se vaše hry v žebříčku počítají dál.';
+
+  @override
+  String get quizCmpPoints => 'Body';
+
+  @override
+  String get quizCmpAccuracy => 'Správné odpovědi';
+
+  @override
+  String get quizCmpGames => 'Odehrané hry';
+
+  @override
+  String get quizCmpSpeed => 'Průměrná doba odpovědi';
+
+  @override
+  String get quizCmpBest => 'Nejlepší hra';
+
+  @override
+  String get quizCmpDuel => 'Vzájemné zápasy';
+
+  @override
+  String get quizCmpDuelWins => 'Vyhrané hry';
+
+  @override
+  String get quizCmpMetric => 'Ukazatel';
+
+  @override
+  String get quizCmpSeconds => 's';
+
+  @override
+  String get quizCmpMetricCumul => 'Body celkem';
+
+  @override
+  String get quizCmpMetricPoints => 'Body za den';
+
+  @override
+  String get quizCmpMetricAccuracy => 'Správné odpovědi (%)';
+
+  @override
+  String get quizCmpTabOverview => 'Přehled';
+
+  @override
+  String get quizCmpTabSeries => 'Podle série';
+
+  @override
+  String get quizCmpTabKinds => 'Podle typu otázky';
+
+  @override
+  String get quizCmpTabPlatforms => 'Podle platformy';
+
+  @override
+  String get quizCmpTabDays => 'Podle dne';
+
+  @override
+  String quizCmpDuelFoot(int games, int ties) {
+    return 'Hry odehrané oběma: $games · remízy: $ties';
+  }
+
+  @override
+  String get quizCmpSaveFailed =>
+      'Nastavení se nepodařilo uložit. Zkuste to znovu.';
+
+  @override
+  String get quizCmpToSetting => 'Otevřít nastavení';
+
+  @override
+  String get iosDocumentsHint => 'Vlož svou hudbu do složky My Music';
 }

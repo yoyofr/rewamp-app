@@ -3767,6 +3767,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsPmHardcut => 'Hardcut';
 
   @override
+  String get settingsPmShowPresetName => 'Mostrar o nome do preset quando muda';
+
+  @override
   String get settingsPmHardcutSubtitle =>
       'Mudança de preset sincronizada com os beats';
 
@@ -5372,48 +5375,40 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sleepTimerNothingToPlay => 'Nenhuma audição recente para começar';
 
   @override
-  String get releaseNotesV12BlindTest =>
-      'Blind test na app: o quiz do dia e os teus próprios blind tests, criados a partir do catálogo.';
+  String get releaseNotesV13Compare =>
+      'Blind test frente a frente: compara as tuas estatísticas com outro jogador da classificação — curvas dia a dia (pontos, respostas certas, acumulado), por série, tipo de pergunta e plataforma. Em Conta, escolhe se outros se podem comparar contigo.';
 
   @override
-  String get releaseNotesV12VizLayout =>
-      'Vários visualizadores ao mesmo tempo: uma vista em mosaicos que se movem, acrescentam ou retiram com gestos, com modo solo.';
+  String get releaseNotesV13Remix =>
+      'Remixes: OC ReMix, AmigaRemix e RKO creditam o compositor original, levam à banda sonora original e tocam a música original; os álbuns da OC ReMix têm a sua própria ficha (créditos, referências).';
 
   @override
-  String get releaseNotesV12Stats =>
-      'Estatísticas mais ricas: ritmo de audição, descobertas, plataformas, épocas, pódios, dispositivos e grupos da demoscene mais ouvidos, comparados com o período anterior — cada valor leva a uma pesquisa.';
+  String get releaseNotesV13Sid =>
+      'SID: as versões citadas no STIL creditam o compositor original, subfaixa a subfaixa.';
 
   @override
-  String get releaseNotesV12Live =>
-      'Em direto: quem está a ouvir agora, nesta hora e hoje; as audições da tua conta aparecem em «Ouvido recentemente».';
+  String get releaseNotesV13Live =>
+      'Ao vivo: atualizado a cada 20 segundos e assim que a tua faixa muda, com uma opção para veres as tuas próprias audições.';
 
   @override
-  String get releaseNotesV12Resume =>
-      'Continua onde paraste noutro dispositivo: a sessão acompanha a tua conta.';
+  String get releaseNotesV13Playlists =>
+      'Playlists sincronizadas: quando dois dispositivos alteram a mesma playlist ao mesmo tempo, as alterações são combinadas em vez de substituídas, sem duplicados.';
 
   @override
-  String get releaseNotesV12ModArchive =>
-      'The Mod Archive: os seus dados e tabelas na app.';
+  String get releaseNotesV13Search =>
+      'Pesquisa: grupos e produções seguem o filtro de coleção; as estatísticas contam cada artista de um crédito partilhado.';
 
   @override
-  String get releaseNotesV12Artists =>
-      'Artistas: o país escrito por extenso no teu idioma, e a imagem em ecrã inteiro com um toque.';
+  String get releaseNotesV13Desktop =>
+      'Computador: linhas compactas na fila e detalhes da faixa no mini leitor.';
 
   @override
-  String get releaseNotesV12Intro =>
-      'Nove novos efeitos de introdução no arranque: plasma, túnel, grelha néon, fogo, moiré, metaballs, glenz, esfera de pontos e ondulação.';
+  String get releaseNotesV13ProjectM =>
+      'projectM: uma definição para deixar de mostrar o nome do preset a cada mudança.';
 
   @override
-  String get releaseNotesV12LinkedFolders =>
-      'Pastas ligadas mais rápidas: uma análise discreta em segundo plano, uma atualização ao abrir uma pasta e, no Android, os ficheiros são lidos no local, sem cópia.';
-
-  @override
-  String get releaseNotesV12Transitions =>
-      'Transições: o crossfade e o gapless funcionam agora de uma faixa para a seguinte numa fila que mistura motores, álbuns e faixas mono.';
-
-  @override
-  String get releaseNotesV12Fixes =>
-      'Corrigido: sincronização da conta e criação de playlists no Android 13 e anteriores, arquivos descarregados de novo sem necessidade, etiquetas nos ecrãs de álbum e de subfaixas, faixas mudas de KSS ignoradas.';
+  String get releaseNotesV13Fixes =>
+      'Corrigido: notas MIDI cortadas logo após serem tocadas, alguns GBS mudos, módulos FM (OPL) que ocupavam um núcleo do processador, interface deslocada meia janela no Linux com NVIDIA, linhas de playlist escondidas sob o mini leitor, «Ver álbum» a partir do menu de uma linha.';
 
   @override
   String get settingsRenderBackend => 'Motor de renderização';
@@ -5538,6 +5533,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsShareListeningSubtitle =>
       'As suas reproduções continuam a contar para as estatísticas e as tabelas; apenas nunca são listadas em Ao vivo.';
+
+  @override
+  String get settingsLiveShowSelfTitle =>
+      'Ver também as minhas audições em Ao vivo';
+
+  @override
+  String get settingsLiveShowSelfSubtitle =>
+      'Ao vivo normalmente deixa de fora o que estás a ouvir. Só muda o que tu vês, não o que os outros veem.';
 
   @override
   String get shortcutVizInfo => 'Mostrar o nome da faixa e do preset';
@@ -5735,6 +5738,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get quizPreparing => 'A preparar os excertos…';
+
+  @override
+  String get quizReady =>
+      'Os excertos estão prontos. O tempo começa com o primeiro.';
 
   @override
   String quizPrepStep(int done, int total, String mb) {
@@ -6173,6 +6180,50 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchCategoryGameGenre => 'Gêneros de jogo';
 
   @override
+  String get songViewOnSite => 'Ver no site de origem';
+
+  @override
+  String songAfterComposers(String names) {
+    return 'A partir da obra de $names';
+  }
+
+  @override
+  String get songListenOriginal => 'Ouvir o original';
+
+  @override
+  String get songOriginalProduction => 'Produção original';
+
+  @override
+  String get songOriginalSoundtrack => 'Banda sonora original';
+
+  @override
+  String get albumInfo => 'Informações do álbum';
+
+  @override
+  String get albumCreditArrangers => 'Arranjadores';
+
+  @override
+  String get albumCreditComposers => 'Compositores';
+
+  @override
+  String get albumCreditDirectors => 'Direção';
+
+  @override
+  String get albumCreditAssistantDirectors => 'Direção adjunta';
+
+  @override
+  String get albumCreditPerformers => 'Intérpretes';
+
+  @override
+  String get albumCreditArtwork => 'Ilustrações';
+
+  @override
+  String get albumCreditLyrics => 'Letras';
+
+  @override
+  String get albumCreditAudioEngineers => 'Engenheiros de som';
+
+  @override
   String songGuessedArtists(String names) {
     return 'Atribuição provável: $names';
   }
@@ -6248,4 +6299,107 @@ class AppLocalizationsPt extends AppLocalizations {
   String modarchiveLicense(String license) {
     return 'Licença: $license';
   }
+
+  @override
+  String get quizCmpOpen => 'Comparar com as suas estatísticas';
+
+  @override
+  String get quizCmpTitle => 'Comparar';
+
+  @override
+  String get quizCmpYou => 'Você';
+
+  @override
+  String get quizCmpVs => 'contra';
+
+  @override
+  String get quizCmpNone => 'Não jogado';
+
+  @override
+  String get quizCmpHidden => 'Este jogador não partilha as suas estatísticas.';
+
+  @override
+  String get quizCmpEmpty => 'Nada para comparar neste período.';
+
+  @override
+  String get quizCmpOnlyThem =>
+      'Jogue uma série do dia para ver aqui os seus números.';
+
+  @override
+  String get quizCmpNeedPublic =>
+      'Torne as suas estatísticas visíveis para comparar com outros jogadores.';
+
+  @override
+  String get quizCmpPublicLabel =>
+      'As minhas estatísticas do blind test são visíveis';
+
+  @override
+  String get quizCmpPublicHelp =>
+      'Os outros jogadores podem compará-las com as deles, e você pode comparar com eles. Desmarcado, as suas partidas continuam na classificação.';
+
+  @override
+  String get quizCmpPoints => 'Pontos';
+
+  @override
+  String get quizCmpAccuracy => 'Respostas certas';
+
+  @override
+  String get quizCmpGames => 'Partidas jogadas';
+
+  @override
+  String get quizCmpSpeed => 'Tempo médio de resposta';
+
+  @override
+  String get quizCmpBest => 'Melhor partida';
+
+  @override
+  String get quizCmpDuel => 'Frente a frente';
+
+  @override
+  String get quizCmpDuelWins => 'Partidas ganhas';
+
+  @override
+  String get quizCmpMetric => 'Medida';
+
+  @override
+  String get quizCmpSeconds => 's';
+
+  @override
+  String get quizCmpMetricCumul => 'Pontos acumulados';
+
+  @override
+  String get quizCmpMetricPoints => 'Pontos por dia';
+
+  @override
+  String get quizCmpMetricAccuracy => 'Respostas certas (%)';
+
+  @override
+  String get quizCmpTabOverview => 'Resumo';
+
+  @override
+  String get quizCmpTabSeries => 'Por série';
+
+  @override
+  String get quizCmpTabKinds => 'Por tipo de pergunta';
+
+  @override
+  String get quizCmpTabPlatforms => 'Por plataforma';
+
+  @override
+  String get quizCmpTabDays => 'Por dia';
+
+  @override
+  String quizCmpDuelFoot(int games, int ties) {
+    return 'Partidas jogadas por ambos: $games · empates: $ties';
+  }
+
+  @override
+  String get quizCmpSaveFailed =>
+      'Não foi possível guardar a definição. Tente novamente.';
+
+  @override
+  String get quizCmpToSetting => 'Abrir a definição';
+
+  @override
+  String get iosDocumentsHint => 'Coloca a tua música na pasta My Music';
 }

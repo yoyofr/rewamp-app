@@ -180,7 +180,9 @@ class _SongTileState extends State<SongTile> {
     if (name.isEmpty) return;
     // Prefer the host screen's album navigation (it wires its own callbacks);
     // fall back to a direct push so album rows always navigate.
-    final nav = widget.onNavigateAlbum;
+    // No host wiring: the shell's album screen, which carries "play album" and
+    // the queue actions — the bare push below has neither.
+    final nav = widget.onNavigateAlbum ?? globalOnNavigateAlbum;
     if (nav != null) {
       nav(name,
           collection: r.collection,

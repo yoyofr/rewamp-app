@@ -764,6 +764,9 @@ class UserPlaylist {
   /// Epoch seconds of the last folder decision made for this playlist — which
   /// side wins when two devices merge the shared organisation key.
   final int folderChangedAt;
+  /// Keys of the entry list this device last agreed on with the account (see
+  /// PlaylistSync.mergeEntryKeys). Null when no agreement was recorded yet.
+  final List<String>? baseKeys;
 
   const UserPlaylist({
     required this.id,
@@ -780,9 +783,31 @@ class UserPlaylist {
     this.dirtyKind,
     this.pushedCount = 0,
     this.folderChangedAt = 0,
+    this.baseKeys,
   });
 
   bool get isSynced => serverId != null && serverId!.isNotEmpty;
+
+  /// A local edit the account has not received yet.
+  bool get hasUnpushedEdit =>
+      isSynced &&
+      pushedAt != 0 &&
+      updatedAt.millisecondsSinceEpoch ~/ 1000 > pushedAt;
+
+  static List<String>? _decodeKeys(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final keys = [for (final k in jsonDecode(raw) as List) k as String];
+      // An earlier form of these keys (one day of development builds) cannot
+      // be compared with the current one: no ancestor rather than a wrong one.
+      if (keys.any((k) => !k.startsWith('L:') && !k.contains('\u0001'))) {
+        return null;
+      }
+      return keys;
+    } catch (_) {
+      return null;
+    }
+  }
 
   factory UserPlaylist.fromMap(Map<String, dynamic> m) => UserPlaylist(
     id:          m['id']          as String,
@@ -798,6 +823,7 @@ class UserPlaylist {
     dirtyKind:   m['dirty_kind'] as String?,
     pushedCount: (m['pushed_count'] as int?) ?? 0,
     folderChangedAt: (m['folder_changed_at'] as int?) ?? 0,
+    baseKeys:    _decodeKeys(m['base_keys'] as String?),
     syncedAt:    (m['synced_at'] as int?) == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch((m['synced_at'] as int) * 1000),
@@ -824,6 +850,9 @@ class PlaylistEntry {
   final String? albumId;
   final String? filePath;
   final String? relPath;
+  /// Name of the file the entry designates, as the account carries it. Known
+  /// even when neither path is (an entry not downloaded on this device).
+  final String? fileName;
   final String entryPath;
   final int subsongIdx;
   final String? title;
@@ -839,6 +868,7 @@ class PlaylistEntry {
     this.albumId,
     this.filePath,
     this.relPath,
+    this.fileName,
     this.entryPath = '',
     this.subsongIdx = 0,
     this.title,
@@ -857,6 +887,7 @@ class PlaylistEntry {
         albumId:    albumId ?? t.albumId,
         filePath:   t.filePath,
         relPath:    relPath,
+        fileName:   fileName,
         entryPath:  entryPath,
         subsongIdx: subsongIdx,
         title:      title,
@@ -866,11 +897,21 @@ class PlaylistEntry {
         durationS:  durationS,
       );
 
+  /// The file name that identifies the entry: the one on disk when there is a
+  /// path, else the one the account carried. Null only for a residue row that
+  /// has neither.
+  String? get effectiveFileName {
+    for (final c in [filePath, relPath, fileName]) {
+      if (c != null && c.isNotEmpty) return p.basename(c);
+    }
+    return null;
+  }
+
   /// Best label available whether the file is here or not.
   String get displayTitle =>
       track?.title ??
       title ??
-      (filePath != null ? p.basename(filePath!) : '?');
+      (filePath != null ? p.basename(filePath!) : (fileName ?? '?'));
 
   String? get displayArtist => track?.artist ?? artist;
 
@@ -1115,7 +1156,7 @@ class LocalDb extends ChangeNotifier {
 
     _db = await openDatabase(
       path,
-      version: 82,
+      version: 86,
       onCreate:  _onCreate,
       onUpgrade: _onUpgrade,
       // PRAGMAs must be re-applied on every connection, not just at creation.
@@ -1196,6 +1237,79 @@ class LocalDb extends ChangeNotifier {
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 86) {
+      // The entry list this device last AGREED on with the account, as keys.
+      // It is the common ancestor a conflict needs: with it, "added there" and
+      // "removed here" can be told apart, and both edits survive.
+      final have = {
+        for (final c in await db.rawQuery('PRAGMA table_info(playlists)'))
+          c['name'] as String,
+      };
+      if (have.isNotEmpty && !have.contains('base_keys')) {
+        await db.execute('ALTER TABLE playlists ADD COLUMN base_keys TEXT');
+      }
+    }
+    if (oldVersion < 85) {
+      // A playlist entry keeps the FILE NAME it designates. For a member of an
+      // archive album the catalogue id is the whole archive, so the name is the
+      // only thing that says which track — and an entry pulled from the account
+      // before its file was downloaded had no path to derive it from: it then
+      // played an arbitrary track of the album, and the next push wrote the
+      // nameless entry back over the account's copy.
+      final have = {
+        for (final c in await db.rawQuery('PRAGMA table_info(playlist_tracks)'))
+          c['name'] as String,
+      };
+      if (have.isNotEmpty && !have.contains('file_name')) {
+        await db.execute('ALTER TABLE playlist_tracks ADD COLUMN file_name TEXT');
+      }
+      // Entries already here in that state cannot be repaired from this
+      // database: the name was never stored. The account may still have it,
+      // so the playlists that hold such an entry are marked "not known to be
+      // in sync" and the next full pass reads them again.
+      final pl = {
+        for (final c in await db.rawQuery('PRAGMA table_info(playlists)'))
+          c['name'] as String,
+      };
+      if (have.containsAll(['song_id', 'rel_path']) &&
+          pl.containsAll(['server_id', 'synced_at'])) {
+        await db.execute('''
+          UPDATE playlists SET synced_at = NULL
+          WHERE server_id IS NOT NULL AND id IN (
+            SELECT playlist_id FROM playlist_tracks
+            WHERE COALESCE(song_id, '') <> ''
+              AND COALESCE(file_path, '') = ''
+              AND COALESCE(rel_path, '') = '')''');
+      }
+    }
+    if (oldVersion < 84) {
+      // Stats: one row per ARTIST of an account track. `account_track_meta`
+      // only keeps the flattened credit ("A & B"), and ranking on that label
+      // split an artist across every collaboration. Cards already fetched do
+      // not carry the list: `enriched` goes back to 0 so they are asked again
+      // (in batches, over the next syncs).
+      await db.execute('''CREATE TABLE IF NOT EXISTS account_track_artists (
+        song_id     TEXT    NOT NULL,
+        subsong_idx INTEGER NOT NULL DEFAULT 0,
+        pos         INTEGER NOT NULL,
+        name        TEXT    NOT NULL,
+        PRIMARY KEY (song_id, subsong_idx, pos)
+      )''');
+      final have = {
+        for (final c in await db.rawQuery('PRAGMA table_info(account_track_meta)'))
+          c['name'] as String,
+      };
+      if (have.contains('enriched')) {
+        await db.execute('UPDATE account_track_meta SET enriched = 0');
+      }
+    }
+    if (oldVersion < 83) {
+      // The SID info cache (durations, STIL) never expired until 1.3: an
+      // entry fetched before the server linked a file's STIL block kept the
+      // old answer. Emptied once; it is rebuilt as files are played. No
+      // schema change.
+      await db.delete('sid_info');
+    }
     if (oldVersion < 82) {
       await repairForeignAlbumStamps(db);
     }
@@ -5915,6 +6029,7 @@ class LocalDb extends ChangeNotifier {
           'song_id':     e.songId,
           'file_path':   e.track?.filePath ?? e.filePath,
           'rel_path':    e.relPath,
+          'file_name':   e.fileName,
           'entry_path':  e.entryPath,
           'subsong_idx': e.subsongIdx,
           'title':       e.title,
@@ -6307,17 +6422,63 @@ class LocalDb extends ChangeNotifier {
 
   /// How many of [trackIds] are already present in ANY of [playlistIds]
   /// (counted once per (playlist, track) pair — drives the duplicate prompt).
+  ///
+  /// Same rule as « Skip duplicates » ([_kEntryIsTrack]): the number announced
+  /// is the number that would be skipped.
   Future<int> countTracksAlreadyInPlaylists(
+          List<String> playlistIds, List<String> trackIds) =>
+      countTracksAlreadyInPlaylistsOn(_database, playlistIds, trackIds);
+
+  /// Static and public for its test, like [playlistHasTrackOn].
+  static Future<int> countTracksAlreadyInPlaylistsOn(DatabaseExecutor db,
       List<String> playlistIds, List<String> trackIds) async {
     if (playlistIds.isEmpty || trackIds.isEmpty) return 0;
     final pq = List.filled(playlistIds.length, '?').join(',');
     final tq = List.filled(trackIds.length, '?').join(',');
-    final rows = await _database.rawQuery(
-      'SELECT COUNT(DISTINCT playlist_id || \'|\' || track_id) AS n '
-      'FROM playlist_tracks WHERE playlist_id IN ($pq) AND track_id IN ($tq)',
+    final rows = await db.rawQuery(
+      'SELECT COUNT(*) AS n FROM ('
+      'SELECT DISTINCT p.playlist_id, t.id '
+      'FROM tracks t JOIN playlist_tracks p '
+      '  ON p.playlist_id IN ($pq) AND $_kEntryIsTrack '
+      'WHERE t.id IN ($tq))',
       [...playlistIds, ...trackIds],
     );
     return (rows.first['n'] as int?) ?? 0;
+  }
+
+  /// « Playlist entry `p` IS the track `t` » — the ONE definition of a
+  /// duplicate, shared by the count shown in the prompt and by the skip.
+  ///
+  /// ⚠️ `playlist_tracks.track_id` is NULLABLE: an entry pulled from the
+  /// account, or one whose `tracks` row is gone, has none and lives on its
+  /// snapshot (song_id / file_path + subsong). Such an entry is matched on
+  /// that snapshot, so a synced copy of the track is a duplicate too.
+  static const _kEntryIsTrack = '''
+    (p.track_id = t.id
+      OR (p.track_id IS NULL
+        AND COALESCE(p.subsong_idx, 0) = COALESCE(t.subsong_idx, 0)
+        AND CASE WHEN COALESCE(t.online_id, '') <> ''
+              THEN p.song_id = t.online_id
+              ELSE p.file_path = t.file_path
+                AND COALESCE(p.entry_path, '') = COALESCE(t.entry_path, '')
+            END))''';
+
+  /// Is the track [tid] already an entry of playlist [pid]?
+  ///
+  /// Reading `track_id` as a String here threw « type 'Null' is not a subtype
+  /// of type 'String' » on any playlist holding a snapshot-only entry —
+  /// « Skip duplicates » failed for nearly every add on an account with synced
+  /// playlists. The rule is [_kEntryIsTrack].
+  /// Static and public for its test (test/playlist_skip_duplicates_test.dart),
+  /// which runs THIS query against a real SQLite.
+  static Future<bool> playlistHasTrackOn(
+      DatabaseExecutor txn, String pid, String tid) async {
+    final rows = await txn.rawQuery(
+      'SELECT 1 FROM playlist_tracks p JOIN tracks t ON t.id = ? '
+      'WHERE p.playlist_id = ? AND $_kEntryIsTrack LIMIT 1',
+      [tid, pid],
+    );
+    return rows.isNotEmpty;
   }
 
   /// Appends [trackIds] (tracks.id) to every playlist in [playlistIds], at the
@@ -6331,19 +6492,12 @@ class LocalDb extends ChangeNotifier {
     final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     await _database.transaction((txn) async {
       for (final pid in playlistIds) {
-        Set<String> existing = const {};
-        if (skipDuplicates) {
-          final rows = await txn.rawQuery(
-              'SELECT DISTINCT track_id FROM playlist_tracks WHERE playlist_id = ?',
-              [pid]);
-          existing = {for (final r in rows) r['track_id'] as String};
-        }
         final maxRow = await txn.rawQuery(
             'SELECT COALESCE(MAX(position), 0) AS m FROM playlist_tracks '
             'WHERE playlist_id = ?', [pid]);
         var pos = ((maxRow.first['m'] as num?) ?? 0).toDouble();
         for (final tid in trackIds) {
-          if (skipDuplicates && existing.contains(tid)) continue;
+          if (skipDuplicates && await playlistHasTrackOn(txn, pid, tid)) continue;
           pos += 1;
           // The snapshot is taken NOW, from the tracks row, so the entry keeps
           // meaning something after that row is gone.
@@ -6412,15 +6566,27 @@ class LocalDb extends ChangeNotifier {
          playlistId]);
   }
 
+  /// Every linked playlist stops being "known to be in sync": the next pull
+  /// reads its entries again. The link and the pushed state are kept.
+  Future<void> forgetPlaylistSyncMarks() async {
+    await _database.rawUpdate(
+        'UPDATE playlists SET synced_at = NULL WHERE server_id IS NOT NULL');
+  }
+
   /// Records what the account copy now holds after a successful push.
+  /// [baseKeys] is that content as entry keys — the ancestor of the next
+  /// conflict; left untouched when null.
   Future<void> setPlaylistPushedState(String playlistId,
-      {required int localUpdatedAt, required int entryCount}) async {
+      {required int localUpdatedAt,
+      required int entryCount,
+      List<String>? baseKeys}) async {
     await _database.update(
         'playlists',
         {
           'pushed_at': localUpdatedAt,
           'pushed_count': entryCount,
           'dirty_kind': null,
+          if (baseKeys != null) 'base_keys': jsonEncode(baseKeys),
         },
         where: 'id = ?', whereArgs: [playlistId]);
   }
@@ -7423,6 +7589,53 @@ class LocalDb extends ChangeNotifier {
     return _relPathOf(rows.first['file_path'] as String?);
   }
 
+  /// The file name a playlist row designates: its path's when it has one, else
+  /// the name the account carried.
+  static String? _playlistEntryFileName(Map<String, Object?> row) {
+    for (final k in const ['file_path', 'rel_path', 'file_name']) {
+      final v = row[k] as String?;
+      if (v != null && v.isNotEmpty) return p.basename(v);
+    }
+    return null;
+  }
+
+  /// Which of the files found under ONE catalogue id a playlist entry means.
+  /// Returns an index into [paths], or null when none can be told to be it.
+  ///
+  /// [wantName] (lower case) is the file the entry names. A file of that name
+  /// wins. Without a match: a single candidate is the song's only file, taken
+  /// whatever its name (the catalogue and the disk can disagree on an
+  /// extension) — unless it was only reached through the `<id>#<rank>` form
+  /// ([exactIds] false), which is one track among others of an archive album.
+  /// Several files and no match: null, never an arbitrary one.
+  @visibleForTesting
+  static int? pickPlaylistEntryFile(List<String> paths, String? wantName,
+      {List<bool>? exactIds}) {
+    if (paths.isEmpty) return null;
+    if (wantName != null) {
+      for (var i = 0; i < paths.length; i++) {
+        if (p.basename(paths[i]).toLowerCase() == wantName) return i;
+      }
+      // Same name, another extension — the catalogue and the archive do not
+      // always agree on it. Only when exactly ONE file answers: an Amiga name
+      // carries its format BEFORE the dot, so `mdat.a` and `mdat.b` share
+      // their "stem".
+      final stem = p.basenameWithoutExtension(wantName);
+      final sameStem = [
+        for (var i = 0; i < paths.length; i++)
+          if (p.basenameWithoutExtension(paths[i]).toLowerCase() == stem) i,
+      ];
+      if (stem.isNotEmpty && sameStem.length == 1) return sameStem.first;
+    }
+    final exact = [
+      for (var i = 0; i < paths.length; i++)
+        if (exactIds == null || exactIds[i]) i,
+    ];
+    if (wantName == null) return exact.isEmpty ? null : exact.first;
+    final distinct = {for (final i in exact) paths[i]};
+    return distinct.length == 1 ? exact.first : null;
+  }
+
   /// Finds the local row an entry refers to, and repairs the binding when the
   /// file moved. Order matters: the exact path first, then the app-relative
   /// path (survives a reinstall / container change), then the file name as a
@@ -7462,10 +7675,20 @@ class LocalDb extends ChangeNotifier {
       // s'annonçait « fichier absent » et relançait un téléchargement complet
       // d'un album déjà sur le disque, à chaque lecture.
       final bare = songId.split('#').first;
+      // The file the entry NAMES, when it does. One catalogue id can cover
+      // many files: an archive album is ONE song row on the server, and each
+      // of its tracks is a local row under that same id (or `<id>#<rank>`).
+      // Taking "the first row that exists" bound every entry of such an album
+      // to the same track.
+      final wantName = _playlistEntryFileName(row)?.toLowerCase();
       final rows = await _database.query('tracks',
-          where: '(online_id = ? OR online_id = ?) AND subsong_idx = ?',
-          whereArgs: [songId, bare, subsongIdx]);
+          where: wantName == null
+              ? '(online_id = ? OR online_id = ?) AND subsong_idx = ?'
+              : '(online_id = ? OR online_id = ? OR online_id LIKE ?) '
+                  'AND subsong_idx = ?',
+          whereArgs: [songId, bare, if (wantName != null) '$bare#%', subsongIdx]);
       TrackRecord? archive;
+      final present = <TrackRecord>[];
       for (final r in rows) {
         final rec = TrackRecord.fromMap(r);
         if (!await File(rec.filePath).exists()) continue;
@@ -7473,9 +7696,13 @@ class LocalDb extends ChangeNotifier {
           archive ??= rec;
           continue;
         }
-        return rec;
+        present.add(rec);
       }
-      if (archive != null) return archive;
+      final picked = pickPlaylistEntryFile(
+          [for (final t in present) t.filePath], wantName,
+          exactIds: [for (final t in present) t.onlineId == songId || t.onlineId == bare]);
+      if (picked != null) return present[picked];
+      if (present.isEmpty && archive != null) return archive;
     }
 
     final filePath = row['file_path'] as String?;
@@ -7509,7 +7736,13 @@ class LocalDb extends ChangeNotifier {
             // A snapshot with neither path still carries its file name (see
             // findTrackForSnapshot).
             : row['file_name'] as String?);
-    if (name != null) {
+    // An entry of the CATALOGUE known only by its name is not looked up by
+    // name alone: `01.spc` exists in a hundred albums, and the catalogue block
+    // above already searched the rows of ITS song.
+    final nameOnlyCatalogue = songId != null && songId.isNotEmpty &&
+        (filePath == null || filePath.isEmpty) &&
+        (relPath == null || relPath.isEmpty);
+    if (name != null && !nameOnlyCatalogue) {
       // ⚠️ Plusieurs lignes peuvent porter le MÊME nom de fichier, et
       // `byQuery` (qui exige un match UNIQUE) rendait alors null — une
       // ambiguïté traitée comme une absence. Le cas réel: un `.vgz` d'archive
@@ -7662,6 +7895,7 @@ class LocalDb extends ChangeNotifier {
         albumId:    (row['album_id'] as String?) ?? track?.albumId,
         filePath:   row['file_path']  as String?,
         relPath:    row['rel_path']   as String?,
+        fileName:   row['file_name']  as String?,
         entryPath:  (row['entry_path'] as String?) ?? '',
         subsongIdx: (row['subsong_idx'] as int?) ?? 0,
         title:      row['title']      as String?,
@@ -7765,6 +7999,24 @@ class LocalDb extends ChangeNotifier {
     return empty ? null : g;
   }
 
+  /// When the sid_info cache of [md5] was written, or null when it is not
+  /// cached. The cache used to live forever: an entry fetched before the
+  /// server knew the file's STIL block never learned it.
+  Future<DateTime?> sidInfoCacheFetchedAt(String md5) async {
+    final rows = await _database.rawQuery(
+        'SELECT MAX(fetched_at) AS t FROM sid_info WHERE md5 = ?', [md5]);
+    final t = (rows.firstOrNull?['t'] as num?)?.toInt();
+    return t == null ? null : DateTime.fromMillisecondsSinceEpoch(t * 1000);
+  }
+
+  /// Forgets what the server said of the SID / SAP file whose md5 is [md5]
+  /// (durations, STIL): « re-download » means « what I have is stale », and
+  /// that includes this.
+  Future<void> forgetSidSapInfo(String md5) async {
+    await _database.delete('sid_info', where: 'md5 = ?', whereArgs: [md5]);
+    await _database.delete('sap_info', where: 'md5 = ?', whereArgs: [md5]);
+  }
+
   /// Stores [subsongs] in the sid_info cache, replacing any existing rows.
   /// Pass an empty [subsongs] list to mark as "fetched but no data" (stores a
   /// sentinel row at subsong_idx=0 so the next call returns an empty list).
@@ -7841,6 +8093,19 @@ class LocalDb extends ChangeNotifier {
   /// `log_play` côté lecteur, et c'est tout l'intérêt: le rail local de
   /// l'accueil et l'écran Stats comptent alors la même chose.
   static const int kCountedPlayMinMs = 10000;
+
+  /// The artists of an event, one row each: the catalogue's list when the
+  /// track has one, else the flattened credit as a single artist. A credit is
+  /// never re-split from its label (a name may contain an ampersand).
+  static const _statsArtistJoin = '''
+      LEFT JOIN account_track_artists x
+        ON x.song_id = e.song_id AND x.subsong_idx = e.subsong_idx''';
+  static const _statsArtistName = 'COALESCE(x.name, e.artist)';
+  /// "This event is credited to ?" — takes the artist TWICE in the arguments.
+  static const _statsArtistIs = '''(e.artist = ? OR EXISTS (
+        SELECT 1 FROM account_track_artists x
+         WHERE x.song_id = e.song_id AND x.subsong_idx = e.subsong_idx
+           AND x.name = ?))''';
 
   static String statsEventsCte(bool merged) {
     // Vue fusionnée: **le compte fait autorité, point**. Le local n'apporte
@@ -8070,10 +8335,18 @@ class LocalDb extends ChangeNotifier {
     final rows = await _database.rawQuery('''
       WITH ${statsEventsCte(merged)}
       SELECT e.played_at, e.ms, e.raw_ms, e.dur_ms, e.k, e.title, e.artist,
-             e.album_key, e.platform, e.year, e.podium, e.client, e.groups
+             e.album_key, e.platform, e.year, e.podium, e.client, e.groups,
+             e.song_id, e.subsong_idx
       FROM ev e
       ORDER BY e.played_at
     ''');
+    final artists = <String, List<String>>{};
+    for (final r in await _database.rawQuery(
+        'SELECT song_id, subsong_idx, name FROM account_track_artists '
+        'ORDER BY song_id, subsong_idx, pos')) {
+      (artists['${r['song_id']}#${r['subsong_idx']}'] ??= [])
+          .add(r['name'] as String);
+    }
     return [
       for (final m in rows)
         InsightEvent(
@@ -8090,6 +8363,7 @@ class LocalDb extends ChangeNotifier {
           podium:   (m['podium'] as num?)?.toInt(),
           client:   m['client'] as String?,
           groups:   _groupsOf(m['groups']),
+          artists:  artists['${m['song_id']}#${m['subsong_idx']}'] ?? const [],
         ),
     ];
   }
@@ -8145,7 +8419,11 @@ class LocalDb extends ChangeNotifier {
     int? year,
     int? podium,
     List<String>? groups,
+    List<String>? artists,
   }) async {
+    if (artists != null && artists.isNotEmpty) {
+      await setAccountTrackArtists(songId, subsongIdx, artists);
+    }
     await _database.rawInsert('''
       INSERT INTO account_track_meta
         (song_id, subsong_idx, ext_key, title, artist, album, album_id,
@@ -8172,6 +8450,41 @@ class LocalDb extends ChangeNotifier {
           groups == null ? null : jsonEncode(groups)]);
   }
 
+  /// The artists of an account track, in credit order — what the artist
+  /// ranking counts. Replaces the list; identical content writes nothing.
+  Future<void> setAccountTrackArtists(
+      String songId, int subsongIdx, List<String> names) async {
+    final want = <String>[];
+    for (final n in names) {
+      final t = n.trim();
+      if (t.isNotEmpty && !want.contains(t)) want.add(t);
+    }
+    if (songId.isEmpty || want.isEmpty) return;
+    final have = [
+      for (final r in await _database.rawQuery(
+          'SELECT name FROM account_track_artists '
+          'WHERE song_id = ? AND subsong_idx = ? ORDER BY pos',
+          [songId, subsongIdx]))
+        r['name'] as String,
+    ];
+    if (have.length == want.length &&
+        [for (var i = 0; i < want.length; i++) have[i] == want[i]]
+            .every((x) => x)) {
+      return;
+    }
+    await _database.transaction((txn) async {
+      await txn.delete('account_track_artists',
+          where: 'song_id = ? AND subsong_idx = ?',
+          whereArgs: [songId, subsongIdx]);
+      for (var i = 0; i < want.length; i++) {
+        await txn.insert('account_track_artists', {
+          'song_id': songId, 'subsong_idx': subsongIdx,
+          'pos': i, 'name': want[i],
+        });
+      }
+    });
+  }
+
   /// Headline numbers for the period: total plays + distinct tracks/artists/
   /// albums touched.
   Future<StatsOverview> statsOverview(
@@ -8181,12 +8494,14 @@ class LocalDb extends ChangeNotifier {
       WITH ${statsEventsCte(merged)}
       SELECT COUNT(*) AS plays,
              COUNT(DISTINCT e.k) AS tracks,
-             COUNT(DISTINCT NULLIF(e.artist, '')) AS artists,
+             (SELECT COUNT(DISTINCT NULLIF($_statsArtistName, ''))
+                FROM ev e $_statsArtistJoin
+               WHERE $where) AS artists,
              COUNT(DISTINCT e.album_key) AS albums,
              SUM(e.ms) AS listened_ms
       FROM ev e
       WHERE $where
-    ''', args);
+    ''', [...args, ...args]);
     final m = rows.first;
     return StatsOverview(
       plays:      (m['plays']   as int?) ?? 0,
@@ -8337,8 +8652,8 @@ class LocalDb extends ChangeNotifier {
   }) async {
     var (where, args) = _statsWindow(from, to);
     if (artist != null) {
-      where = '$where AND e.artist = ?';
-      args  = [...args, artist];
+      where = '$where AND $_statsArtistIs';
+      args  = [...args, artist, artist];
     }
     if (key != null) {
       where = '$where AND e.k = ?';
@@ -8401,8 +8716,8 @@ class LocalDb extends ChangeNotifier {
     var (where, args) = _statsWindow(from, to);
     where = "$where AND e.album_name IS NOT NULL AND e.album_name != ''";
     if (artist != null) {
-      where = '$where AND e.artist = ?';
-      args  = [...args, artist];
+      where = '$where AND $_statsArtistIs';
+      args  = [...args, artist, artist];
     }
     final rows = await _database.rawQuery('''
       WITH ${statsEventsCte(merged)}
@@ -8437,7 +8752,8 @@ class LocalDb extends ChangeNotifier {
     ];
   }
 
-  /// Most-played artists in the window (unknown/blank artist skipped).
+  /// Most-played artists in the window (unknown/blank artist skipped). A play
+  /// counts once for EACH artist of its credit, as on the web.
   ///
   /// ⚠️ En vue fusionnée, une piste du CATALOGUE absente d'ici n'a pas
   /// d'artiste: `user_songs` sert titre/album/pochette mais pas le crédit
@@ -8450,18 +8766,26 @@ class LocalDb extends ChangeNotifier {
     bool merged = false,
   }) async {
     final (where, args) = _statsWindow(from, to);
-    final rows = await _database.rawQuery('''
+    final rows = await _database
+        .rawQuery(statsTopArtistsSql(merged, where), [...args, limit]);
+    return _artistStats(rows);
+  }
+
+  /// The ranking query, `?` = the window's arguments then the limit.
+  static String statsTopArtistsSql(bool merged, String where) => '''
       WITH ${statsEventsCte(merged)}
-      SELECT e.artist            AS k,
+      SELECT $_statsArtistName   AS k,
              MAX(e.artwork)      AS artwork,
              COUNT(*)            AS plays,
              COUNT(DISTINCT e.k) AS track_count
-      FROM ev e
-      WHERE $where AND e.artist IS NOT NULL AND e.artist != ''
-      GROUP BY e.artist
+      FROM ev e $_statsArtistJoin
+      WHERE $where AND NULLIF($_statsArtistName, '') IS NOT NULL
+      GROUP BY 1
       ORDER BY plays DESC, MAX(e.played_at) DESC
       LIMIT ?
-    ''', [...args, limit]);
+    ''';
+
+  static List<GroupStat> _artistStats(List<Map<String, Object?>> rows) {
     return [
       for (final m in rows)
         GroupStat(
@@ -9005,6 +9329,7 @@ class LocalDb extends ChangeNotifier {
     await _database.transaction((txn) async {
       await txn.execute('DELETE FROM account_play_events');
       await txn.execute('DELETE FROM account_track_meta');
+      await txn.execute('DELETE FROM account_track_artists');
       await txn.execute('UPDATE play_events SET pushed = 0 WHERE pushed = 1');
     });
     notifyListeners();
@@ -9061,7 +9386,11 @@ const _kPlaylistTracksDdl = '''CREATE TABLE IF NOT EXISTS playlist_tracks (
     -- (see PlayerController._backfillIdentity, which exists to paper over it).
     album_id    TEXT,
     format_ext  TEXT,
-    duration_s  REAL
+    duration_s  REAL,
+    -- Name of the file the entry designates, kept even when no path is known
+    -- (an entry pulled from the account, not downloaded yet). For a member of
+    -- an archive album it is the only thing that says WHICH track.
+    file_name   TEXT
   )''';
 
 /// Dossiers liés (local_roots.dart, mig 79): la table des NOMS d'une racine,
@@ -9199,6 +9528,15 @@ const _kSchemaStatements = [
     PRIMARY KEY (song_id, subsong_idx, ext_key)
   )''',
 
+  // (mig 84) One row per artist of an account track, in credit order.
+  '''CREATE TABLE IF NOT EXISTS account_track_artists (
+    song_id     TEXT    NOT NULL,
+    subsong_idx INTEGER NOT NULL DEFAULT 0,
+    pos         INTEGER NOT NULL,
+    name        TEXT    NOT NULL,
+    PRIMARY KEY (song_id, subsong_idx, pos)
+  )''',
+
   '''CREATE TABLE IF NOT EXISTS playlists (
     id          TEXT    PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
     name        TEXT    NOT NULL,
@@ -9212,7 +9550,8 @@ const _kSchemaStatements = [
     pushed_at   INTEGER,
     dirty_kind  TEXT,
     pushed_count INTEGER,
-    folder_changed_at INTEGER
+    folder_changed_at INTEGER,
+    base_keys   TEXT
   )''',
 
   '''CREATE TABLE IF NOT EXISTS playlist_folders (

@@ -3314,6 +3314,7 @@ class _CollectionHubScreenState extends State<CollectionHubScreen> {
     super.initState();
     RewampDb.getCollectionOverview(widget.collection).then((o) {
       if (mounted) setState(() { _overview = o; _loadingOverview = false; });
+      if (o == null) _probeAlbums();
     });
     // Play counts are tiny in beta: 'all' keeps the sections alive; both rails
     // vanish quietly when empty.
@@ -3349,6 +3350,24 @@ class _CollectionHubScreenState extends State<CollectionHubScreen> {
     RewampDb.mostPopularArtists(
             period: 'all', n: 12, collectionSlug: widget.collection)
         .then((a) { if (mounted) setState(() => _topArtists = a); });
+  }
+
+  /// Albums of the collection when the overview is MISSING, counted by the
+  /// one-row `search_albums` every album tab already uses.
+  ///
+  /// The overview is served by a materialized view the server refreshes at the
+  /// end of some imports only: a collection imported since (ocremix, 104
+  /// albums, 2026-12-01) answers null, and with it every card but « All songs »
+  /// vanished — its albums could not be reached from the hub at all.
+  int _probedAlbums = 0;
+  Future<void> _probeAlbums() async {
+    try {
+      final res = await RewampDb.searchAlbums('',
+          collection: widget.collection,
+          sortBy: 'name', sortDir: 'asc', limit: 1);
+      if (!mounted || res.isEmpty) return;
+      setState(() => _probedAlbums = res.first.totalCount);
+    } catch (_) {/* no card, the flat listing remains */}
   }
 
   // 📻 endless random queue over the whole collection (same recipe as the
@@ -3424,11 +3443,12 @@ class _CollectionHubScreenState extends State<CollectionHubScreen> {
             )),
           )
         : null;
-    final albumsCard = (o != null && o.albumCount > 0)
+    final albumCount = o?.albumCount ?? _probedAlbums;
+    final albumsCard = albumCount > 0
         ? card(
             icon: Icons.album_outlined,
             title: l10n.tabAlbums,
-            subtitle: l10n.browseLoadedAlbums(o.albumCount),
+            subtitle: l10n.browseLoadedAlbums(albumCount),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => CollectionAlbumsScreen(
                 collection:  widget.collection,

@@ -162,10 +162,47 @@ class QuizService extends ChangeNotifier {
     return true;
   }
 
+  // CHANGEMENT DE COMPTE. Se connecter par e-mail REMPLACE le jeton: il
+  // désigne un autre compte que l'anonyme d'avant. Sans ceci, la synchro
+  // tirée il y a moins de deux minutes n'était pas refaite, ses estampilles
+  // `updated_at` étaient celles de l'ancien compte, et le classement gardé une
+  // minute restait celui de l'anonyme — les scores du compte n'arrivaient pas
+  // « tout de suite ».
+  String? _tokenSeen;
+  bool _watching = false;
+
+  /// Monte à chaque changement de compte: un écran qui affiche un classement
+  /// le compare pour savoir qu'il doit le redemander.
+  int get accountSerial => _accountSerial;
+  int _accountSerial = 0;
+
+  void _watchAccount() {
+    if (_watching) return;
+    _watching = true;
+    _tokenSeen = UserSettings.instance.authToken;
+    UserSettings.instance.addListener(_onSettings);
+  }
+
+  void _onSettings() {
+    final t = UserSettings.instance.authToken;
+    if (t == _tokenSeen) return;
+    _tokenSeen = t;
+    _pulledAt = null;
+    _serverAt.clear();
+    _boards.clear();
+    _compares.clear();
+    _quizPublic = null;
+    _quizPublicRead = false;
+    _accountSerial++;
+    notifyListeners();
+    unawaited(sync(force: true));
+  }
+
   /// Compte: on tire, on fusionne, on repousse ce qui manque là-bas — même
   /// format que le web (quizcore.packYear).
   Future<void> sync({bool force = false}) async {
     if (!UserSettings.instance.hasAuthToken) return;
+    _watchAccount();
     final now = DateTime.now();
     if (!force &&
         _pulledAt != null &&
@@ -310,6 +347,7 @@ class QuizService extends ChangeNotifier {
   Future<Map<String, dynamic>?> board(String kind, String day,
       [String series = '', bool fresh = false]) async {
     if (_lacksBoard) return null;
+    _watchAccount();
     final key = _boardKey(kind, day, series), hit = _boards[key];
     if (!fresh &&
         hit != null &&
@@ -320,6 +358,9 @@ class QuizService extends ChangeNotifier {
       if (kind == 'day') 'p_day': day,
       if (kind == 'week') 'p_since': quizAddDays(quizDayOf(), -6),
       if (series.isNotEmpty) 'p_series': series,
+      // Autant de joueurs que le serveur en rend: la liste a une hauteur
+      // bornée et défile.
+      'p_limit': 50,
     };
     Map<String, dynamic>? v;
     try {
@@ -331,6 +372,81 @@ class QuizService extends ChangeNotifier {
     _boards[key] = (at: DateTime.now(), v: v);
     notifyListeners();
     return v;
+  }
+
+  // ── Comparaison avec un autre joueur (docs/quiz_compare_proposal.md) ──────
+  // Un joueur se désigne par le `pid` opaque d'une ligne du classement. Une
+  // ligne sans `pid` ne se compare pas: joueur qui a retiré ses statistiques,
+  // notre propre ligne, compte anonyme. Réciprocité: qui a retiré les siennes
+  // ne compare personne, et un appel sans compte rend null.
+  final Map<String, ({DateTime at, Map<String, dynamic> v})> _compares = {};
+  bool _lacksCompare = false;
+  bool get compareMissing => _lacksCompare;
+
+  /// La comparaison, ou null (joueur retiré, inconnu, rien dans la période,
+  /// pas de compte). Gardée une minute: un joueur peut se retirer à tout moment.
+  /// Lève sur une erreur réseau.
+  Future<Map<String, dynamic>?> compare(String pid, {String? since}) async {
+    if (_lacksCompare) return null;
+    _watchAccount();
+    final key = '$pid|${since ?? ''}', hit = _compares[key];
+    if (hit != null && DateTime.now().difference(hit.at) < const Duration(minutes: 1)) {
+      return hit.v;
+    }
+    try {
+      final r = _first(await RewampDb.rpcJson('quiz_compare', {
+        'p_pid': pid,
+        if (since != null) 'p_since': since,
+      }));
+      if (r is! Map) return null;
+      final v = Map<String, dynamic>.from(r);
+      _compares[key] = (at: DateTime.now(), v: v);
+      return v;
+    } catch (e) {
+      if (_lacks(e)) {
+        _lacksCompare = true;
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  /// « Mes statistiques de blind test sont visibles » (`get_account().quiz_public`,
+  /// défaut vrai): un réglage du COMPTE, relu à chaque changement de compte.
+  /// null = pas encore lu, compte anonyme, ou serveur qui ne le connaît pas.
+  bool? get quizPublic => _quizPublic;
+  bool? _quizPublic;
+  bool _quizPublicRead = false;
+
+  Future<void> loadQuizPublic() async {
+    _watchAccount();
+    if (_quizPublicRead || !UserSettings.instance.hasAuthToken) return;
+    _quizPublicRead = true;
+    try {
+      final r = _first(await RewampDb.rpcJson('get_account', const {}));
+      final v = r is Map ? r['quiz_public'] : null;
+      // Sans e-mail, personne ne peut nous comparer: le réglage n'a pas lieu d'être.
+      final anon = r is Map && ((r['email'] as String?) ?? '').isEmpty;
+      _quizPublic = v is bool && !anon ? v : null;
+      notifyListeners();
+    } catch (_) {
+      _quizPublicRead = false; // réessayé au prochain affichage
+    }
+  }
+
+  /// Écrit le réglage; le serveur rend la valeur retenue. Le classement est
+  /// redemandé: la réciprocité change les lignes qu'on peut toucher.
+  Future<bool> setQuizPublic(bool on) async {
+    try {
+      final r = _first(await RewampDb.rpcJson('quiz_set_public', {'p_public': on}));
+      if (r is Map && r['quiz_public'] is bool) _quizPublic = r['quiz_public'] as bool;
+      _boards.clear();
+      _compares.clear();
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   // ── Viviers (palmarès de tous les temps d'une série), gardés pour la session ─

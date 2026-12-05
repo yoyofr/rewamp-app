@@ -568,6 +568,11 @@ const ops = {
   playback(o) { pb = { ...pb, ...o }; if (cur >= 0) { api.trackEnd(producerEnd(queue[cur])); arm(); } },
   // Retire un dossier du FS (mémoire): un album qu'on n'écoute plus.
   drop(dir) { OpfsStore.unmountUnder(dir); rmTree(dir); },
+  // Comme drop, et le DISQUE oublie aussi le dossier: sa source a été remplacée.
+  async forget(dir) { await OpfsStore.forget(dir); OpfsStore.unmountUnder(dir); rmTree(dir); },
+  // « Effacer les fichiers téléchargés »: tout ce que le disque garde. Ce qui
+  // est monté (la file en cours) reste lisible jusqu'à son drop.
+  wipe() { return OpfsStore.wipe(); },
   // Remonte depuis le disque un dossier déplié lors d'une visite précédente
   // (OpfsStore). true = ses fichiers sont là, inutile de retélécharger.
   // Deux lignes d'un même album peuvent le demander en même temps: UN remontage.
