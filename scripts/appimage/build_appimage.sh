@@ -14,7 +14,7 @@
 #
 #   - trop peu embarqué  → `.so` introuvable chez l'utilisateur, l'app ne démarre
 #                          pas (ou, pour FFmpeg, démarre et ne joue RIEN — le
-#                          `backend=""` du §3 de docs/BUILD_LINUX_WSL.md);
+#                          `backend=""` à chaque chargement);
 #   - trop embarqué      → une copie de glib/GTK/GL chargée À CÔTÉ de celle du
 #                          système. Ça ne produit pas de message clair: ça plante
 #                          ailleurs, plus tard.
@@ -82,7 +82,7 @@ if [[ ! -x "$BUNDLE/rewamp" || "$(cat "$MARKER" 2>/dev/null)" != "$WANT" ]]; the
   mkdir -p "$APP/build/linux"
   # ⚠️ `app/build/flutter_assets` est PARTAGÉ avec le mode debug: un seul
   # `flutter run` y laisse kernel_blob.bin (97 Mo, MORT en release) et
-  # l'installation copie le dossier entier. Voir docs/FLATPAK.md §6.
+  # l'installation copie le dossier entier.
   rm -f "$APP/build/flutter_assets/kernel_blob.bin"
   # REWAMP_FFMPEG_DIR passe par l'ENVIRONNEMENT, ce que CMake ne sait pas faire
   # seul — voir `rewamp_option` dans cmake/rewamp.cmake.

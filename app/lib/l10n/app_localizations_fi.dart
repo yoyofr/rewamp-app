@@ -2700,14 +2700,14 @@ class AppLocalizationsFi extends AppLocalizations {
       'Häivyttää kappaleen lopun seuraavan alkuun. Arvolla 0 toisto jatkuu saumattomana.';
 
   @override
-  String get settingsMinSubsongSection => 'Liian lyhyet aliraidat';
+  String get settingsMinSubsongSection => 'Liian lyhyet alikappaleet';
 
   @override
   String get settingsMinSubsongTitle => 'Vähimmäiskesto';
 
   @override
   String get settingsMinSubsongHelp =>
-      'Tätä lyhyemmät aliraidat jäävät pois listalta ja jonosta – pelitiedostossa on usein enemmän ääniefektejä kuin musiikkia. Arvolla 0 mitään ei jätetä pois; tuntematonta kestoa ei koskaan pidetä lyhyenä.';
+      'Tätä lyhyemmät alikappaleet jäävät pois listalta ja jonosta – pelitiedostossa on usein enemmän ääniefektejä kuin musiikkia. Arvolla 0 mitään ei jätetä pois; tuntematonta kestoa ei koskaan pidetä lyhyenä.';
 
   @override
   String get localNewFolder => 'Uusi kansio';
@@ -3494,7 +3494,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get storageSoundfonts => 'SoundFontit';
 
   @override
-  String get storagePresets => 'Visualisoijan esiasetukset';
+  String get storagePresets => 'Visualisoijan presetit';
 
   @override
   String get storageOpenedFiles => 'Avatut tiedostot';
@@ -4528,15 +4528,15 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get pmSlowDeviceOff =>
-      'Visualisointi kytkettiin pois: tämä laite ei pysy Milkdrop-esiasetusten perässä.';
+      'Visualisointi kytkettiin pois: tämä laite ei pysy Milkdrop-presetien perässä.';
 
   @override
   String settingsPmSlowPresets(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count esiasetusta jätetty pois',
-      one: '$count esiasetus jätetty pois',
+      other: '$count presetiä jätetty pois',
+      one: '$count preset jätetty pois',
     );
     return '$_temp0';
   }
@@ -4597,7 +4597,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get pmSetAsideEmpty =>
-      'Mitään ei ole jätetty sivuun. Tänne päätyvät esiasetukset, joilla laite putoaa alle 6 fps:n.';
+      'Mitään ei ole jätetty sivuun. Tänne päätyvät presetit, joilla laite putoaa alle 6 fps:n.';
 
   @override
   String get pmSetAsideRestoreAll => 'Palauta kaikki';
@@ -5259,19 +5259,19 @@ class AppLocalizationsFi extends AppLocalizations {
   String get shortcutVizControls => 'Näytä visualisoinnin säätimet';
 
   @override
-  String get shortcutPmNext => 'projectM: seuraava esiasetus';
+  String get shortcutPmNext => 'projectM: seuraava preset';
 
   @override
-  String get shortcutPmPrev => 'projectM: edellinen esiasetus';
+  String get shortcutPmPrev => 'projectM: edellinen preset';
 
   @override
-  String get shortcutPmLock => 'projectM: lukitse esiasetus';
+  String get shortcutPmLock => 'projectM: lukitse preset';
 
   @override
   String get shortcutPmRandom => 'projectM: satunnainen järjestys';
 
   @override
-  String get shortcutPmPicker => 'projectM: esiasetusluettelo';
+  String get shortcutPmPicker => 'projectM: presetluettelo';
 
   @override
   String get shortcutMiniWindow => 'Minisoitin';
@@ -5372,40 +5372,24 @@ class AppLocalizationsFi extends AppLocalizations {
       'Ei viimeaikaisia kuunteluja, joista aloittaa';
 
   @override
-  String get releaseNotesV13Compare =>
-      'Blind test kaksinkamppailuna: vertaa tilastojasi toiseen tulostaulukon pelaajaan — käyrät päivä päivältä (pisteet, oikeat vastaukset, kertymä), sarjoittain, kysymystyypeittäin ja alustoittain. Valitse Tili-kohdassa, saavatko muut verrata itseään sinuun.';
+  String get releaseNotesV14Archives =>
+      'Arkistot: linkitetyssä kansiossa ZIP, 7z tai RAR (myös kiinteä RAR) avautuu kuin kansio, ja yksittäinen .gz tai .xz soi suoraan. Arkistot puretaan vasta, kun on niiden vuoro, ja ne palaavat itsestään välimuistin tyhjentämisen jälkeen.';
 
   @override
-  String get releaseNotesV13Remix =>
-      'Remixit: OC ReMix, AmigaRemix ja RKO mainitsevat alkuperäisen säveltäjän, vievät alkuperäiseen ääniraitaan ja soittavat alkuperäisen kappaleen; OC ReMix -albumeilla on oma korttinsa (tekijät, viitteet).';
+  String get releaseNotesV14Covers =>
+      'Artistisivu: näytä kaikki kappaleet, vain artistin omat tai vain muiden tekemät coverit; ”Alkuperäinen sävellys” -merkinnällä mainittu säveltäjä vie omalle sivulleen.';
 
   @override
-  String get releaseNotesV13Sid =>
-      'SID: STIL-luettelon coverit mainitsevat alkuperäisen säveltäjän alikappale kerrallaan.';
+  String get releaseNotesV14Radio =>
+      'Radio toimii kaikkialla samoin — kansiot, listat, hakutulokset, luettelot: muutama kappale etukäteen, täydentyen kuuntelun edetessä, yksi satunnainen kohde tiedostoa tai albumia kohden, alikappaleiden vähimmäiskestoa noudattaen.';
 
   @override
-  String get releaseNotesV13Live =>
-      'Livenä: päivittyy 20 sekunnin välein ja heti kun kappaleesi vaihtuu, ja asetuksella näet myös omat kuuntelusi.';
+  String get releaseNotesV14Fixes =>
+      'Korjattu: The Mod Archiven moduulit sen osoitteenmuutoksen jälkeen, joka kappaleella nollautunut SID-suodattimen asetus, ikuisessa silmukassa soivat SPC-tiedostot, jotka pysähtyivät tagin kestoon; eurooppalainen portugali ja yhtenäistetyt termit useilla kielillä.';
 
   @override
-  String get releaseNotesV13Playlists =>
-      'Synkronoidut soittolistat: kun kaksi laitetta muuttaa samaa soittolistaa yhtä aikaa, muutokset yhdistetään eikä niitä kirjoiteta yli, ilman kaksoiskappaleita.';
-
-  @override
-  String get releaseNotesV13Search =>
-      'Haku: ryhmät ja tuotannot noudattavat kokoelmasuodatinta; tilastot laskevat jokaisen yhteisen merkinnän artistin.';
-
-  @override
-  String get releaseNotesV13Desktop =>
-      'Työpöytä: tiiviit jonon rivit ja kappaleen tiedot minisoittimessa.';
-
-  @override
-  String get releaseNotesV13ProjectM =>
-      'projectM: asetus, jolla esiasetuksen nimeä ei enää näytetä jokaisella vaihdolla.';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      'Korjattu: heti soiton jälkeen katkeavat MIDI-nuotit, eräät mykät GBS-tiedostot, prosessoriytimen varanneet FM-moduulit (OPL), puoli ikkunaa siirtynyt käyttöliittymä Linuxissa NVIDIAn kanssa, minisoittimen alle jääneet soittolistan rivit, ”Näytä albumi” rivin valikosta.';
+  String get releaseNotesV14Platforms =>
+      'Android: varovaisempi äänilähtö laitteille, joissa ääni rätisi. Linux: mustat projectM-siirtymät ja soittimen tausta tasaisina raitoina joillakin GPU:illa (Steam Deck).';
 
   @override
   String get settingsRenderBackend => 'Renderöintimoottori';
@@ -5540,7 +5524,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'Livenä-osio jättää tavallisesti pois sen, mitä itse kuuntelet. Tämä muuttaa vain sitä, mitä sinä näet, ei sitä, mitä muut näkevät.';
 
   @override
-  String get shortcutVizInfo => 'Näytä kappaleen ja esiasetuksen nimi';
+  String get shortcutVizInfo => 'Näytä kappaleen ja presetin nimi';
 
   @override
   String get handoffTitle => 'Jatka siitä, mihin jäit';
@@ -6388,4 +6372,13 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => 'Laita musiikkisi kansioon My Music';
+
+  @override
+  String get artistNoCovers => 'Ilman covereita';
+
+  @override
+  String get artistCovers => 'Coverit';
+
+  @override
+  String get artistCoversOnly => 'Vain coverit';
 }

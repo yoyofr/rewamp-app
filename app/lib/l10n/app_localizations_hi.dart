@@ -5341,40 +5341,24 @@ class AppLocalizationsHi extends AppLocalizations {
       'शुरू करने के लिए कोई हाल की सुनवाई नहीं';
 
   @override
-  String get releaseNotesV13Compare =>
-      'ब्लाइंड टेस्ट आमने-सामने: लीडरबोर्ड के किसी दूसरे खिलाड़ी से अपने आँकड़ों की तुलना करें — दिन-ब-दिन ग्राफ़ (अंक, सही जवाब, कुल), सीरीज़, सवाल के प्रकार और प्लेटफ़ॉर्म के हिसाब से। अकाउंट में चुनें कि दूसरे आपसे तुलना कर सकते हैं या नहीं।';
+  String get releaseNotesV14Archives =>
+      'आर्काइव: लिंक किए गए फ़ोल्डर में ZIP, 7z या RAR (सॉलिड RAR भी) फ़ोल्डर की तरह खुलता है, और अकेली .gz या .xz फ़ाइल सीधे चलती है। आर्काइव तभी एक्सट्रैक्ट होते हैं जब उनकी बारी आती है, और कैश साफ़ करने के बाद अपने आप वापस आ जाते हैं।';
 
   @override
-  String get releaseNotesV13Remix =>
-      'रीमिक्स: OC ReMix, AmigaRemix और RKO मूल संगीतकार का नाम बताते हैं, मूल साउंडट्रैक तक ले जाते हैं और मूल धुन बजाते हैं; OC ReMix एल्बम का अपना विवरण है (क्रेडिट, संदर्भ)।';
+  String get releaseNotesV14Covers =>
+      'कलाकार पेज: सभी ट्रैक, केवल कलाकार के अपने, या केवल दूसरों द्वारा बनाए गए कवर दिखाएँ; “मूल रचना” में श्रेय पाने वाले मूल संगीतकार का नाम उसके पेज पर ले जाता है।';
 
   @override
-  String get releaseNotesV13Sid =>
-      'SID: STIL में दर्ज कवर हर सबसॉन्ग के लिए मूल संगीतकार का नाम बताते हैं।';
+  String get releaseNotesV14Radio =>
+      'रेडियो हर जगह एक जैसा चलता है — फ़ोल्डर, चार्ट, खोज परिणाम, सूचियाँ: कुछ ट्रैक पहले से, सुनते-सुनते भरते हुए, हर फ़ाइल या एल्बम से एक ही यादृच्छिक प्रविष्टि, सबसॉन्ग की न्यूनतम लंबाई का ध्यान रखते हुए।';
 
   @override
-  String get releaseNotesV13Live =>
-      'लाइव: हर 20 सेकंड में और आपका ट्रैक बदलते ही ताज़ा होता है, और एक विकल्प से आप अपने खुद के प्ले भी देख सकते हैं।';
+  String get releaseNotesV14Fixes =>
+      'ठीक किया गया: पता बदलने के बाद The Mod Archive के मॉड्यूल, हर ट्रैक पर रीसेट होने वाली SID फ़िल्टर सेटिंग, अनंत लूप में चल रहे SPC जो अपने टैग की अवधि पर रुक जाते थे; यूरोपीय पुर्तगाली और कई भाषाओं में एकरूप शब्दावली।';
 
   @override
-  String get releaseNotesV13Playlists =>
-      'सिंक की गई प्लेलिस्ट: जब दो डिवाइस एक ही प्लेलिस्ट को एक साथ बदलते हैं, तो बदलाव एक-दूसरे को मिटाने के बजाय मिल जाते हैं, बिना दोहराव के।';
-
-  @override
-  String get releaseNotesV13Search =>
-      'खोज: ग्रुप और प्रोडक्शन कलेक्शन फ़िल्टर का पालन करते हैं; आँकड़े साझा क्रेडिट के हर कलाकार को गिनते हैं।';
-
-  @override
-  String get releaseNotesV13Desktop =>
-      'डेस्कटॉप: कतार की छोटी पंक्तियाँ और मिनी प्लेयर में ट्रैक का विवरण।';
-
-  @override
-  String get releaseNotesV13ProjectM =>
-      'projectM: हर बदलाव पर प्रीसेट का नाम न दिखाने की सेटिंग।';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      'ठीक किया गया: बजते ही कट जाने वाले MIDI सुर, कुछ बिना आवाज़ वाली GBS फ़ाइलें, प्रोसेसर का एक कोर घेरने वाले FM (OPL) मॉड्यूल, NVIDIA वाले Linux पर आधी विंडो खिसका इंटरफ़ेस, मिनी प्लेयर के नीचे छिपी प्लेलिस्ट पंक्तियाँ, पंक्ति के मेनू से “एल्बम देखें”।';
+  String get releaseNotesV14Platforms =>
+      'Android: चटकने वाले डिवाइस के लिए अधिक सावधान ऑडियो आउटपुट। Linux: कुछ GPU (Steam Deck) पर काले projectM ट्रांज़िशन और सपाट पट्टियों में दिखने वाली प्लेयर पृष्ठभूमि।';
 
   @override
   String get settingsRenderBackend => 'रेंडरिंग इंजन';
@@ -6331,4 +6315,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => 'अपना संगीत My Music फ़ोल्डर में रखें';
+
+  @override
+  String get artistNoCovers => 'कवर के बिना';
+
+  @override
+  String get artistCovers => 'कवर';
+
+  @override
+  String get artistCoversOnly => 'केवल कवर';
 }

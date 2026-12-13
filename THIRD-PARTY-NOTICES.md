@@ -18,8 +18,9 @@ FFI plugin, which the plain Dart VM refuses to compile. The same
 test CHECKS the file without the variable, so a row added
 without regenerating turns the suite red.)
 
-See [LICENSING.md](LICENSING.md) for how these licences combine,
-and for the two that constrain what may be redistributed.
+The combined Rewamp binary is GPL-3.0-or-later: GPL-3 is the
+strongest copyleft below (ZXTune, sc68, vio2sf/melonDS, libchpconv)
+and everything links into one process.
 
 ## Playback engines (50)
 

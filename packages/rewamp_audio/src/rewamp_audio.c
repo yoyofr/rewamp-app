@@ -760,6 +760,23 @@ static ma_result rewamp_create_device(const ma_device_id* pDeviceID) {
     dev.resampling.algorithm       = ma_resample_algorithm_linear;
     dev.resampling.linear.lpfOrder = MA_MAX_FILTER_ORDER;
     dev.periodSizeInMilliseconds = REWAMP_PERIOD_MS;
+#if defined(__ANDROID__) && !defined(REWAMP_ANDROID_LOW_LATENCY)
+    /* Android: un flux de MUSIQUE, pas un flux basse latence. Le profil par
+     * défaut de miniaudio ouvre AAudio en PERFORMANCE_MODE_LOW_LATENCY: le
+     * flux part par le chemin « rapide » du mixeur, que les effets du système
+     * (Dolby Atmos des Xiaomi/POCO, égaliseur du constructeur) ne traitent
+     * pas — le son sortait « plat » là où les autres lecteurs sont traités
+     * (rewamp-app#11) — et dont les petits tampons décrochent sur un
+     * appareil lent (box Android TV). La latence ne nous sert à rien: le
+     * producteur a déjà 200 ms d'avance. On déclare aussi ce qu'on joue
+     * (usage média, contenu musique): c'est ce qui range le flux avec les
+     * lecteurs de musique pour le routage et les effets.
+     * -DREWAMP_ANDROID_LOW_LATENCY rend l'ancien comportement. */
+    dev.performanceProfile  = ma_performance_profile_conservative;
+    dev.aaudio.usage        = ma_aaudio_usage_media;
+    dev.aaudio.contentType  = ma_aaudio_content_type_music;
+    dev.opensl.streamType   = ma_opensl_stream_type_media;
+#endif
     dev.dataCallback      = rewamp_device_callback;
     ma_result r = ma_device_init(&g_context, &dev, &g_device);
     if (r != MA_SUCCESS) return r;

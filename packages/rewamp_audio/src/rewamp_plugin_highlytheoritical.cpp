@@ -22,8 +22,7 @@
 // SNDH/AtariAudio one) is actually vendored here (c68k/Starscream sources
 // aren't present in Modizer's checkout), selected via -DUSE_M68K. Its
 // public m68k_*/m68ki_* symbols are -D-renamed to ht_* to avoid a duplicate-
-// symbol clash with the SNDH engine's own Musashi vendor copy — see
-// PLUGINS.md §6.4 and the highlytheoritical-integration memory.
+// symbol clash with the SNDH engine's own Musashi vendor copy.
 #ifdef REWAMP_WITH_HIGHLYTHEORITICAL
 
 #include "rewamp_plugin.h"

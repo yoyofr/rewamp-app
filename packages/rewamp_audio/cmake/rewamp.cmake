@@ -167,7 +167,7 @@ endif()
 # podspecs Apple, eux, lisent `ENV[...]`. Conséquence, MESURÉE le 2026-09-21 sur
 # une configuration réelle: `REWAMP_WITH_UNRAR=0 flutter build linux` laissait
 # le cache à `REWAMP_WITH_UNRAR:BOOL=ON`. Autrement dit la recette de build
-# « propre » de LICENSING.md — celle qui retire psgplay, UnRAR et
+# « propre » — celle qui retire psgplay, UnRAR et
 # highlytheoritical pour une distribution GPL conforme — ne valait QUE sur
 # Apple, et échouait en SILENCE sur Linux et Windows: le drapeau existe, on
 # croit l'avoir posé, et le binaire contient quand même ce qu'on voulait
@@ -215,8 +215,8 @@ rewamp_option(REWAMP_WITH_VGMSTREAM "Build the vgmstream decoder plugin (200+ ga
 rewamp_option(REWAMP_WITH_ARCHIVE  "Build vendored liblzma+libarchive (zip/7z/tar/gz/xz extraction)" ON)
 rewamp_option(REWAMP_WITH_FURNACE  "Build the Furnace (DivEngine) tracker plugin (.fur/.dmf/.dmp)" ON)
 # Default OFF until the 237-file engine build is validated; enabled per-platform.
-# Windows: validé le 2026-10-03 (MSVC, deux retouches de l'arbre vendoré — voir
-# docs/BUILD_WINDOWS.md §6.5 — et aucun doublon de symbole de plus au lien).
+# Windows: validé le 2026-10-03 (MSVC, deux retouches de l'arbre vendoré
+# et aucun doublon de symbole de plus au lien).
 # Linux: activé le 2026-10-12 (le SAM Coupé .cop, compilé DANS la lib zxtune,
 # suit le même drapeau). ⚠️ Un dossier de build configuré AVANT garde l'ancien
 # OFF en cache (option() n'écrase pas une entrée existante): le vider, ou
@@ -228,7 +228,7 @@ if(WIN32 OR EMSCRIPTEN OR (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT ANDROID))
 else()
   rewamp_option(REWAMP_WITH_ZXTUNE "Build the libzxtune ZX Spectrum/AY chiptune plugin" OFF)
 endif()
-# Windows: porté le 2026-10-04 (docs/BUILD_WINDOWS.md §6.3) et VÉRIFIÉ À
+# Windows: porté le 2026-10-04 (arbre vendoré retouché) et VÉRIFIÉ À
 # L'OCTET — 5 formats à player custom (TFMX à compagnon compris) × 10 s, PCM
 # MSVC (arbre retouché) identique à GCC/WSL (arbre d'origine) à chemins égaux.
 rewamp_option(REWAMP_WITH_UADE   "Build the UADE Amiga custom-chip plugin (.ahx/.tfmx/.cust/.fc/…)" ON)
@@ -252,7 +252,7 @@ rewamp_option(REWAMP_WITH_ADPLUG   "Build the AdPlug plugin (AdLib OPL2/OPL3 .d0
 rewamp_option(REWAMP_WITH_SNDH     "Build the SNDH plugin (Atari ST .sndh via AtariAudio/Musashi)" ON)
 # psgplay est écrit en C GNU (macros du noyau Linux). Porté sous MSVC le
 # 2026-10-04 (les 972 erreurs du 2026-10-02 avaient six causes, toutes réglées:
-# docs/BUILD_WINDOWS.md §6.4) et VÉRIFIÉ À L'OCTET: 12 .sndh × 10 s rendus par
+# arbre vendoré + rewamp_psgplay_msvc.h) et VÉRIFIÉ À L'OCTET: 12 .sndh × 10 s rendus par
 # MSVC (arbre retouché) et par GCC (arbre d'origine) donnent le même PCM.
 rewamp_option(REWAMP_WITH_PSGPLAY "Build the PSG play plugin (2nd .sndh engine: Atari ST machine + LMC1992)" ON)
 rewamp_option(REWAMP_WITH_LAZYUSF  "Build the libLazyusf plugin (N64 .usf/.miniusf, R4300 interpreter)" ON)
@@ -297,7 +297,7 @@ endif()
 rewamp_option(REWAMP_ALLOW_NO_FFMPEG "Linux/Windows: autoriser un vgmstream sans FFmpeg" OFF)
 
 # Builds libopenmpt as a static library from vendored source (git submodule),
-# self-contained with no external dependencies. See PLUGINS.md.
+# self-contained with no external dependencies.
 function(rewamp_add_libopenmpt)
   set(_root "${REWAMP_THIRD_PARTY_DIR}/libopenmpt")
   if(NOT EXISTS "${_root}/libopenmpt/libopenmpt.h")
@@ -572,6 +572,11 @@ function(rewamp_add_libgme target)
     rewamp_add_unrar()
     target_compile_definitions(gme PRIVATE RARDLL=1 RAR_HDR_DLL_HPP=1 SILENT=1)
     target_link_libraries(gme PRIVATE rewamp_unrar)
+    # rewamp_extract.c falls back on UnRAR for a solid RAR (libarchive cannot
+    # decode one). The podspecs define this globally; here only this block
+    # builds the library, so only here may the fallback be compiled in.
+    target_compile_definitions(${target} PRIVATE REWAMP_WITH_UNRAR=1)
+    target_link_libraries(${target} PRIVATE rewamp_unrar)
   endif()
 
   target_sources(${target} PRIVATE "${REWAMP_SRC_DIR}/rewamp_plugin_gme.cpp")
@@ -980,7 +985,7 @@ function(rewamp_add_uade target)
     "${_uade}/libzakalwe/include"
     "${_uade}/bencodetools/include"
     # ossupport.c (le résolveur de fichiers d'UADE) déclare les compagnons via
-    # rewamp_loaded_files.h. Le header vit
+    # rewamp_loaded_files.h — la liste des fichiers ouverts du panneau ⓘ. Le header vit
     # dans src/, que ce target n'avait pas dans son chemin.
     "${REWAMP_SRC_DIR}")
   # Public API <uade/uade.h> for the plugin TU.
@@ -1605,8 +1610,8 @@ function(rewamp_add_tiatracker target)
 endfunction()
 
 # NoiseTracker GS 1.x (Apple IIGS, « FTA MODULEFILE ») — notre propre lecteur,
-# écrit d'après le désassemblage du programme d'origine (docs/re/noisetracker_gs/
-# NTGS_SPEC.md); aucun code d'origine. Un seul fichier C, sans bibliothèque.
+# écrit d'après le désassemblage du programme d'origine; aucun code
+# d'origine. Un seul fichier C, sans bibliothèque.
 function(rewamp_add_ntgs target)
   target_sources(${target} PRIVATE "${REWAMP_SRC_DIR}/rewamp_plugin_ntgs.c")
   target_compile_definitions(${target} PRIVATE REWAMP_WITH_NTGS=1)
@@ -1899,7 +1904,7 @@ endfunction()
 # ifileio.h, portability_*.h) and include each other across dirs, so both stay
 # PRIVATE to this static lib — only src/ (pmdmini.h alone) goes PUBLIC. A
 # separate target is what makes that isolation possible: cmake cannot scope an
-# include dir per file the way the Podfiles can (PLUGINS.md §6.4).
+# include dir per file the way the Podfiles can.
 function(rewamp_add_pmd target)
   set(PMD_ROOT "${REWAMP_THIRD_PARTY_DIR}/pmdmini/src")
   if(NOT EXISTS "${PMD_ROOT}/pmdmini.cpp")

@@ -5162,37 +5162,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sleepTimerNothingToPlay => '最近再生した曲がありません';
 
   @override
-  String get releaseNotesV13Compare =>
-      'ブラインドテストで対戦比較：ランキングの他のプレイヤーと成績を比べられます。日ごとのグラフ（得点、正解数、累計）、シリーズ別、問題の種類別、プラットフォーム別。比較を許可するかは「アカウント」で選べます。';
+  String get releaseNotesV14Archives =>
+      'アーカイブ：リンクしたフォルダ内の ZIP、7z、RAR（ソリッド RAR を含む）はフォルダのように開き、単独の .gz や .xz はそのまま再生できます。アーカイブは順番が来たときにだけ展開され、キャッシュを消去しても自動的に元に戻ります。';
 
   @override
-  String get releaseNotesV13Remix =>
-      'リミックス：OC ReMix、AmigaRemix、RKO で原曲の作曲者を表示し、オリジナルサウンドトラックへ移動したり原曲を再生したりできます。OC ReMix のアルバムには専用の情報（クレジット、参考リンク）があります。';
+  String get releaseNotesV14Covers =>
+      'アーティストページ：すべての曲、本人の曲のみ、または他の人によるカバーのみを表示できます。「原曲」として表示される作曲者からその人のページへ移動できます。';
 
   @override
-  String get releaseNotesV13Sid => 'SID：STIL に記載されたカバー曲は、サブソングごとに原曲の作曲者を表示します。';
+  String get releaseNotesV14Radio =>
+      'ラジオはどこでも同じように動作します — フォルダ、チャート、検索結果、リスト：数曲を先読みし、聴きながら補充し、ファイルやアルバムごとにランダムに 1 曲だけ選び、サブソングの最短の長さを守ります。';
 
   @override
-  String get releaseNotesV13Live =>
-      'ライブ：20秒ごと、そして再生中の曲が変わるとすぐに更新。自分の再生も表示するオプション付き。';
+  String get releaseNotesV14Fixes =>
+      '修正：アドレス変更後の The Mod Archive のモジュール、曲ごとにリセットされていた SID フィルター設定、無限ループ時にタグの長さで止まっていた SPC。ヨーロッパ・ポルトガル語の追加と、複数の言語での用語の統一。';
 
   @override
-  String get releaseNotesV13Playlists =>
-      '同期プレイリスト：2台のデバイスが同じプレイリストを同時に変更しても、上書きではなく統合され、重複もしません。';
-
-  @override
-  String get releaseNotesV13Search =>
-      '検索：グループと作品がコレクションの絞り込みに従います。統計は共同クレジットのアーティストをそれぞれ数えます。';
-
-  @override
-  String get releaseNotesV13Desktop => 'デスクトップ：キューの行をコンパクトに、ミニプレーヤーに曲の詳細を表示。';
-
-  @override
-  String get releaseNotesV13ProjectM => 'projectM：切り替えのたびにプリセット名を表示しない設定。';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      '修正：鳴らした直後に途切れる MIDI の音、一部の無音の GBS、CPU コアを占有していた FM（OPL）モジュール、NVIDIA 搭載の Linux で画面が半分ずれる問題、ミニプレーヤーに隠れるプレイリストの行、行のメニューからの「アルバムを表示」。';
+  String get releaseNotesV14Platforms =>
+      'Android：音割れしていた端末向けに、より慎重なオーディオ出力に。Linux：一部の GPU（Steam Deck）で projectM のトランジションが黒くなり、プレーヤーの背景が平坦な帯状になる問題を修正。';
 
   @override
   String get settingsRenderBackend => 'レンダリングエンジン';
@@ -6113,4 +6100,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => '音楽は My Music フォルダに入れてください';
+
+  @override
+  String get artistNoCovers => 'カバーを除く';
+
+  @override
+  String get artistCovers => 'カバー';
+
+  @override
+  String get artistCoversOnly => 'カバーのみ';
 }

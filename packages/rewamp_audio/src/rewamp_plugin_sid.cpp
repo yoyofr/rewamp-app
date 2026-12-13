@@ -267,13 +267,6 @@ static RewampDecoder* sid_open(const char* path, RewampAudioFormat* outFormat) {
         if (chargen) free(chargen);
     }
 
-    /* SID filter on/off (all three possible chips) — also live via
-     * sid_param_changed. */
-    {
-        bool fon = rewamp_get_engine_param("sid", "filter", 1) > 0.5;
-        for (unsigned int c = 0; c < 3; c++) dec->engine->filter(c, fon);
-    }
-
     // Load tune.
     dec->tune = new SidTune(sid_load_file, cleanPath);
     if (!dec->tune->getStatus()) {
@@ -350,6 +343,18 @@ static RewampDecoder* sid_open(const char* path, RewampAudioFormat* outFormat) {
 
     // Initialize stereo mixer (must be after load()).
     dec->engine->initMixer(true);
+
+    /* SID filter on/off (all three possible chips) — also live via
+     * sid_param_changed. AFTER load(), never before: the chips only exist
+     * once a tune is loaded (Player::config creates them when m_tune is set,
+     * and load() re-creates them), and Player::filter() silently does nothing
+     * for a chip that is not there. Set before load(), "filter off" was lost
+     * on every track: each one started with the filter back ON, and only
+     * toggling the setting mid-song applied it — until the next track. */
+    {
+        bool fon = rewamp_get_engine_param("sid", "filter", 1) > 0.5;
+        for (unsigned int c = 0; c < 3; c++) dec->engine->filter(c, fon);
+    }
 
     // Info panel: PSID header strings (title / author / released) + MUS
     // comments + chip layout. STIL data is appended by the Dart layer (it

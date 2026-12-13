@@ -5,7 +5,7 @@
 // ici; test/quiz_core_test.dart compare les deux sur un jeu de référence
 // généré par le JS (webapp/tools/quiz_dart_fixture.mjs — à relancer).
 //
-// Contrat serveur: rewamp_db/docs/api_reference.md § « Blind test »
+// Contrat serveur: section « Blind test » de la référence de l'API
 // (quiz_daily / quiz_answer / quiz_board, migs 310-311).
 import 'dart:convert';
 import 'dart:math' as math;

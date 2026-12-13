@@ -58,6 +58,11 @@ class QueueEntry {
   /// raison que [autoplay] — ce que l'utilisateur n'a pas mis là doit se voir.
   final bool radio;
 
+  /// Une ARCHIVE pas encore dépliée: l'entrée tient la place de ses pistes,
+  /// qui la remplaceront quand son tour viendra. Son [title] est le nom de
+  /// l'archive — c'est sous ce nom que LocalOps annonce son ouverture.
+  final bool pendingArchive;
+
   const QueueEntry({
     required this.title,
     this.artist,
@@ -71,6 +76,7 @@ class QueueEntry {
     this.subsongIdx,
     this.autoplay = false,
     this.radio = false,
+    this.pendingArchive = false,
   });
 
   /// N'énonce que la DIFFÉRENCE. Recopier dix champs à la main en perd en
@@ -89,6 +95,7 @@ class QueueEntry {
         subsongIdx: subsongIdx,
         autoplay: autoplay,
         radio: radio,
+        pendingArchive: pendingArchive,
       );
 }
 
@@ -403,6 +410,9 @@ class PlayerController extends ChangeNotifier {
   /// `remix-composer` or `stil`). The remixers are the authors;
   /// these are shown as « after … », never as co-authors.
   List<String> songOriginalComposers = const [];
+  /// Their catalogue ids, by lower-cased name — what makes « after … » a link
+  /// to the composer's page. A name with no entry is not in the catalogue.
+  Map<String, String> songOriginalComposerIds = const {};
   /// Collection slug of the catalogue song the context describes (same fetch).
   String? songContextCollection;
   /// Competition podium of the playing tune (compo_podium) — drives the cup in
@@ -1125,6 +1135,7 @@ class PlayerController extends ChangeNotifier {
       songPageUrl              = null;
       songExtraUrls            = const [];
       songOriginalComposers    = const [];
+      songOriginalComposerIds  = const {};
       songContextCollection    = null;
       _fetchVideos(onlineId);  // async; notifies when they land
       _fetchAlbumInfo(metaAlbumId);
@@ -2043,6 +2054,10 @@ class PlayerController extends ChangeNotifier {
         songPageUrl           = ctx.pageUrl;
         songExtraUrls         = ctx.extraUrls;
         songOriginalComposers = original;
+        songOriginalComposerIds = {
+          for (final a in ctx.artists)
+            if (a.isOriginalWork && a.id.isNotEmpty) a.name.toLowerCase(): a.id,
+        };
         songContextCollection = ctx.song.collection;
         songVideos      = ctx.videos;
         songNotes       = ctx.notes;

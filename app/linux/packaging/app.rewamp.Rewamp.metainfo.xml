@@ -4,11 +4,30 @@
   <id>app.rewamp.Rewamp</id>
 
   <name>Rewamp</name>
-  <summary>Chiptune, tracker and console music player</summary>
+  <summary>Chiptune &amp; vgm music player</summary>
+  <summary xml:lang="cs">Přehrávač chiptune &amp; VGM hudby</summary>
+  <summary xml:lang="da">Musikafspiller til chiptune &amp; VGM</summary>
+  <summary xml:lang="de">Chiptune- &amp; VGM-Musikplayer</summary>
+  <summary xml:lang="es">Reproductor de chiptune y VGM</summary>
+  <summary xml:lang="fi">Chiptune- ja VGM-musiikkisoitin</summary>
+  <summary xml:lang="fr">Lecteur de musique chiptune &amp; vgm</summary>
+  <summary xml:lang="hi">चिपट्यून और VGM म्यूज़िक प्लेयर</summary>
+  <summary xml:lang="hu">Chiptune- és VGM-zenelejátszó</summary>
+  <summary xml:lang="it">Lettore musicale chiptune e VGM</summary>
+  <summary xml:lang="ja">チップチューン &amp; VGM 音楽プレイヤー</summary>
+  <summary xml:lang="ko">칩튠 &amp; VGM 음악 플레이어</summary>
+  <summary xml:lang="nb">Musikkspiller for chiptune &amp; VGM</summary>
+  <summary xml:lang="nl">Muziekspeler voor chiptune &amp; VGM</summary>
+  <summary xml:lang="pl">Odtwarzacz muzyki chiptune i VGM</summary>
+  <summary xml:lang="pt_PT">Leitor de música chiptune e VGM</summary>
+  <summary xml:lang="ru">Плеер чиптюна и VGM</summary>
+  <summary xml:lang="sv">Musikspelare för chiptune &amp; VGM</summary>
+  <summary xml:lang="zh_CN">芯片音乐与 VGM 播放器</summary>
 
   <metadata_license>CC0-1.0</metadata_license>
-  <!-- The combined binary is GPL-3.0-or-later because three bundled decoders
-       are GPL-3 and everything links into one process. See LICENSING.md. -->
+  <!-- The combined binary is GPL-3.0-or-later because bundled decoders are
+       GPL-3 (ZXTune, sc68, vio2sf/melonDS, libchpconv) and everything links
+       into one process. -->
   <project_license>GPL-3.0-or-later</project_license>
 
   <developer id="app.rewamp">
@@ -24,24 +43,312 @@
       hardware, a .mod through a real Amiga Paula mixer. What you hear is the
       chip doing the work, exactly as it did on the original hardware.
     </p>
+    <p xml:lang="cs">Rewamp přehrává hudbu strojů, které ji vytvořily. Žádné nahrávky — emulace. Soubor .sid běží na emulovaném čipu 6581, .nsf na zvukovém hardwaru NES, .mod prochází skutečným mixérem Paula z Amigy. To, co slyšíte, je práce samotného čipu, přesně jako na původním hardwaru.</p>
+    <p xml:lang="da">Rewamp spiller musikken fra de maskiner, der skabte den. Ikke optagelser — emulering. En .sid kører på en emuleret 6581, en .nsf på NES'ens lydhardware, en .mod gennem en ægte Paula-mixer fra Amiga. Det, du hører, er chippen, der gør arbejdet, præcis som på den originale hardware.</p>
+    <p xml:lang="de">Rewamp spielt die Musik der Maschinen, die sie hervorgebracht haben. Keine Aufnahmen — Emulation. Eine .sid läuft auf einem emulierten 6581, eine .nsf auf der Soundhardware des NES, eine .mod durch einen echten Paula-Mixer des Amiga. Was Sie hören, ist der Chip bei der Arbeit, genau wie auf der Originalhardware.</p>
+    <p xml:lang="es">Rewamp reproduce la música de las máquinas que la crearon. No son grabaciones: es emulación. Un .sid se ejecuta en un 6581 emulado, un .nsf en el hardware de sonido de la NES y un .mod pasa por un auténtico mezclador Paula del Amiga. Lo que oyes es el chip haciendo el trabajo, exactamente como en el hardware original.</p>
+    <p xml:lang="fi">Rewamp soittaa niiden koneiden musiikkia, jotka sen loivat. Ei äänitteitä — emulointia. .sid toimii emuloidulla 6581-piirillä, .nsf NES:n äänilaitteistolla ja .mod kulkee aidon Amigan Paula-mikserin läpi. Kuulet piirin tekemässä työtään täsmälleen kuten alkuperäisellä laitteistolla.</p>
+    <p xml:lang="fr">Rewamp joue la musique des machines qui l'ont créée. Pas des enregistrements : de l'émulation. Un .sid tourne sur un 6581 émulé, un .nsf sur le matériel sonore de la NES, un .mod passe par un vrai mixeur Paula de l'Amiga. Ce que vous entendez, c'est la puce qui fait le travail, exactement comme sur le matériel d'origine.</p>
+    <p xml:lang="hi">Rewamp उन मशीनों का संगीत बजाता है जिन्होंने इसे बनाया था। रिकॉर्डिंग नहीं — एमुलेशन। एक .sid एमुलेट किए गए 6581 पर चलती है, एक .nsf NES के साउंड हार्डवेयर पर, और एक .mod असली Amiga Paula मिक्सर से होकर गुज़रती है। आप जो सुनते हैं वह चिप खुद काम कर रही होती है, ठीक वैसे ही जैसे मूल हार्डवेयर पर।</p>
+    <p xml:lang="hu">A Rewamp azoknak a gépeknek a zenéjét játssza le, amelyek létrehozták. Nem felvételek — emuláció. Egy .sid emulált 6581-en fut, egy .nsf a NES hanghardverén, egy .mod pedig egy valódi Amiga Paula keverőn halad át. Amit hallasz, az maga a chip munkája, pontosan úgy, ahogy az eredeti hardveren szólt.</p>
+    <p xml:lang="it">Rewamp riproduce la musica delle macchine che l'hanno creata. Non registrazioni: emulazione. Un .sid gira su un 6581 emulato, un .nsf sull'hardware audio del NES, un .mod passa attraverso un vero mixer Paula dell'Amiga. Ciò che senti è il chip al lavoro, esattamente come sull'hardware originale.</p>
+    <p xml:lang="ja">Rewamp は、音楽を生み出したマシンそのものの音で再生します。録音ではなく、エミュレーションです。.sid はエミュレートされた 6581 で、.nsf は NES のサウンドハードウェアで動き、.mod は本物の Amiga の Paula ミキサーを通ります。聞こえるのは、オリジナルのハードウェアとまったく同じように働くチップの音です。</p>
+    <p xml:lang="ko">Rewamp는 음악을 만든 기계 그 자체의 소리로 재생합니다. 녹음이 아니라 에뮬레이션입니다. .sid는 에뮬레이션된 6581에서, .nsf는 NES 사운드 하드웨어에서 실행되고, .mod는 실제 Amiga Paula 믹서를 거칩니다. 들리는 것은 원래 하드웨어에서와 똑같이 일하는 칩의 소리입니다.</p>
+    <p xml:lang="nb">Rewamp spiller musikken fra maskinene som skapte den. Ikke opptak — emulering. En .sid kjører på en emulert 6581, en .nsf på lydmaskinvaren til NES, en .mod går gjennom en ekte Paula-mikser fra Amiga. Det du hører, er brikken som gjør jobben, nøyaktig slik den gjorde på den originale maskinvaren.</p>
+    <p xml:lang="nl">Rewamp speelt de muziek van de machines die haar maakten. Geen opnamen — emulatie. Een .sid draait op een geëmuleerde 6581, een .nsf op de geluidshardware van de NES, een .mod gaat door een echte Paula-mixer van de Amiga. Wat je hoort is de chip die het werk doet, precies zoals op de originele hardware.</p>
+    <p xml:lang="pl">Rewamp odtwarza muzykę maszyn, które ją stworzyły. Nie nagrania — emulacja. Plik .sid działa na emulowanym układzie 6581, .nsf na sprzęcie dźwiękowym NES, a .mod przechodzi przez prawdziwy mikser Paula z Amigi. To, co słyszysz, to praca samego układu, dokładnie tak jak na oryginalnym sprzęcie.</p>
+    <p xml:lang="pt_PT">O Rewamp reproduz a música das máquinas que a criaram. Não são gravações — é emulação. Um .sid corre num 6581 emulado, um .nsf no hardware de som da NES e um .mod passa por um verdadeiro misturador Paula do Amiga. O que ouve é o chip a fazer o trabalho, exatamente como no hardware original.</p>
+    <p xml:lang="ru">Rewamp воспроизводит музыку тех машин, на которых она была создана. Не записи — эмуляция. Файл .sid работает на эмулированном 6581, .nsf — на звуковом железе NES, .mod проходит через настоящий микшер Paula от Amiga. Вы слышите, как работает сам чип, — точно так же, как на оригинальном железе.</p>
+    <p xml:lang="sv">Rewamp spelar musiken från maskinerna som skapade den. Inte inspelningar — emulering. En .sid körs på en emulerad 6581, en .nsf på NES ljudhårdvara, en .mod går genom en äkta Paula-mixer från Amiga. Det du hör är kretsen som gör jobbet, precis som på originalhårdvaran.</p>
+    <p xml:lang="zh_CN">Rewamp 用当年创作音乐的机器来播放音乐。不是录音，而是模拟。.sid 运行在模拟的 6581 上，.nsf 运行在 NES 的音频硬件上，.mod 经过真正的 Amiga Paula 混音器。你听到的是芯片本身在工作，与原始硬件上一模一样。</p>
     <p>50 audio engines cover over 1,200 file extensions:</p>
+    <p xml:lang="cs">50 zvukových jader pokrývá přes 1 200 přípon souborů:</p>
+    <p xml:lang="da">50 lydmotorer dækker over 1.200 filendelser:</p>
+    <p xml:lang="de">50 Audio-Engines decken über 1.200 Dateiendungen ab:</p>
+    <p xml:lang="es">50 motores de audio cubren más de 1200 extensiones de archivo:</p>
+    <p xml:lang="fi">50 äänimoottoria kattaa yli 1 200 tiedostopäätettä:</p>
+    <p xml:lang="fr">50 moteurs audio couvrent plus de 1 200 extensions de fichiers :</p>
+    <p xml:lang="hi">50 ऑडियो इंजन 1,200 से ज़्यादा फ़ाइल एक्सटेंशन संभालते हैं:</p>
+    <p xml:lang="hu">50 hangmotor több mint 1200 fájlkiterjesztést fed le:</p>
+    <p xml:lang="it">50 motori audio coprono oltre 1.200 estensioni di file:</p>
+    <p xml:lang="ja">50 のオーディオエンジンが 1,200 以上のファイル拡張子に対応：</p>
+    <p xml:lang="ko">50개의 오디오 엔진이 1,200개 이상의 파일 확장자를 지원합니다:</p>
+    <p xml:lang="nb">50 lydmotorer dekker over 1 200 filendelser:</p>
+    <p xml:lang="nl">50 audio-engines dekken meer dan 1.200 bestandsextensies:</p>
+    <p xml:lang="pl">50 silników audio obsługuje ponad 1200 rozszerzeń plików:</p>
+    <p xml:lang="pt_PT">50 motores de áudio cobrem mais de 1200 extensões de ficheiro:</p>
+    <p xml:lang="ru">50 аудиодвижков поддерживают более 1200 расширений файлов:</p>
+    <p xml:lang="sv">50 ljudmotorer täcker över 1 200 filändelser:</p>
+    <p xml:lang="zh_CN">50 个音频引擎支持 1，200 多种文件扩展名：</p>
     <ul>
       <li>Tracker modules — MOD, XM, S3M, IT, MPTM, and dozens of older Amiga and PC formats</li>
+      <li xml:lang="cs">Trackerové moduly — MOD, XM, S3M, IT, MPTM a desítky starších formátů z Amigy a PC</li>
+      <li xml:lang="da">Tracker-moduler — MOD, XM, S3M, IT, MPTM og snesevis af ældre Amiga- og pc-formater</li>
+      <li xml:lang="de">Tracker-Module — MOD, XM, S3M, IT, MPTM und Dutzende ältere Amiga- und PC-Formate</li>
+      <li xml:lang="es">Módulos de tracker — MOD, XM, S3M, IT, MPTM y decenas de formatos más antiguos de Amiga y PC</li>
+      <li xml:lang="fi">Tracker-moduulit — MOD, XM, S3M, IT, MPTM ja kymmeniä vanhempia Amiga- ja PC-formaatteja</li>
+      <li xml:lang="fr">Modules de tracker — MOD, XM, S3M, IT, MPTM et des dizaines de formats Amiga et PC plus anciens</li>
+      <li xml:lang="hi">ट्रैकर मॉड्यूल — MOD, XM, S3M, IT, MPTM, और दर्जनों पुराने Amiga और PC फ़ॉर्मैट</li>
+      <li xml:lang="hu">Trackermodulok — MOD, XM, S3M, IT, MPTM és több tucat régebbi Amiga- és PC-formátum</li>
+      <li xml:lang="it">Moduli tracker — MOD, XM, S3M, IT, MPTM e decine di formati Amiga e PC più vecchi</li>
+      <li xml:lang="ja">トラッカーモジュール — MOD、XM、S3M、IT、MPTM、そして数十の古い Amiga・PC フォーマット</li>
+      <li xml:lang="ko">트래커 모듈 — MOD, XM, S3M, IT, MPTM 및 수십 가지의 오래된 Amiga·PC 포맷</li>
+      <li xml:lang="nb">Tracker-moduler — MOD, XM, S3M, IT, MPTM og dusinvis av eldre Amiga- og PC-formater</li>
+      <li xml:lang="nl">Trackermodules — MOD, XM, S3M, IT, MPTM en tientallen oudere Amiga- en pc-formaten</li>
+      <li xml:lang="pl">Moduły trackerowe — MOD, XM, S3M, IT, MPTM i dziesiątki starszych formatów z Amigi i PC</li>
+      <li xml:lang="pt_PT">Módulos de tracker — MOD, XM, S3M, IT, MPTM e dezenas de formatos mais antigos de Amiga e PC</li>
+      <li xml:lang="ru">Трекерные модули — MOD, XM, S3M, IT, MPTM и десятки более старых форматов Amiga и PC</li>
+      <li xml:lang="sv">Trackermoduler — MOD, XM, S3M, IT, MPTM och dussintals äldre Amiga- och PC-format</li>
+      <li xml:lang="zh_CN">Tracker 模块 — MOD、XM、S3M、IT、MPTM，以及数十种更早的 Amiga 和 PC 格式</li>
       <li>Amiga — 300+ custom-player formats through a full 68k emulator (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="cs">Amiga — přes 300 formátů s vlastním přehrávačem díky plnému emulátoru 68k (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="da">Amiga — over 300 formater med egen afspiller via en fuld 68k-emulator (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="de">Amiga — über 300 Formate mit eigenem Player dank eines vollständigen 68k-Emulators (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="es">Amiga — más de 300 formatos con reproductor propio gracias a un emulador 68k completo (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="fi">Amiga — yli 300 omalla soittimellaan toimivaa formaattia täyden 68k-emulaattorin avulla (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="fr">Amiga — plus de 300 formats à player dédié grâce à un émulateur 68k complet (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="hi">Amiga — पूरे 68k एमुलेटर के ज़रिए 300+ कस्टम-प्लेयर फ़ॉर्मैट (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="hu">Amiga — több mint 300 egyedi lejátszós formátum egy teljes 68k-emulátorral (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="it">Amiga — oltre 300 formati con player dedicato grazie a un emulatore 68k completo (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="ja">Amiga — 完全な 68k エミュレーターによる 300 以上の独自プレイヤーフォーマット（TFMX、Hippel、Future Composer、David Whittaker…）</li>
+      <li xml:lang="ko">Amiga — 완전한 68k 에뮬레이터를 통한 300개 이상의 전용 플레이어 포맷 (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="nb">Amiga — over 300 formater med egen avspiller via en full 68k-emulator (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="nl">Amiga — meer dan 300 formaten met een eigen player via een volledige 68k-emulator (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="pl">Amiga — ponad 300 formatów z własnym odtwarzaczem dzięki pełnemu emulatorowi 68k (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="pt_PT">Amiga — mais de 300 formatos com leitor próprio graças a um emulador 68k completo (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="ru">Amiga — более 300 форматов со своими плеерами благодаря полноценному эмулятору 68k (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="sv">Amiga — över 300 format med egen spelare via en fullständig 68k-emulator (TFMX, Hippel, Future Composer, David Whittaker…)</li>
+      <li xml:lang="zh_CN">Amiga — 通过完整的 68k 模拟器支持 300 多种自带播放器的格式（TFMX、Hippel、Future Composer、David Whittaker…）</li>
       <li>Commodore 64 — SID, with HVSC song lengths and STIL credits</li>
+      <li xml:lang="cs">Commodore 64 — SID s délkami skladeb z HVSC a kredity ze STIL</li>
+      <li xml:lang="da">Commodore 64 — SID, med sanglængder fra HVSC og krediteringer fra STIL</li>
+      <li xml:lang="de">Commodore 64 — SID, mit Songlängen aus HVSC und Credits aus STIL</li>
+      <li xml:lang="es">Commodore 64 — SID, con las duraciones de HVSC y los créditos de STIL</li>
+      <li xml:lang="fi">Commodore 64 — SID, HVSC:n kappalepituuksin ja STIL-tekijätiedoin</li>
+      <li xml:lang="fr">Commodore 64 — SID, avec les durées des morceaux de HVSC et les crédits STIL</li>
+      <li xml:lang="hi">Commodore 64 — SID, HVSC के गानों की अवधि और STIL क्रेडिट के साथ</li>
+      <li xml:lang="hu">Commodore 64 — SID, a HVSC dalhosszaival és a STIL közreműködői adataival</li>
+      <li xml:lang="it">Commodore 64 — SID, con le durate dei brani di HVSC e i crediti di STIL</li>
+      <li xml:lang="ja">Commodore 64 — SID。HVSC の曲の長さと STIL のクレジット付き</li>
+      <li xml:lang="ko">Commodore 64 — HVSC 곡 길이와 STIL 크레딧을 갖춘 SID</li>
+      <li xml:lang="nb">Commodore 64 — SID, med sanglengder fra HVSC og kreditering fra STIL</li>
+      <li xml:lang="nl">Commodore 64 — SID, met nummerlengtes uit HVSC en credits uit STIL</li>
+      <li xml:lang="pl">Commodore 64 — SID z długościami utworów z HVSC i informacjami o twórcach ze STIL</li>
+      <li xml:lang="pt_PT">Commodore 64 — SID, com as durações das músicas do HVSC e os créditos do STIL</li>
+      <li xml:lang="ru">Commodore 64 — SID с длительностями треков из HVSC и авторскими сведениями из STIL</li>
+      <li xml:lang="sv">Commodore 64 — SID, med låtlängder från HVSC och medverkande från STIL</li>
+      <li xml:lang="zh_CN">Commodore 64 — SID，附带 HVSC 曲目时长和 STIL 制作信息</li>
       <li>Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="cs">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="da">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="de">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="es">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="fi">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="fr">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="hi">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="hu">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="it">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="ja">Nintendo — NSF、GBS、SPC、GSF、2SF、NCSF、SNSF、USF</li>
+      <li xml:lang="ko">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="nb">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="nl">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="pl">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="pt_PT">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="ru">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="sv">Nintendo — NSF, GBS, SPC, GSF, 2SF, NCSF, SNSF, USF</li>
+      <li xml:lang="zh_CN">Nintendo — NSF、GBS、SPC、GSF、2SF、NCSF、SNSF、USF</li>
       <li>Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="cs">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="da">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="de">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="es">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="fi">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="fr">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="hi">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="hu">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="it">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="ja">Sega、NEC、SNK — VGM、S98、HES、SGC、SSF、DSF</li>
+      <li xml:lang="ko">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="nb">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="nl">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="pl">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="pt_PT">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="ru">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="sv">Sega, NEC, SNK — VGM, S98, HES, SGC, SSF, DSF</li>
+      <li xml:lang="zh_CN">Sega、NEC、SNK — VGM、S98、HES、SGC、SSF、DSF</li>
       <li>Computers — MSX, ZX Spectrum, Atari ST and 8-bit, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="cs">Počítače — MSX, ZX Spectrum, Atari ST a 8bitové Atari, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="da">Computere — MSX, ZX Spectrum, Atari ST og 8-bit, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="de">Computer — MSX, ZX Spectrum, Atari ST und 8-Bit, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="es">Ordenadores — MSX, ZX Spectrum, Atari ST y de 8 bits, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="fi">Tietokoneet — MSX, ZX Spectrum, Atari ST ja 8-bittiset, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="fr">Ordinateurs — MSX, ZX Spectrum, Atari ST et 8 bits, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="hi">कंप्यूटर — MSX, ZX Spectrum, Atari ST और 8-बिट, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="hu">Számítógépek — MSX, ZX Spectrum, Atari ST és 8 bites Atari, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="it">Computer — MSX, ZX Spectrum, Atari ST e 8 bit, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="ja">コンピューター — MSX、ZX Spectrum、Atari ST と 8 ビット、Amstrad CPC、PC-98、X68000、FM Towns、AdLib OPL2/OPL3</li>
+      <li xml:lang="ko">컴퓨터 — MSX, ZX Spectrum, Atari ST 및 8비트, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="nb">Datamaskiner — MSX, ZX Spectrum, Atari ST og 8-bit, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="nl">Computers — MSX, ZX Spectrum, Atari ST en 8-bit, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="pl">Komputery — MSX, ZX Spectrum, Atari ST i 8-bitowe Atari, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="pt_PT">Computadores — MSX, ZX Spectrum, Atari ST e 8 bits, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="ru">Компьютеры — MSX, ZX Spectrum, Atari ST и 8-битные Atari, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="sv">Datorer — MSX, ZX Spectrum, Atari ST och 8-bitars, Amstrad CPC, PC-98, X68000, FM Towns, AdLib OPL2/OPL3</li>
+      <li xml:lang="zh_CN">电脑 — MSX、ZX Spectrum、Atari ST 及 8 位机、Amstrad CPC、PC-98、X68000、FM Towns、AdLib OPL2/OPL3</li>
       <li>Game streams — 700+ container formats via vgmstream</li>
+      <li xml:lang="cs">Herní streamy — přes 700 kontejnerových formátů díky vgmstream</li>
+      <li xml:lang="da">Spilstreams — over 700 containerformater via vgmstream</li>
+      <li xml:lang="de">Spiele-Streams — über 700 Containerformate über vgmstream</li>
+      <li xml:lang="es">Streams de juegos — más de 700 formatos contenedores mediante vgmstream</li>
+      <li xml:lang="fi">Pelien äänivirrat — yli 700 säiliöformaattia vgmstreamin kautta</li>
+      <li xml:lang="fr">Flux de jeux — plus de 700 formats de conteneurs via vgmstream</li>
+      <li xml:lang="hi">गेम स्ट्रीम — vgmstream के ज़रिए 700+ कंटेनर फ़ॉर्मैट</li>
+      <li xml:lang="hu">Játékstreamek — több mint 700 konténerformátum a vgmstreamen keresztül</li>
+      <li xml:lang="it">Stream dei giochi — oltre 700 formati contenitore tramite vgmstream</li>
+      <li xml:lang="ja">ゲームストリーム — vgmstream による 700 以上のコンテナフォーマット</li>
+      <li xml:lang="ko">게임 스트림 — vgmstream을 통한 700개 이상의 컨테이너 포맷</li>
+      <li xml:lang="nb">Spillstrømmer — over 700 containerformater via vgmstream</li>
+      <li xml:lang="nl">Gamestreams — meer dan 700 containerformaten via vgmstream</li>
+      <li xml:lang="pl">Strumienie z gier — ponad 700 formatów kontenerów dzięki vgmstream</li>
+      <li xml:lang="pt_PT">Streams de jogos — mais de 700 formatos de contentor através do vgmstream</li>
+      <li xml:lang="ru">Игровые потоки — более 700 контейнерных форматов через vgmstream</li>
+      <li xml:lang="sv">Spelströmmar — över 700 containerformat via vgmstream</li>
+      <li xml:lang="zh_CN">游戏音频流 — 通过 vgmstream 支持 700 多种容器格式</li>
       <li>Also MIDI with SoundFonts, SunVox, PxTone, Organya and Furnace</li>
+      <li xml:lang="cs">A také MIDI se SoundFonts, SunVox, PxTone, Organya a Furnace</li>
+      <li xml:lang="da">Desuden MIDI med SoundFonts, SunVox, PxTone, Organya og Furnace</li>
+      <li xml:lang="de">Außerdem MIDI mit SoundFonts, SunVox, PxTone, Organya und Furnace</li>
+      <li xml:lang="es">Y también MIDI con SoundFonts, SunVox, PxTone, Organya y Furnace</li>
+      <li xml:lang="fi">Lisäksi MIDI SoundFonteilla, SunVox, PxTone, Organya ja Furnace</li>
+      <li xml:lang="fr">Et aussi le MIDI avec SoundFonts, SunVox, PxTone, Organya et Furnace</li>
+      <li xml:lang="hi">साथ ही SoundFonts के साथ MIDI, SunVox, PxTone, Organya और Furnace</li>
+      <li xml:lang="hu">Továbbá MIDI SoundFontokkal, SunVox, PxTone, Organya és Furnace</li>
+      <li xml:lang="it">E anche MIDI con SoundFonts, SunVox, PxTone, Organya e Furnace</li>
+      <li xml:lang="ja">さらに SoundFonts による MIDI、SunVox、PxTone、Organya、Furnace</li>
+      <li xml:lang="ko">그 밖에 SoundFonts를 사용하는 MIDI, SunVox, PxTone, Organya, Furnace</li>
+      <li xml:lang="nb">I tillegg MIDI med SoundFonts, SunVox, PxTone, Organya og Furnace</li>
+      <li xml:lang="nl">Daarnaast MIDI met SoundFonts, SunVox, PxTone, Organya en Furnace</li>
+      <li xml:lang="pl">A także MIDI z SoundFonts, SunVox, PxTone, Organya i Furnace</li>
+      <li xml:lang="pt_PT">E ainda MIDI com SoundFonts, SunVox, PxTone, Organya e Furnace</li>
+      <li xml:lang="ru">А также MIDI с SoundFonts, SunVox, PxTone, Organya и Furnace</li>
+      <li xml:lang="sv">Dessutom MIDI med SoundFonts, SunVox, PxTone, Organya och Furnace</li>
+      <li xml:lang="zh_CN">还有使用 SoundFonts 的 MIDI、SunVox、PxTone、Organya 和 Furnace</li>
     </ul>
     <p>See the sound:</p>
+    <p xml:lang="cs">Uvidíte zvuk:</p>
+    <p xml:lang="da">Se lyden:</p>
+    <p xml:lang="de">Den Klang sehen:</p>
+    <p xml:lang="es">Mira el sonido:</p>
+    <p xml:lang="fi">Näe ääni:</p>
+    <p xml:lang="fr">Voir le son :</p>
+    <p xml:lang="hi">आवाज़ को देखें:</p>
+    <p xml:lang="hu">Lásd a hangot:</p>
+    <p xml:lang="it">Guarda il suono:</p>
+    <p xml:lang="ja">音を見る：</p>
+    <p xml:lang="ko">소리를 눈으로 보세요:</p>
+    <p xml:lang="nb">Se lyden:</p>
+    <p xml:lang="nl">Zie het geluid:</p>
+    <p xml:lang="pl">Zobacz dźwięk:</p>
+    <p xml:lang="pt_PT">Veja o som:</p>
+    <p xml:lang="ru">Увидьте звук:</p>
+    <p xml:lang="sv">Se ljudet:</p>
+    <p xml:lang="zh_CN">看见声音：</p>
     <ul>
       <li>Oscilloscope — stereo, or one trace per voice with the real channel names</li>
+      <li xml:lang="cs">Osciloskop — stereo, nebo jedna stopa na každý hlas se skutečnými názvy kanálů</li>
+      <li xml:lang="da">Oscilloskop — stereo eller ét spor pr. stemme med de rigtige kanalnavne</li>
+      <li xml:lang="de">Oszilloskop — Stereo oder eine Spur pro Stimme, mit den echten Kanalnamen</li>
+      <li xml:lang="es">Osciloscopio — estéreo, o una traza por voz con los nombres reales de los canales</li>
+      <li xml:lang="fi">Oskilloskooppi — stereona tai yksi käyrä ääntä kohden oikeilla kanavien nimillä</li>
+      <li xml:lang="fr">Oscilloscope — stéréo, ou une trace par voix avec les vrais noms des voies</li>
+      <li xml:lang="hi">ऑसिलोस्कोप — स्टीरियो, या असली चैनल नामों के साथ हर वॉइस के लिए एक ट्रेस</li>
+      <li xml:lang="hu">Oszcilloszkóp — sztereó, vagy szólamonként egy görbe a valódi csatornanevekkel</li>
+      <li xml:lang="it">Oscilloscopio — stereo, oppure una traccia per voce con i veri nomi dei canali</li>
+      <li xml:lang="ja">オシロスコープ — ステレオ、または本来のチャンネル名でボイスごとに 1 本の波形</li>
+      <li xml:lang="ko">오실로스코프 — 스테레오 또는 실제 채널 이름이 붙은 보이스별 파형</li>
+      <li xml:lang="nb">Oscilloskop — stereo, eller ett spor per stemme med de ekte kanalnavnene</li>
+      <li xml:lang="nl">Oscilloscoop — stereo, of één spoor per stem met de echte kanaalnamen</li>
+      <li xml:lang="pl">Oscyloskop — stereo albo jeden przebieg na głos z prawdziwymi nazwami kanałów</li>
+      <li xml:lang="pt_PT">Osciloscópio — estéreo, ou um traço por voz com os nomes reais dos canais</li>
+      <li xml:lang="ru">Осциллограф — стерео или отдельная линия на каждый голос с настоящими названиями каналов</li>
+      <li xml:lang="sv">Oscilloskop — stereo, eller ett spår per röst med de riktiga kanalnamnen</li>
+      <li xml:lang="zh_CN">示波器 — 立体声，或按声部各显示一条波形，并标注真实的声道名称</li>
       <li>Spectrum — five looks, from classic bars to a full-screen beam and a polar ring</li>
+      <li xml:lang="cs">Spektrum — pět vzhledů, od klasických sloupců po paprsek přes celou obrazovku a polární prstenec</li>
+      <li xml:lang="da">Spektrum — fem udseender, fra klassiske søjler til en stråle i fuld skærm og en polær ring</li>
+      <li xml:lang="de">Spektrum — fünf Darstellungen, von klassischen Balken bis zu einem Vollbild-Strahl und einem Polarring</li>
+      <li xml:lang="es">Espectro — cinco estilos, desde las barras clásicas hasta un haz a pantalla completa y un anillo polar</li>
+      <li xml:lang="fi">Spektri — viisi ulkoasua klassisista palkeista koko näytön säteeseen ja polaariseen renkaaseen</li>
+      <li xml:lang="fr">Spectre — cinq styles, des barres classiques à un faisceau plein écran et un anneau polaire</li>
+      <li xml:lang="hi">स्पेक्ट्रम — पाँच रूप, क्लासिक बार से लेकर फ़ुल-स्क्रीन बीम और पोलर रिंग तक</li>
+      <li xml:lang="hu">Spektrum — öt megjelenés, a klasszikus oszlopoktól a teljes képernyős sugárig és a poláris gyűrűig</li>
+      <li xml:lang="it">Spettro — cinque stili, dalle classiche barre a un fascio a schermo intero e un anello polare</li>
+      <li xml:lang="ja">スペクトラム — クラシックなバーから全画面のビーム、極座標リングまで 5 つの表示</li>
+      <li xml:lang="ko">스펙트럼 — 클래식 막대부터 전체 화면 빔, 극좌표 링까지 다섯 가지 모양</li>
+      <li xml:lang="nb">Spektrum — fem utseender, fra klassiske søyler til en stråle i fullskjerm og en polar ring</li>
+      <li xml:lang="nl">Spectrum — vijf weergaven, van klassieke balken tot een straal over het hele scherm en een polaire ring</li>
+      <li xml:lang="pl">Widmo — pięć wyglądów, od klasycznych słupków po pełnoekranową wiązkę i pierścień biegunowy</li>
+      <li xml:lang="pt_PT">Espectro — cinco estilos, das barras clássicas a um feixe em ecrã inteiro e um anel polar</li>
+      <li xml:lang="ru">Спектр — пять видов, от классических столбцов до полноэкранного луча и полярного кольца</li>
+      <li xml:lang="sv">Spektrum — fem utseenden, från klassiska staplar till en stråle i helskärm och en polär ring</li>
+      <li xml:lang="zh_CN">频谱 — 五种外观，从经典柱状图到全屏光束和极坐标圆环</li>
       <li>Notation — every note as it plays, with vibrato, pan and zoom</li>
+      <li xml:lang="cs">Noty — každá nota ve chvíli, kdy zazní, s vibratem; zobrazení lze posouvat a přibližovat</li>
+      <li xml:lang="da">Noder — hver tone, mens den spiller, med vibrato; visningen kan panoreres og zoomes</li>
+      <li xml:lang="de">Noten — jede Note, während sie erklingt, mit Vibrato; die Ansicht lässt sich verschieben und zoomen</li>
+      <li xml:lang="es">Notas — cada nota mientras suena, con vibrato; la vista se puede desplazar y ampliar</li>
+      <li xml:lang="fi">Nuotit — jokainen nuotti soidessaan, vibratoineen; näkymää voi vierittää ja zoomata</li>
+      <li xml:lang="fr">Notes — chaque note au moment où elle joue, avec vibrato, défilement et zoom de la vue</li>
+      <li xml:lang="hi">नोट्स — बजते समय हर नोट, वाइब्रेटो के साथ; व्यू को खिसकाया और ज़ूम किया जा सकता है</li>
+      <li xml:lang="hu">Hangjegyek — minden hang, ahogy megszólal, vibratóval; a nézet görgethető és nagyítható</li>
+      <li xml:lang="it">Note — ogni nota mentre suona, con vibrato; la vista si può scorrere e ingrandire</li>
+      <li xml:lang="ja">ノート — 鳴っているすべての音符をビブラート付きで表示。表示はスクロールとズームが可能</li>
+      <li xml:lang="ko">노트 — 연주되는 모든 음표를 비브라토와 함께 표시하며, 화면을 이동하고 확대할 수 있습니다</li>
+      <li xml:lang="nb">Noter — hver tone mens den spilles, med vibrato; visningen kan flyttes og zoomes</li>
+      <li xml:lang="nl">Noten — elke noot terwijl hij klinkt, met vibrato; de weergave kun je verschuiven en zoomen</li>
+      <li xml:lang="pl">Nuty — każda nuta w chwili, gdy brzmi, z vibrato; widok można przesuwać i powiększać</li>
+      <li xml:lang="pt_PT">Notas — cada nota à medida que toca, com vibrato; a vista pode ser deslocada e ampliada</li>
+      <li xml:lang="ru">Ноты — каждая нота в момент звучания, с вибрато; вид можно прокручивать и масштабировать</li>
+      <li xml:lang="sv">Noter — varje ton medan den spelas, med vibrato; vyn kan panoreras och zoomas</li>
+      <li xml:lang="zh_CN">音符 — 实时显示每个正在演奏的音符及其颤音；视图可平移和缩放</li>
       <li>Pattern — the tracker view, in the original font, with VU meters per channel</li>
+      <li xml:lang="cs">Patterny — pohled trackeru v původním písmu, s VU metry pro každý kanál</li>
+      <li xml:lang="da">Patterns — tracker-visningen i den originale skrifttype med VU-metre pr. kanal</li>
+      <li xml:lang="de">Patterns — die Tracker-Ansicht in der Originalschrift, mit VU-Metern pro Kanal</li>
+      <li xml:lang="es">Patrones — la vista del tracker, con su fuente original y vúmetros por canal</li>
+      <li xml:lang="fi">Patternit — tracker-näkymä alkuperäisellä fontilla ja VU-mittarein kanavaa kohden</li>
+      <li xml:lang="fr">Patterns — la vue du tracker, dans sa police d'origine, avec des VU-mètres par voie</li>
+      <li xml:lang="hi">पैटर्न — ट्रैकर व्यू, मूल फ़ॉन्ट में, हर चैनल के VU मीटर के साथ</li>
+      <li xml:lang="hu">Patternek — a tracker nézete az eredeti betűtípussal, csatornánkénti VU-mérőkkel</li>
+      <li xml:lang="it">Pattern — la vista del tracker, nel font originale, con VU meter per canale</li>
+      <li xml:lang="ja">パターン — トラッカーの画面をオリジナルのフォントで、チャンネルごとの VU メーター付きで</li>
+      <li xml:lang="ko">패턴 — 원래 글꼴로 표시되는 트래커 화면과 채널별 VU 미터</li>
+      <li xml:lang="nb">Patterns — tracker-visningen i den originale skrifttypen, med VU-målere per kanal</li>
+      <li xml:lang="nl">Patterns — de trackerweergave, in het originele lettertype, met VU-meters per kanaal</li>
+      <li xml:lang="pl">Patterny — widok trackera w oryginalnej czcionce, ze wskaźnikami VU dla każdego kanału</li>
+      <li xml:lang="pt_PT">Padrões — a vista do tracker, no tipo de letra original, com medidores VU por canal</li>
+      <li xml:lang="ru">Паттерны — вид трекера в оригинальном шрифте, с индикаторами VU для каждого канала</li>
+      <li xml:lang="sv">Patterns — trackervyn i originaltypsnittet, med VU-mätare per kanal</li>
+      <li xml:lang="zh_CN">Pattern — 使用原版字体的 Tracker 视图，每个声道配有 VU 表</li>
       <li>Milkdrop — the full projectM engine and its preset library</li>
+      <li xml:lang="cs">Milkdrop — kompletní jádro projectM a jeho knihovna presetů</li>
+      <li xml:lang="da">Milkdrop — den fulde projectM-motor og dens bibliotek af presets</li>
+      <li xml:lang="de">Milkdrop — die vollständige projectM-Engine und ihre Preset-Bibliothek</li>
+      <li xml:lang="es">Milkdrop — el motor projectM completo y su biblioteca de presets</li>
+      <li xml:lang="fi">Milkdrop — täysi projectM-moottori ja sen esiasetuskirjasto</li>
+      <li xml:lang="fr">Milkdrop — le moteur projectM complet et sa bibliothèque de presets</li>
+      <li xml:lang="hi">Milkdrop — पूरा projectM इंजन और उसकी प्रीसेट लाइब्रेरी</li>
+      <li xml:lang="hu">Milkdrop — a teljes projectM motor és presetkönyvtára</li>
+      <li xml:lang="it">Milkdrop — il motore projectM completo e la sua libreria di preset</li>
+      <li xml:lang="ja">Milkdrop — 完全な projectM エンジンとそのプリセットライブラリ</li>
+      <li xml:lang="ko">Milkdrop — 완전한 projectM 엔진과 프리셋 라이브러리</li>
+      <li xml:lang="nb">Milkdrop — den fullstendige projectM-motoren og presetbiblioteket dens</li>
+      <li xml:lang="nl">Milkdrop — de volledige projectM-engine en zijn presetbibliotheek</li>
+      <li xml:lang="pl">Milkdrop — pełny silnik projectM i jego biblioteka presetów</li>
+      <li xml:lang="pt_PT">Milkdrop — o motor projectM completo e a sua biblioteca de presets</li>
+      <li xml:lang="ru">Milkdrop — полноценный движок projectM и его библиотека пресетов</li>
+      <li xml:lang="sv">Milkdrop — den kompletta projectM-motorn och dess bibliotek med presets</li>
+      <li xml:lang="zh_CN">Milkdrop — 完整的 projectM 引擎及其预设库</li>
     </ul>
     <p>
       Mute any voice, isolate a single channel, and hear how the track was
@@ -49,10 +356,46 @@
       artist, group, platform or format; browse by demoparty, production or
       year. Downloads live in your library and play without a connection.
     </p>
+    <p xml:lang="cs">Ztlumte libovolný hlas, izolujte jediný kanál a poslechněte si, jak byla skladba postavena. Prohledávejte rozsáhlý online archiv chipové a trackerové hudby podle názvu, interpreta, skupiny, platformy nebo formátu; procházejte podle demoparty, produkce nebo roku. Stažené soubory se ukládají do knihovny a hrají i bez připojení.</p>
+    <p xml:lang="da">Slå enhver stemme fra, isolér en enkelt kanal, og hør, hvordan nummeret er bygget op. Søg i et stort onlinearkiv med chip- og trackermusik efter titel, kunstner, gruppe, platform eller format; gennemse efter demoparty, produktion eller år. Downloads lander i dit bibliotek og kan afspilles uden forbindelse.</p>
+    <p xml:lang="de">Schalten Sie jede Stimme stumm, isolieren Sie einen einzelnen Kanal und hören Sie, wie das Stück aufgebaut ist. Durchsuchen Sie ein großes Online-Archiv mit Chip- und Trackermusik nach Titel, Künstler, Gruppe, Plattform oder Format; stöbern Sie nach Demoparty, Produktion oder Jahr. Downloads landen in Ihrer Mediathek und spielen auch ohne Verbindung.</p>
+    <p xml:lang="es">Silencia cualquier voz, aísla un solo canal y escucha cómo se construyó la pista. Busca en un gran archivo en línea de música chip y tracker por título, artista, grupo, plataforma o formato; explora por demoparty, producción o año. Las descargas se guardan en tu biblioteca y se reproducen sin conexión.</p>
+    <p xml:lang="fi">Mykistä mikä tahansa ääni, eristä yksittäinen kanava ja kuule, miten kappale on rakennettu. Hae laajasta chip- ja tracker-musiikin verkkoarkistosta nimen, artistin, ryhmän, alustan tai formaatin mukaan; selaa demopartyn, tuotannon tai vuoden mukaan. Lataukset tallentuvat kirjastoosi ja soivat ilman yhteyttä.</p>
+    <p xml:lang="fr">Coupez n'importe quelle voix, isolez une seule voie et entendez comment le morceau a été construit. Cherchez dans une vaste archive en ligne de musique chip et tracker par titre, artiste, groupe, plateforme ou format ; parcourez par demoparty, production ou année. Les téléchargements rejoignent votre bibliothèque et se jouent sans connexion.</p>
+    <p xml:lang="hi">किसी भी वॉइस को म्यूट करें, एक अकेला चैनल अलग करें, और सुनें कि ट्रैक कैसे बना था। चिप और ट्रैकर संगीत के एक बड़े ऑनलाइन संग्रह में शीर्षक, कलाकार, ग्रुप, प्लेटफ़ॉर्म या फ़ॉर्मैट से खोजें; डेमोपार्टी, प्रोडक्शन या वर्ष के अनुसार ब्राउज़ करें। डाउनलोड आपकी लाइब्रेरी में रहते हैं और बिना कनेक्शन के बजते हैं।</p>
+    <p xml:lang="hu">Némíts el bármelyik szólamot, különíts el egyetlen csatornát, és halld meg, hogyan épül fel a szám. Keress egy hatalmas online chip- és trackerzene-archívumban cím, előadó, csoport, platform vagy formátum szerint; böngéssz demoparty, produkció vagy év szerint. A letöltések a könyvtáradba kerülnek, és kapcsolat nélkül is lejátszhatók.</p>
+    <p xml:lang="it">Disattiva qualsiasi voce, isola un singolo canale e ascolta come è stato costruito il brano. Cerca in un vasto archivio online di musica chip e tracker per titolo, artista, gruppo, piattaforma o formato; sfoglia per demoparty, produzione o anno. I download finiscono nella tua libreria e si riproducono senza connessione.</p>
+    <p xml:lang="ja">どのボイスもミュートでき、1 つのチャンネルだけを取り出して、曲がどう組み立てられているかを聴けます。チップ・トラッカー音楽の大規模なオンラインアーカイブを、タイトル、アーティスト、グループ、プラットフォーム、フォーマットで検索し、デモパーティー、プロダクション、年で閲覧できます。ダウンロードした曲はライブラリに入り、オフラインでも再生できます。</p>
+    <p xml:lang="ko">원하는 보이스를 음소거하고 채널 하나만 분리해 곡이 어떻게 만들어졌는지 들어 보세요. 칩·트래커 음악의 방대한 온라인 아카이브를 제목, 아티스트, 그룹, 플랫폼 또는 포맷으로 검색하고, 데모파티, 프로덕션 또는 연도별로 둘러보세요. 다운로드한 곡은 보관함에 저장되며 연결 없이도 재생됩니다.</p>
+    <p xml:lang="nb">Demp hvilken som helst stemme, isoler én kanal og hør hvordan låten ble bygget. Søk i et stort nettarkiv med chip- og trackermusikk etter tittel, artist, gruppe, plattform eller format; bla etter demoparty, produksjon eller år. Nedlastinger havner i biblioteket ditt og spilles uten tilkobling.</p>
+    <p xml:lang="nl">Demp elke stem, isoleer één kanaal en hoor hoe het nummer is opgebouwd. Doorzoek een groot online archief met chip- en trackermuziek op titel, artiest, groep, platform of formaat; blader per demoparty, productie of jaar. Downloads komen in je bibliotheek en spelen zonder verbinding.</p>
+    <p xml:lang="pl">Wycisz dowolny głos, wyizoluj pojedynczy kanał i usłysz, jak zbudowano utwór. Przeszukuj duże archiwum online muzyki chip i trackerowej według tytułu, artysty, grupy, platformy lub formatu; przeglądaj według demoparty, produkcji lub roku. Pobrane pliki trafiają do biblioteki i grają bez połączenia.</p>
+    <p xml:lang="pt_PT">Silencie qualquer voz, isole um único canal e ouça como a faixa foi construída. Pesquise num grande arquivo online de música chip e tracker por título, artista, grupo, plataforma ou formato; explore por demoparty, produção ou ano. As transferências ficam na sua biblioteca e tocam sem ligação.</p>
+    <p xml:lang="ru">Выключайте любой голос, выделяйте отдельный канал и слушайте, как устроен трек. Ищите в большом онлайн-архиве чиповой и трекерной музыки по названию, исполнителю, группе, платформе или формату; просматривайте по демопати, продукции или году. Загрузки попадают в медиатеку и воспроизводятся без подключения.</p>
+    <p xml:lang="sv">Tysta valfri röst, isolera en enskild kanal och hör hur låten byggdes upp. Sök i ett stort onlinearkiv med chip- och trackermusik efter titel, artist, grupp, plattform eller format; bläddra efter demoparty, produktion eller år. Hämtningar hamnar i ditt bibliotek och spelas utan anslutning.</p>
+    <p xml:lang="zh_CN">静音任意声部，单独聆听某个声道，听清曲子是如何构建的。在大型芯片音乐与 Tracker 音乐在线档案中按标题、艺术家、团体、平台或格式搜索；按 Party、作品或年份浏览。下载的内容保存在资料库中，无需联网即可播放。</p>
     <p>
       An account is optional and never required. With one, your library,
       playlists and favourites follow you to your other devices.
     </p>
+    <p xml:lang="cs">Účet je volitelný a nikdy není vyžadován. S ním vás vaše knihovna, playlisty a oblíbené následují i na další zařízení.</p>
+    <p xml:lang="da">En konto er valgfri og aldrig påkrævet. Med en konto følger dit bibliotek, dine spillelister og dine favoritter med dig til dine andre enheder.</p>
+    <p xml:lang="de">Ein Konto ist optional und wird nie verlangt. Mit einem Konto folgen Ihnen Ihre Mediathek, Wiedergabelisten und Favoriten auf Ihre anderen Geräte.</p>
+    <p xml:lang="es">La cuenta es opcional y nunca obligatoria. Con una, tu biblioteca, tus listas de reproducción y tus favoritos te acompañan en tus otros dispositivos.</p>
+    <p xml:lang="fi">Tili on vapaaehtoinen eikä sitä koskaan vaadita. Tilin kanssa kirjastosi, soittolistasi ja suosikkisi seuraavat sinua muille laitteillesi.</p>
+    <p xml:lang="fr">Un compte est facultatif et n'est jamais exigé. Avec un compte, votre bibliothèque, vos playlists et vos favoris vous suivent sur vos autres appareils.</p>
+    <p xml:lang="hi">अकाउंट वैकल्पिक है और कभी ज़रूरी नहीं। अकाउंट के साथ, आपकी लाइब्रेरी, प्लेलिस्ट और पसंदीदा आपके दूसरे डिवाइस पर भी आपके साथ रहते हैं।</p>
+    <p xml:lang="hu">A fiók választható, és soha nem kötelező. Fiókkal a könyvtárad, a lejátszási listáid és a kedvenceid a többi eszközödre is követnek.</p>
+    <p xml:lang="it">L'account è facoltativo e mai obbligatorio. Con un account, la tua libreria, le playlist e i preferiti ti seguono sugli altri dispositivi.</p>
+    <p xml:lang="ja">アカウントは任意で、必須になることはありません。アカウントがあれば、ライブラリ、プレイリスト、お気に入りがほかのデバイスにも引き継がれます。</p>
+    <p xml:lang="ko">계정은 선택 사항이며 절대 필수가 아닙니다. 계정이 있으면 보관함, 재생목록, 즐겨찾기가 다른 기기에서도 함께합니다.</p>
+    <p xml:lang="nb">En konto er valgfri og aldri påkrevd. Med en konto følger biblioteket, spillelistene og favorittene dine deg til de andre enhetene dine.</p>
+    <p xml:lang="nl">Een account is optioneel en nooit verplicht. Met een account volgen je bibliotheek, afspeellijsten en favorieten je naar je andere apparaten.</p>
+    <p xml:lang="pl">Konto jest opcjonalne i nigdy nie jest wymagane. Z kontem Twoja biblioteka, playlisty i ulubione towarzyszą Ci na innych urządzeniach.</p>
+    <p xml:lang="pt_PT">A conta é opcional e nunca obrigatória. Com uma conta, a sua biblioteca, as suas playlists e os seus favoritos acompanham-no nos seus outros dispositivos.</p>
+    <p xml:lang="ru">Аккаунт необязателен и никогда не требуется. С ним ваша медиатека, плейлисты и избранное доступны на других ваших устройствах.</p>
+    <p xml:lang="sv">Ett konto är valfritt och krävs aldrig. Med ett konto följer ditt bibliotek, dina spellistor och dina favoriter med dig till dina andra enheter.</p>
+    <p xml:lang="zh_CN">账户是可选的，从不强制。有了账户，你的资料库、播放列表和收藏会同步到你的其他设备。</p>
   </description>
 
   <categories>
@@ -138,6 +481,16 @@
   </screenshots>
 
   <releases>
+    <release version="1.3.1" date="2026-12-13">
+      <description>
+        <ul>
+          <li>Archives: in a linked folder, a ZIP, 7z or RAR (solid RAR included) opens like a folder, and a lone .gz or .xz plays directly; archives unpack only when their turn comes</li>
+          <li>Artist page: show every track, only the artist's own, or only covers by others; the original composer credited "after" is a link</li>
+          <li>Radio works the same everywhere: a few tracks ahead, refilled as it plays, one random entry per file or album</li>
+          <li>Fixed: black projectM transitions and a player background in flat bands on some GPUs (Steam Deck), modules from The Mod Archive after its address change, the SID filter setting reset on every track, SPC files in infinite loop stopping at their tag length</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.3.0" date="2026-12-05">
       <description>
         <ul>

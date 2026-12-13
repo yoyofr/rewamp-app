@@ -274,6 +274,15 @@ REWAMP_EXPORT int rewamp_probe_subsong_index(int idx);
 REWAMP_EXPORT int         rewamp_extract_archive(const char* archive_path, const char* dest_dir);
 REWAMP_EXPORT const char* rewamp_extract_last_error(void);
 
+/* Lists an archive WITHOUT extracting it: one line per file, "<size>\t<path>\n"
+ * (size -1 when the format does not announce it; paths relative, '/'
+ * separated, the same safe form rewamp_extract_archive writes). Returns a
+ * heap string to release with rewamp_archive_list_free, or NULL when the
+ * archive cannot be read (see rewamp_extract_last_error). Reads headers only:
+ * instant for zip/7z/lha/rar, a full decompression pass for a compressed tar. */
+REWAMP_EXPORT char* rewamp_archive_list(const char* archive_path);
+REWAMP_EXPORT void  rewamp_archive_list_free(char* list);
+
 /* Oscilloscope ring-buffer query.
  * Copies the most recent `count` stereo frames into leftOut / rightOut.
  * Values are in the range [-1.0, 1.0].  Safe to call from the Dart/UI thread. */
@@ -499,9 +508,9 @@ REWAMP_EXPORT double rewamp_patternviz_future_seconds(void);
 
 /* Stereo spectrum analyzer (FFT) visualizer (mode 5). Mirrored bars around a
  * horizontal midline (left up / right down); colors follow the stereo scope's
- * mono/bi-color settings. Declared here so the C++ TU gets C linkage — see the
- * mangled-export rule (four FFI lookups have silently failed on
- * exactly this). */
+ * mono/bi-color settings. Declared here so the C++ TU gets C linkage — a
+ * mangled export is invisible to Dart's lookup (four FFI lookups have
+ * silently failed on exactly this). */
 REWAMP_EXPORT int   rewamp_spectrum_init(int width, int height);
 REWAMP_EXPORT void  rewamp_spectrum_render(void);
 REWAMP_EXPORT void  rewamp_spectrum_uninit(void);
@@ -604,7 +613,7 @@ REWAMP_EXPORT void    rewamp_pianoviz_render_and_notify(void);
 REWAMP_EXPORT void    rewamp_projectm_render_and_notify(void);
 REWAMP_EXPORT void    rewamp_viz_unregister(void);
 
-/* Layout: 1 to 4 visualizers composed in the one surface (docs/viz_layout_plan.md).
+/* Layout: 1 to 4 visualizers composed in the one surface.
  * modes: plugin mode numbers (0 stereo, 1 voices, 2 notes, 3 projectM,
  * 4 patterns, 5 spectrum, 6 piano); zones: 0 full, 1/2 left/right,
  * 3/4 bottom/top, 5-8 quarters (bottom-left, bottom-right, top-left, top-right).

@@ -1,7 +1,7 @@
 // Navigateur « Podiums » — partir du classement en compo pour découvrir.
 //
-// Contrat: `docs/podium_browser_proposal.md`, fixé par la revue serveur
-// `docs/podium_browser_server_review.md` (migs 283-289). Trois niveaux:
+// Contrat: celui du serveur, fixé par sa revue (migs 283-289). Trois
+// niveaux:
 //
 //   1. [PodiumHubScreen] — des ANGLES préconstruits avec leurs comptes
 //      (vainqueurs récents, nature, genre de compo, époque, parties, artistes

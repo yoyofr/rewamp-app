@@ -1445,10 +1445,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vizExitFullscreen => 'Выйти из полноэкранного режима';
 
   @override
-  String get vizPrevPreset => 'Предыдущий preset';
+  String get vizPrevPreset => 'Предыдущий пресет';
 
   @override
-  String get vizNextPreset => 'Следующий preset';
+  String get vizNextPreset => 'Следующий пресет';
 
   @override
   String get vizProjectmUnavailable => 'projectM недоступен';
@@ -2575,7 +2575,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsProjectMTitle => 'Настройки projectM';
 
   @override
-  String get settingsProjectMSubtitle => 'Presets, переходы, качество, mesh…';
+  String get settingsProjectMSubtitle => 'Пресеты, переходы, качество, mesh…';
 
   @override
   String get settingsNotifyTrackTitle => 'Уведомления при смене трека';
@@ -2778,14 +2778,14 @@ class AppLocalizationsRu extends AppLocalizations {
       'Плавно сводит конец каждого трека с началом следующего. При 0 воспроизведение остаётся без пауз.';
 
   @override
-  String get settingsMinSubsongSection => 'Слишком короткие подпесни';
+  String get settingsMinSubsongSection => 'Слишком короткие субтреки';
 
   @override
   String get settingsMinSubsongTitle => 'Минимальная длительность';
 
   @override
   String get settingsMinSubsongHelp =>
-      'Более короткие подпесни не попадают ни в список, ни в очередь — в игровом файле часто больше звуковых эффектов, чем музыки. При 0 ничего не отбрасывается; неизвестная длительность никогда не считается короткой.';
+      'Более короткие субтреки не попадают ни в список, ни в очередь — в игровом файле часто больше звуковых эффектов, чем музыки. При 0 ничего не отбрасывается; неизвестная длительность никогда не считается короткой.';
 
   @override
   String get localNewFolder => 'Новая папка';
@@ -3829,22 +3829,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsColor => 'Цвет';
 
   @override
-  String get settingsPmPresets => 'Presets';
+  String get settingsPmPresets => 'Пресеты';
 
   @override
-  String get settingsPmRandomNext => 'Случайный следующий preset';
+  String get settingsPmRandomNext => 'Случайный следующий пресет';
 
   @override
-  String get settingsPmRandomNextSubtitle => 'Выкл.: presets идут по порядку';
+  String get settingsPmRandomNextSubtitle => 'Выкл.: пресеты идут по порядку';
 
   @override
-  String get settingsPmLockPreset => 'Зафиксировать preset';
+  String get settingsPmLockPreset => 'Зафиксировать пресет';
 
   @override
   String get settingsPmLockPresetSubtitle => 'Без автоматической смены';
 
   @override
-  String get settingsPmPresetDuration => 'Время между presets';
+  String get settingsPmPresetDuration => 'Время между пресетами';
 
   @override
   String get settingsPmTransitions => 'Переходы';
@@ -3853,7 +3853,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsPmBlend => 'Переход с плавным наложением';
 
   @override
-  String get settingsPmBlendSubtitle => 'Выкл.: мгновенная смена preset';
+  String get settingsPmBlendSubtitle => 'Выкл.: мгновенная смена пресета';
 
   @override
   String get settingsPmTransitionStyle => 'Стиль перехода';
@@ -3873,7 +3873,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Показывать название пресета при смене';
 
   @override
-  String get settingsPmHardcutSubtitle => 'Смена preset в такт битам';
+  String get settingsPmHardcutSubtitle => 'Смена пресета в такт битам';
 
   @override
   String get settingsPmHardcutTime => 'Hardcut: минимальное время';
@@ -4404,7 +4404,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get onboardingPlayerBody =>
-      'Смахивайте для смены трека и открывайте визуализации: осциллограф, каналы, бегущие ноты, трекерную сетку. Многотрековые файлы показывают свои подтреки, и каждый голос отключается отдельно.';
+      'Смахивайте для смены трека и открывайте визуализации: осциллограф, каналы, бегущие ноты, трекерную сетку. Многотрековые файлы показывают свои субтреки, и каждый голос отключается отдельно.';
 
   @override
   String get onboardingReplayTitle => 'Знакомство';
@@ -5499,40 +5499,24 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нет недавних прослушиваний для запуска';
 
   @override
-  String get releaseNotesV13Compare =>
-      'Блайнд-тест один на один: сравнивайте свою статистику с другим игроком из рейтинга — графики по дням (очки, верные ответы, сумма), по сериям, типам вопросов и платформам. В разделе «Аккаунт» выберите, могут ли другие сравнивать себя с вами.';
+  String get releaseNotesV14Archives =>
+      'Архивы: в связанной папке ZIP, 7z или RAR (включая непрерывный RAR) открывается как папка, а одиночный .gz или .xz воспроизводится напрямую. Архивы распаковываются только когда до них доходит очередь и сами возвращаются после очистки кэша.';
 
   @override
-  String get releaseNotesV13Remix =>
-      'Ремиксы: OC ReMix, AmigaRemix и RKO указывают автора оригинала, ведут к оригинальному саундтреку и воспроизводят исходную мелодию; у альбомов OC ReMix есть своя карточка (участники, ссылки).';
+  String get releaseNotesV14Covers =>
+      'Страница исполнителя: показывать всё, только его собственные треки или только каверы других авторов; автор оригинала, указанный в строке «По мотивам музыки», ведёт на свою страницу.';
 
   @override
-  String get releaseNotesV13Sid =>
-      'SID: каверы из STIL указывают автора оригинала — для каждой подпесни отдельно.';
+  String get releaseNotesV14Radio =>
+      'Радио работает везде одинаково — папки, чарты, результаты поиска, списки: несколько треков наперёд, пополняемых по ходу прослушивания, одна случайная запись на файл или альбом, с учётом минимальной длительности субтреков.';
 
   @override
-  String get releaseNotesV13Live =>
-      'В эфире: обновляется каждые 20 секунд и сразу при смене вашего трека, а отдельная настройка показывает и ваши собственные прослушивания.';
+  String get releaseNotesV14Fixes =>
+      'Исправлено: модули с The Mod Archive после смены его адреса, сброс настройки фильтра SID на каждом треке, SPC в бесконечном цикле, останавливавшиеся на длительности из тега; европейский португальский и единая терминология в нескольких языках.';
 
   @override
-  String get releaseNotesV13Playlists =>
-      'Синхронизируемые плейлисты: если два устройства одновременно меняют один плейлист, изменения объединяются, а не перезаписываются, без дубликатов.';
-
-  @override
-  String get releaseNotesV13Search =>
-      'Поиск: группы и работы учитывают фильтр коллекции; статистика засчитывает каждого исполнителя общего авторства.';
-
-  @override
-  String get releaseNotesV13Desktop =>
-      'Компьютер: компактные строки очереди и сведения о треке в мини-плеере.';
-
-  @override
-  String get releaseNotesV13ProjectM =>
-      'projectM: настройка, чтобы не показывать название пресета при каждой смене.';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      'Исправлено: ноты MIDI, обрывавшиеся сразу после удара, некоторые беззвучные файлы GBS, модули FM (OPL), занимавшие ядро процессора, интерфейс, сдвинутый на пол-окна в Linux с NVIDIA, строки плейлистов под мини-плеером, «Открыть альбом» из меню строки.';
+  String get releaseNotesV14Platforms =>
+      'Android: более осторожный аудиовыход для устройств, где звук потрескивал. Linux: чёрные переходы projectM и фон плеера плоскими полосами на некоторых GPU (Steam Deck).';
 
   @override
   String get settingsRenderBackend => 'Движок отрисовки';
@@ -6555,4 +6539,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => 'Положите свою музыку в папку My Music';
+
+  @override
+  String get artistNoCovers => 'Без каверов';
+
+  @override
+  String get artistCovers => 'Каверы';
+
+  @override
+  String get artistCoversOnly => 'Только каверы';
 }

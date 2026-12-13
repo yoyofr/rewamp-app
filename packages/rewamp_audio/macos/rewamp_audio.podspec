@@ -1223,8 +1223,8 @@ Pod::Spec.new do |s|
 
   # --- NoiseTracker GS 1.x: Apple IIGS « FTA MODULEFILE » ------------------------
   # Enabled by default; opt out with REWAMP_WITH_NTGS=0. Our own player, written
-  # from the disassembly of the original program (docs/re/noisetracker_gs/
-  # NTGS_SPEC.md) — one C file, no library, no search path.
+  # from the disassembly of the original program — one C file, no library, no
+  # search path.
   if ENV['REWAMP_WITH_NTGS'] != '0'
     preprocessor << 'REWAMP_WITH_NTGS=1'
 

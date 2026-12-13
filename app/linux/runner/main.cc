@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
   // Le back-end reste donc celui que GTK choisit. « Toujours au premier plan »
   // sous Wayland ne peut pas être DEMANDÉ par l'app; le compositeur le propose
   // dans son menu de fenêtre (Alt+Espace sous GNOME), que l'app peut OUVRIR
-  // par `xdg_toplevel.show_window_menu`. Voir docs/FLATPAK.md §5.
+  // par `xdg_toplevel.show_window_menu`.
   g_autoptr(MyApplication) app = my_application_new();
   return g_application_run(G_APPLICATION(app), argc, argv);
 }

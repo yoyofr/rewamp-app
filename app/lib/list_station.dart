@@ -75,21 +75,143 @@ class RandomStation {
   }
 }
 
+/// Taille d'un lot d'une station sur une liste EN MÉMOIRE ([DeckStation]):
+/// la fenêtre de la file (3 devant + la piste en cours). Petit exprès: chaque
+/// entité tirée peut coûter une requête au serveur pour se déplier.
+const int kDeckBatch = 4;
+
+/// Une station sur une liste FINIE déjà à l'écran (palmarès, onglet d'une
+/// recherche, liste d'artistes, de productions, dossier local…), là où la
+/// portée n'a pas de tri `random` côté serveur.
+///
+/// Ces boutons 📻 mélangeaient la liste et la jouaient comme un album: toute
+/// la liste dans la file, et la radio s'arrêtait au bout (retour auteur du
+/// 2026-12-12, depuis le navigateur de fichiers locaux). Ici chaque lot ne
+/// rend que [batch] entrées; AppShell les sert à la même fenêtre glissante
+/// que les autres stations.
+///
+/// Chaque [entities] se déplie par [fetch] (une piste se rend elle-même, un
+/// album ses pistes), UNE fois, mémorisé. Un tour = chaque entité une fois,
+/// dans un ordre neuf; chaque entité distribue SES entrées dans un ordre
+/// mélangé, sans répétition avant d'avoir tout donné. Une seule entité
+/// (l'album d'un artiste) = toutes ses pistes dans le désordre, en boucle.
+/// Une entité qui ne rend rien (ou lève) est écartée pour de bon; toutes
+/// écartées ⇒ lot vide, la station s'arrête.
+class DeckStation<T, R> {
+  final List<T> entities;
+  final Future<List<R>> Function(T) fetch;
+  final int batch;
+  final Random _rand;
+  final Map<int, List<R>> _rows = {};
+  final Map<int, List<R>> _decks = {};
+  final Set<int> _dead = {};
+  List<int> _order = [];
+
+  DeckStation(this.entities, this.fetch,
+      {this.batch = kDeckBatch, Random? rand})
+      : _rand = rand ?? Random();
+
+  Future<List<R>> next() async {
+    final out = <R>[];
+    // Borné: une liste dont les entités meurent une à une ne tourne pas sans
+    // fin.
+    var guard = batch + entities.length;
+    while (out.length < batch && guard-- > 0) {
+      if (_dead.length >= entities.length) break;
+      if (_order.isEmpty) {
+        _order = [
+          for (var i = 0; i < entities.length; i++)
+            if (!_dead.contains(i)) i,
+        ]..shuffle(_rand);
+      }
+      final i = _order.removeLast();
+      var rows = _rows[i];
+      if (rows == null) {
+        try {
+          rows = await fetch(entities[i]);
+        } catch (_) {
+          rows = const [];
+        }
+        _rows[i] = rows;
+      }
+      if (rows.isEmpty) {
+        _dead.add(i);
+        continue;
+      }
+      var deck = _decks[i];
+      if (deck == null || deck.isEmpty) {
+        deck = _decks[i] = List.of(rows)..shuffle(_rand);
+      }
+      out.add(deck.removeLast());
+    }
+    return out;
+  }
+}
+
 /// Le geste 📻 complet: premier lot, puis la station prend la file. Rend
 /// faux si la portée est vide (rien n'a été lancé).
 Future<bool> startRandomStation(
   BuildContext context,
   StationPage page, {
   OnPlayAlbum? fallback,
+}) =>
+    startStation(context, RandomStation(page).next, fallback: fallback);
+
+/// 📻 sur une liste en mémoire: voir [DeckStation].
+Future<bool> startDeckStation<T>(
+  BuildContext context,
+  List<T> entities,
+  Future<List<SearchResult>> Function(T) fetch, {
+  OnPlayAlbum? fallback,
+}) =>
+    startStation(context, DeckStation<T, SearchResult>(entities, fetch).next,
+        fallback: fallback);
+
+/// 📻 sur des LIGNES déjà prêtes (pistes, albums conteneurs): chacune est sa
+/// propre entité.
+Future<bool> startRowsStation(
+  BuildContext context,
+  List<SearchResult> rows, {
+  OnPlayAlbum? fallback,
+}) =>
+    startDeckStation<SearchResult>(context, rows, (r) async => [r],
+        fallback: fallback);
+
+/// Premier lot de [next], puis la station prend la file.
+Future<bool> startStation(
+  BuildContext context,
+  StationNext next, {
+  OnPlayAlbum? fallback,
 }) async {
-  final station = RandomStation(page);
-  final first = await station.next();
+  final first = await next();
   if (first.isEmpty || !context.mounted) return false;
   final start = globalOnStartStation;
   if (start != null) {
-    await start(context, first, station.next);
+    await start(context, first, next);
   } else {
     await fallback?.call(context, first);
   }
   return true;
+}
+
+/// L'entrée qu'une RADIO retient d'un fichier à sous-chansons ou d'un album
+/// déplié: UNE, tirée au hasard — une radio enchaîne des morceaux, pas les
+/// quarante entrées d'un même fichier. Même règle sur le web (`_one`).
+///
+/// Une entrée plus courte que [minMs] (seuil des sous-chansons trop courtes,
+/// 0 = désactivé) n'est tirée que si rien d'autre ne reste; une durée
+/// inconnue passe. [entries] ne doit pas être vide. Pur.
+T pickRadioEntry<T>(
+  List<T> entries, {
+  required int? Function(T) durationMs,
+  int minMs = 0,
+  Random? random,
+}) {
+  if (entries.length == 1) return entries.first;
+  final long = [
+    for (final e in entries)
+      if (durationMs(e) == null || durationMs(e)! >= minMs) e,
+  ];
+  final pool = long.isEmpty ? entries : long;
+  return pool[(random ?? Random()).nextInt(pool.length)];
 }

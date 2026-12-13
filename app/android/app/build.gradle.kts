@@ -66,11 +66,16 @@ android {
     // ⚠️ La liste ci-dessous et les abiFilters du plugin doivent concorder.
     //
     // Surchargeable, p.ex. un APK de distribution directe en arm64 seul:
-    //   flutter build apk --release -Prewamp.excludeAbis=armeabi-v7a,x86,x86_64
+    //   REWAMP_EXCLUDE_ABIS=armeabi-v7a,x86,x86_64 flutter build apk --release
+    // ⚠️ Par l'ENVIRONNEMENT: Flutter 3.50 ne transmet plus `-P` à Gradle — le
+    // drapeau était ignoré sans erreur et les trois APK « par ABI » sortaient
+    // identiques, universels (2026-12-05). La propriété Gradle reste lue pour
+    // un appel direct de `gradlew`.
     packaging {
         jniLibs {
-            excludes += (project.findProperty("rewamp.excludeAbis") as String?
-                ?: "x86").split(",").map { "lib/$it/**" }
+            excludes += (System.getenv("REWAMP_EXCLUDE_ABIS")?.takeIf { it.isNotBlank() }
+                ?: project.findProperty("rewamp.excludeAbis") as String?
+                ?: "x86").split(",").map { "lib/${it.trim()}/**" }
         }
     }
 

@@ -28,6 +28,7 @@ import 'l10n.dart';
 import 'library_toolbar.dart' show ListFilterField, kListFilterThreshold,
     matchesFilterQuery;
 import 'radio_surprise_buttons.dart';
+import 'list_station.dart' show startDeckStation;
 import 'rewamp_db.dart';
 import 'scrolling_text.dart';
 import 'search_screen.dart' show playAlbumFromList;
@@ -589,8 +590,18 @@ class _ChartResultsScreenState extends State<ChartResultsScreen> {
               albums.isEmpty ? null : () => _playAlbumsChained(albums),
           onRadio: albums.isEmpty
               ? null
-              : () =>
-                  _playAlbumsChained(List.of(albums)..shuffle(Random())),
+              : () => startDeckStation<PopularAlbum>(
+                    context,
+                    albums,
+                    (a) => RewampDb.browse(
+                      albumName: a.name,
+                      collection: a.collection,
+                      platform: a.platform,
+                      sortBy: 'position',
+                      limit: 500,
+                    ),
+                    fallback: widget.onPlayAlbum ?? globalOnPlayAlbum,
+                  ),
           onSurprise: albums.isEmpty ? null : () => _surpriseAlbum(albums),
         ),
       ]),
@@ -598,8 +609,9 @@ class _ChartResultsScreenState extends State<ChartResultsScreen> {
   }
 
   /// Compteur + « Tout lire » / Radio / Surprise — la même rangée que les
-  /// autres écrans de résultats (onglet Local, recherche). Radio = la MÊME
-  /// liste mélangée (un palmarès n'est pas une station serveur), surprise =
+  /// autres écrans de résultats (onglet Local, recherche). Radio = une station
+  /// sur la liste (startDeckStation: un palmarès n'a pas de tri `random`
+  /// côté serveur), surprise =
   /// un morceau au hasard.
   Widget _actionsRow(BuildContext context) {
     final l10n = context.l10n;
@@ -620,7 +632,20 @@ class _ChartResultsScreenState extends State<ChartResultsScreen> {
           onPlayAll: all.isEmpty ? null : () => _playSongRowsChained(all),
           onRadio: all.isEmpty
               ? null
-              : () => _playSongRowsChained(List.of(all)..shuffle(Random())),
+              : () => startDeckStation<SearchResult>(
+                    context,
+                    all,
+                    (r) async => r.isAlbumRow
+                        ? await RewampDb.browse(
+                            albumName: _albumNameOf(r),
+                            collection: r.collection,
+                            platform: r.platform,
+                            sortBy: 'position',
+                            limit: 500,
+                          )
+                        : [r],
+                    fallback: widget.onPlayAlbum ?? globalOnPlayAlbum,
+                  ),
           onSurprise: all.isEmpty ? null : () => _surpriseSongRow(all),
         ),
       ]),

@@ -1,7 +1,7 @@
 ﻿# Vérifie un dossier de build Windows (runner\Release ou runner\Debug) AVANT de
 # le distribuer: ce qui a ATTERRI, pas ce que la recette promettait.
 #
-# Deux pièges qu'une build verte ne montre pas (docs/BUILD_WINDOWS.md §5.7):
+# Deux pièges qu'une build verte ne montre pas:
 #   * une DLL CONSTRUITE mais jamais copiée à côté de rewamp.exe — l'app meurt
 #     au démarrage sur un DynamicLibrary.open introuvable;
 #   * une dépendance tirée en douce (une DLL de vcpkg, un runtime DEBUG) qui

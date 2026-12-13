@@ -59,7 +59,7 @@ void main() {
   testWidgets('un fichier multi-sous-chansons offre « Voir les subsongs »',
       (t) async {
     await open(t, result: row(subsongs: 21));
-    expect(find.text('Voir les subsongs'), findsOneWidget);
+    expect(find.text('Voir les sous-chansons'), findsOneWidget);
   });
 
   testWidgets('une ligne ÉPINGLÉE par le serveur l\'offre quand même',
@@ -73,7 +73,7 @@ void main() {
     // Ce qui reste interdit est de DÉPLIER une ligne résolue pour la jouer,
     // et cet interdit vit dans `_subsongEntries`, pas ici.
     await open(t, result: row(subsongs: 21, resolved: true));
-    expect(find.text('Voir les subsongs'), findsOneWidget);
+    expect(find.text('Voir les sous-chansons'), findsOneWidget);
   });
 
   testWidgets('un RANG de tracklist (`uuid#i`) ne l\'offre pas', (t) async {
@@ -81,12 +81,12 @@ void main() {
     // rang, donc on ne peut pas en dériver le conteneur sans couper l'id — et
     // `expandContainerAlbum` a déjà fait ce travail.
     await open(t, result: row(subsongs: 21, songId: 'u1#3'));
-    expect(find.text('Voir les subsongs'), findsNothing);
+    expect(find.text('Voir les sous-chansons'), findsNothing);
   });
 
   testWidgets('une piste simple ne l\'offre pas', (t) async {
     await open(t, result: row(subsongs: 1));
-    expect(find.text('Voir les subsongs'), findsNothing);
+    expect(find.text('Voir les sous-chansons'), findsNothing);
   });
 
   testWidgets('une ligne qui nomme un album offre « Voir l\'album »',
@@ -98,7 +98,7 @@ void main() {
   testWidgets('sans ligne, la feuille garde ses trois choix de lecture',
       (t) async {
     await open(t);
-    expect(find.text('Voir les subsongs'), findsNothing);
+    expect(find.text('Voir les sous-chansons'), findsNothing);
     expect(find.text('Voir l\'album'), findsNothing);
     expect(find.text('Lire maintenant'), findsOneWidget);
   });
@@ -107,7 +107,7 @@ void main() {
     globalOnOpenSubsongs = null;
     globalOnNavigateAlbum = null;
     await open(t, result: row(album: 'Commando', subsongs: 21));
-    expect(find.text('Voir les subsongs'), findsNothing);
+    expect(find.text('Voir les sous-chansons'), findsNothing);
     expect(find.text('Voir l\'album'), findsNothing);
   });
 

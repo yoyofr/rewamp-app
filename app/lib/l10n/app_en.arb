@@ -3377,41 +3377,25 @@
   "sleepTimerOff": "Turn off",
   "sleepTimerEnded": "Sleep timer ended — playback paused",
   "sleepTimerNothingToPlay": "No recent listens to start from",
-  "releaseNotesV13Compare": "Blind test head to head: compare your statistics with another player from the leaderboard — day-by-day curves (points, correct answers, running total), by series, question type and platform. In Account, choose whether others can compare with you.",
-  "@releaseNotesV13Compare": {
-    "description": "Release note: compare blind test statistics with another player"
+  "releaseNotesV14Archives": "Archives: in a linked folder, a ZIP, 7z or RAR (solid RAR included) opens like a folder, and a lone .gz or .xz plays directly. Archives unpack only when their turn comes, and come back on their own after the cache is cleared.",
+  "@releaseNotesV14Archives": {
+    "description": "Release note: archives in a linked folder open like folders (solid RAR, lone .gz/.xz), unpack lazily"
   },
-  "releaseNotesV13Remix": "Remixes: OC ReMix, AmigaRemix and RKO credit the original composer, lead to the original soundtrack and play the original tune; OC ReMix albums get their own record (credits, references).",
-  "@releaseNotesV13Remix": {
-    "description": "Release note: OC ReMix / AmigaRemix / RKO original composer, soundtrack and tune"
+  "releaseNotesV14Covers": "Artist page: show every track, only the artist's own, or only covers by others; the original composer credited “after” is a link to their page.",
+  "@releaseNotesV14Covers": {
+    "description": "Release note: artist page covers filter (all / own / covers only), \"after\" composer is a link"
   },
-  "releaseNotesV13Sid": "SID: covers listed in STIL credit the original composer, subsong by subsong.",
-  "@releaseNotesV13Sid": {
-    "description": "Release note: SID covers listed in STIL credit the original composer per subsong"
+  "releaseNotesV14Radio": "Radio works the same everywhere — folders, charts, search results, lists: a few tracks ahead, refilled as it plays, one random entry per file or album, respecting the minimum subsong length.",
+  "@releaseNotesV14Radio": {
+    "description": "Release note: radio is a rolling station everywhere, one random entry per file or album"
   },
-  "releaseNotesV13Live": "Live: refreshed every 20 seconds and as soon as your track changes, with an option to see your own plays.",
-  "@releaseNotesV13Live": {
-    "description": "Release note: Live feed refreshed every 20 s, option to see your own plays"
+  "releaseNotesV14Fixes": "Fixed: modules from The Mod Archive after its address change, the SID filter setting reset on every track, SPC files in infinite loop stopping at their tag length; European Portuguese and consistent terms in several languages.",
+  "@releaseNotesV14Fixes": {
+    "description": "Release note: list of fixes (The Mod Archive, SID filter, SPC loop, translations)"
   },
-  "releaseNotesV13Playlists": "Synced playlists: when two devices change the same playlist at once, the changes are merged instead of overwritten, without duplicates.",
-  "@releaseNotesV13Playlists": {
-    "description": "Release note: synced playlists merged across devices"
-  },
-  "releaseNotesV13Search": "Search: groups and productions follow the collection filter; statistics count every artist of a shared credit.",
-  "@releaseNotesV13Search": {
-    "description": "Release note: search follows the collection filter; stats per artist of a credit"
-  },
-  "releaseNotesV13Desktop": "Desktop: compact queue rows and track details in the mini player.",
-  "@releaseNotesV13Desktop": {
-    "description": "Release note: desktop queue rows and mini player details"
-  },
-  "releaseNotesV13ProjectM": "projectM: a setting to stop showing the preset name on every change.",
-  "@releaseNotesV13ProjectM": {
-    "description": "Release note: projectM setting to hide the preset name on change"
-  },
-  "releaseNotesV13Fixes": "Fixed: MIDI notes cut right after being struck, some silent GBS files, FM (OPL) modules keeping a processor core busy, the interface shifted by half a window on Linux with NVIDIA, playlist rows hidden under the mini player, “View album” from a row's menu.",
-  "@releaseNotesV13Fixes": {
-    "description": "Release note: list of fixes"
+  "releaseNotesV14Platforms": "Android: a more cautious audio output for devices that crackled. Linux: black projectM transitions and a player background in flat bands on some GPUs (Steam Deck).",
+  "@releaseNotesV14Platforms": {
+    "description": "Release note: Android audio output and Linux GPU rendering fixes"
   },
   "settingsRenderBackend": "Rendering engine",
   "@settingsRenderBackend": {
@@ -4100,5 +4084,17 @@
   "iosDocumentsHint": "Put your music in the My Music folder",
   "@iosDocumentsHint": {
     "description": "Name (and text) of the file Rewamp puts in its iOS Documents folder so the folder shows in the Files app. 'My Music' is the folder's name and stays in English. No / or : characters."
+  },
+  "artistNoCovers": "Without covers",
+  "@artistNoCovers": {
+    "description": "Artist screen filter chip: keep only the songs and albums this artist authored, hiding remixes and covers made by other people that merely credit them as the original composer."
+  },
+  "artistCovers": "Covers",
+  "@artistCovers": {
+    "description": "Artist screen: label of the three-way filter on covers (all / without covers / covers only). A cover here is a remix or cover of the artist's tune made by someone else."
+  },
+  "artistCoversOnly": "Covers only",
+  "@artistCoversOnly": {
+    "description": "Option of the artistCovers filter: show only the remixes and covers made by other people."
   }
 }

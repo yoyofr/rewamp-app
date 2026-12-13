@@ -601,7 +601,7 @@ const List<BundledComponent> kComponents = [
   // ROMs Roland, FluidLite les traduit avec cette table. Vendorée depuis la
   // v2.0.0 de ScummVM et PAS depuis son master: les valeurs sont identiques,
   // mais la v2.0.0 est GPL-2.0-or-later là où master est passé en GPL-3 —
-  // autant ne pas ajouter un composant GPL-3 de plus (voir LICENSING.md).
+  // autant ne pas ajouter un composant GPL-3 de plus.
   BundledComponent('ScummVM (table MT-32 → General MIDI)', 'GPL-2.0-or-later',
       url: 'https://github.com/scummvm/scummvm',
       author: 'ScummVM team'),

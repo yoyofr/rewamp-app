@@ -37,7 +37,7 @@ import 'artwork_viewer.dart' show artworkKeyIsRealCover, showFullscreenArtwork;
 import 'album_detail_screen.dart';
 import 'local_db.dart';
 import 'local_roots.dart' show LocalRoots, LinkedEntry;
-import 'local_open.dart' show globalOpenLocalPaths;
+import 'local_open.dart' show globalOpenLocalPaths, globalOpenLocalRadio;
 import 'library_button.dart';
 import 'local_library_screen.dart';
 import 'list_station.dart';
@@ -3133,7 +3133,9 @@ class _SearchScreenState extends State<SearchScreen>
         }
         return (
           playAll: () => play(rows),
-          radio: () => play(List.of(rows)..shuffle(Random())),
+          // Une station comme partout: quelques entrées, complétées en
+          // avançant (les chemins sont mis en scène un à un).
+          radio: () => globalOpenLocalRadio?.call(rows),
           surprise: () => play([rows[Random().nextInt(rows.length)]]),
         );
     }
@@ -3913,6 +3915,10 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
   // loaded so far still feed the same sets as a fallback when that call is
   // unavailable (offline, or an artist known only by name).
   String? _fCollection, _fFormat, _fPlatform;
+  // Reprises: null = tout, true = sans les reprises (seulement ce dont
+  // l'artiste est l'auteur), false = les reprises seulement. Filtré au
+  // serveur (p_artist_authored), morceaux, albums et radio compris.
+  bool? _fAuthored;
   // Podium (compétitions demoscene): albums filtrés côté client par rang
   // (get_artist_albums rend la liste complète); morceaux par
   // browse_music(p_podium) — tant que le serveur ne connaît pas le paramètre,
@@ -4082,6 +4088,7 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
         widget.artistName,
         artistId:   widget.artistId,
         collection: widget.collection,
+        authored:   _fAuthored,
       );
       if (!mounted) return;
       setState(() {
@@ -4159,6 +4166,7 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
       return RewampDb.browse(
         artistName:   widget.artistName,
         artistId:     widget.artistId,
+        artistAuthored: _fAuthored,
         collection:   _fCollection ?? widget.collection,
         formatFilter: _fFormat,
         platform:     _fPlatform,
@@ -4173,6 +4181,7 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
       fuzzy:        fuzzy,
       artistName:   widget.artistId == null ? widget.artistName : null,
       artistId:     widget.artistId,
+      artistAuthored: _fAuthored,
       collection:   _fCollection ?? widget.collection,
       formatFilter: _fFormat,
       platform:     _fPlatform,
@@ -4242,6 +4251,7 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
         _fFormat != null ||
         _fPlatform != null ||
         _fPodium != null ||
+        _fAuthored != null ||
         _query.isNotEmpty;
     final songN = (!scoped && (_details?.songCount ?? 0) > 0)
         ? _details!.songCount
@@ -4722,6 +4732,7 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
       RewampDb.browse(
         artistName:   widget.artistName,
         artistId:     widget.artistId,
+        artistAuthored: _fAuthored,
         collection:   _fCollection ?? widget.collection,
         formatFilter: _fFormat,
         platform:     _fPlatform,
@@ -4739,12 +4750,14 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
     final collection = _fCollection ?? widget.collection;
     final format = _fFormat, platform = _fPlatform;
     final podium = _podiumOnServer;
+    final authored = _fAuthored;
     try {
       await startRandomStation(
         context,
         (seed, offset, limit) => RewampDb.browse(
           artistName: artistName,
           artistId: artistId,
+          artistAuthored: authored,
           collection: collection,
           formatFilter: format,
           platform: platform,
@@ -4796,6 +4809,14 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
     final podCounts     = _tabs.index == 1 ? albumPodiums : _podiumSongCounts;
     final canPodium     = _fPodium != null ||
         podiumTotal(_podiumSongCounts) > 0 || podiumTotal(albumPodiums) > 0;
+    // Proposé seulement s'il y a quelque chose à filtrer: l'artiste a des
+    // reprises faites par d'autres (ou le filtre est posé, pour l'enlever).
+    final canAuthored =
+        _fAuthored != null || (_details?.coverSongCount ?? 0) > 0;
+    final authoredLabels = {
+      true: l10n.artistNoCovers,
+      false: l10n.artistCoversOnly,
+    };
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 0),
@@ -4805,8 +4826,22 @@ class _ArtistResultsScreenState extends State<ArtistResultsScreen>
                 _notifier.value.isEmpty ? null : _playAllArtistSongs,
             onRadio: _startArtistRadio,
             onSurprise: _surpriseArtist),
-        if (canCollection || canFormat || canPlatform || canPodium)
+        if (canCollection || canFormat || canPlatform || canPodium || canAuthored)
           const SizedBox(width: 12),
+        if (canAuthored)
+          _facetChip(
+            label: l10n.artistCovers,
+            value: authoredLabels[_fAuthored],
+            options: authoredLabels.values.toList(),
+            onPick: (v) {
+              _fAuthored = v == null
+                  ? null
+                  : v == authoredLabels[true];
+              // Les albums viennent du serveur déjà filtrés: relus.
+              setState(() => _albumsLoading = true);
+              _loadAlbums();
+            },
+          ),
         if (canCollection)
           _facetChip(
             label: l10n.filterCollection,

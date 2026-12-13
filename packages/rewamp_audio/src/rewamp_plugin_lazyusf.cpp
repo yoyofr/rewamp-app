@@ -1,8 +1,7 @@
 /* libLazyusf plugin — Nintendo 64 .usf/.miniusf via a real 68k^H^H R4300
  * interpreter + RSP audio-ucode emulation (Mupen64plus-derived, "lazyusf"
  * fork by Near). Vendored from Modizer's libs/libLazyusf (third_party/lazyusf,
- * curated ~52-file interpreter-only set — no dynarec, see the Makefile note
- * reproduced in third_party/lazyusf/README.md). Per-voice scope + notes +
+ * curated ~52-file interpreter-only set — no dynarec). Per-voice scope + notes +
  * mute already live in the vendored cores (grep YOYOFR in rsp_hle/alist.c,
  * rsp_hle/musyx.c, usf/usf.c, ai/ai_controller.c): alist.c's resample path
  * tracks up to 32 dynamically-assigned voices by their RDRAM sample address

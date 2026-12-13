@@ -716,81 +716,88 @@ class _MiniWindowPlayerState extends State<MiniWindowPlayer> {
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // ⚠️ Boutons TOUJOURS présents et CLEFÉS, `onPressed` nul quand
-          // l'action est indisponible — même règle que le mini-lecteur de la
-          // coquille: un enfant conditionnel décale la Row, et un appui en
-          // cours se réapparie PAR POSITION sur le voisin.
-          ShuffleButton(
-            key: const ValueKey('mw-shuffle'),
-            enabled: c.shuffleEnabled,
-            onToggle: c.toggleShuffle,
-            iconSize: 15,
-          ),
-          IconButton(
-            key: const ValueKey('mw-prev'),
-            iconSize: 22,
-            icon: const Icon(Icons.fast_rewind),
-            onPressed: c.canGoPrev ? c.goPrev : null,
-          ),
-          IconButton(
-            key: const ValueKey('mw-play'),
-            iconSize: 30,
-            icon: LoadingRing(
-              loading: c.loadingTrack,
-              size: 30,
-              child: Icon(c.isPlaying ? Icons.pause : Icons.play_arrow),
+      // Six boutons d'au moins 36 px (216) ne tiennent pas dans la largeur
+      // minimale de la fenêtre (212 mesurés): la rangée garde sa taille
+      // naturelle et se RÉDUIT seulement quand la place manque, au lieu de
+      // déborder (bande jaune et noire, boutons de droite coupés).
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // ⚠️ Boutons TOUJOURS présents et CLEFÉS, `onPressed` nul quand
+            // l'action est indisponible — même règle que le mini-lecteur de la
+            // coquille: un enfant conditionnel décale la Row, et un appui en
+            // cours se réapparie PAR POSITION sur le voisin.
+            ShuffleButton(
+              key: const ValueKey('mw-shuffle'),
+              enabled: c.shuffleEnabled,
+              onToggle: c.toggleShuffle,
+              iconSize: 15,
             ),
-            onPressed: c.hasFile
-                ? () {
-                    logTransport(c.isPlaying ? 'pause' : 'lecture',
-                        source: 'bouton fenêtre mini',
-                        detail: 'jouait=${c.isPlaying}');
-                    c.togglePlay();
-                  }
-                : null,
-          ),
-          IconButton(
-            key: const ValueKey('mw-next'),
-            iconSize: 22,
-            icon: const Icon(Icons.fast_forward),
-            onPressed: c.canGoNext
-                ? () {
-                    logTransport('suivant',
-                        source: 'bouton fenêtre mini',
-                        detail: 'jouait=${c.isPlaying}');
-                    c.goNext();
-                  }
-                : null,
-          ),
-          LoopButton(
-            key: const ValueKey('mw-loop'),
-            mode: c.loopMode,
-            onCycle: c.cycleLoopMode,
-            iconSize: 15,
-          ),
-          // Le bouton de file du lecteur, dans la continuité du transport:
-          // ouvre la file à DROITE, la fenêtre s'élargit d'autant.
-          if (widget.queuePanel != null)
             IconButton(
-              key: const ValueKey('mw-queue'),
-              iconSize: 18,
-              tooltip: MiniWindow.instance.queueOpen
-                  ? context.l10n.playerHideQueue
-                  : context.l10n.playerShowQueue,
-              icon: Icon(
-                MiniWindow.instance.queueOpen
-                    ? Icons.queue_music
-                    : Icons.queue_music_outlined,
-                color: MiniWindow.instance.queueOpen
-                    ? Theme.of(context).colorScheme.primary
-                    : null,
-              ),
-              onPressed: _toggleQueue,
+              key: const ValueKey('mw-prev'),
+              iconSize: 22,
+              icon: const Icon(Icons.fast_rewind),
+              onPressed: c.canGoPrev ? c.goPrev : null,
             ),
-        ],
+            IconButton(
+              key: const ValueKey('mw-play'),
+              iconSize: 30,
+              icon: LoadingRing(
+                loading: c.loadingTrack,
+                size: 30,
+                child: Icon(c.isPlaying ? Icons.pause : Icons.play_arrow),
+              ),
+              onPressed: c.hasFile
+                  ? () {
+                      logTransport(c.isPlaying ? 'pause' : 'lecture',
+                          source: 'bouton fenêtre mini',
+                          detail: 'jouait=${c.isPlaying}');
+                      c.togglePlay();
+                    }
+                  : null,
+            ),
+            IconButton(
+              key: const ValueKey('mw-next'),
+              iconSize: 22,
+              icon: const Icon(Icons.fast_forward),
+              onPressed: c.canGoNext
+                  ? () {
+                      logTransport('suivant',
+                          source: 'bouton fenêtre mini',
+                          detail: 'jouait=${c.isPlaying}');
+                      c.goNext();
+                    }
+                  : null,
+            ),
+            LoopButton(
+              key: const ValueKey('mw-loop'),
+              mode: c.loopMode,
+              onCycle: c.cycleLoopMode,
+              iconSize: 15,
+            ),
+            // Le bouton de file du lecteur, dans la continuité du transport:
+            // ouvre la file à DROITE, la fenêtre s'élargit d'autant.
+            if (widget.queuePanel != null)
+              IconButton(
+                key: const ValueKey('mw-queue'),
+                iconSize: 18,
+                tooltip: MiniWindow.instance.queueOpen
+                    ? context.l10n.playerHideQueue
+                    : context.l10n.playerShowQueue,
+                icon: Icon(
+                  MiniWindow.instance.queueOpen
+                      ? Icons.queue_music
+                      : Icons.queue_music_outlined,
+                  color: MiniWindow.instance.queueOpen
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
+                ),
+                onPressed: _toggleQueue,
+              ),
+          ],
+        ),
       ),
     );
   }

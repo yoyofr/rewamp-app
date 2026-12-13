@@ -155,7 +155,7 @@ typedef struct {
 
 // TROIS tampons, pas deux: un lu par Flutter (front), un dont le travail GPU
 // est encore en vol (pending), un en cours de dessin (draw) — voir
-// rewamp_gl_flush et docs/VISUALIZERS.md.
+// rewamp_gl_flush.
 static VizBuffer        g_buf[3];
 static std::atomic<int> g_front{0};
 static int              g_draw    = 1;

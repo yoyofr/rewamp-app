@@ -642,7 +642,7 @@ REWAMP_EXPORT void rewamp_viz_uninit(void)
 }
 
 // ── Layout: 1 to 4 visualizers composed in the surface ──────────────────────
-// docs/viz_layout_plan.md. Zones are Modizer's:   7 4 8     0 full
+// Zones are Modizer's:                            7 4 8     0 full
 //                                                 1 0 2     1/2 left/right, 3/4 bottom/top
 //                                                 5 3 6     5-8 quarters
 // Modes are the plugin's (0 stereo, 1 voices, 2 notes, 3 projectM, 4 patterns,

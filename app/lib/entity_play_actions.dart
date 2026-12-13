@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 
 import 'rewamp_db.dart' show SearchResult, OnPlayAlbum;
+import 'list_station.dart' show startDeckStation;
 import 'track_options_sheet.dart' show globalOnPlayAlbum;
 
 /// « Tout lire » / Radio / Surprise sur une liste d'ENTITÉS (artistes, groupes,
@@ -54,9 +55,10 @@ Future<void> playEntitiesChained<T>(
   (onPlayAlbum ?? globalOnPlayAlbum)?.call(context, all.take(cap).toList());
 }
 
-/// Les trois rappels prêts à poser dans un `RadioSurpriseButtons`. Radio = la
-/// MÊME liste mélangée (ce n'est pas une station serveur), surprise = UNE
-/// entrée au hasard.
+/// Les trois rappels prêts à poser dans un `RadioSurpriseButtons`. Radio = une
+/// station sur ces entités (startDeckStation: quelques pistes dans la file,
+/// complétées en avançant, comme toute radio), surprise = UNE entrée au
+/// hasard.
 ({VoidCallback playAll, VoidCallback radio, VoidCallback surprise})
     entityPlayActions<T>(
   BuildContext context,
@@ -76,7 +78,8 @@ Future<void> playEntitiesChained<T>(
       );
   return (
     playAll: () => run(rows),
-    radio: () => run(List.of(rows)..shuffle(Random())),
+    radio: () => startDeckStation<T>(context, rows, fetch,
+        fallback: onPlayAlbum ?? globalOnPlayAlbum),
     surprise: () => run([rows[Random().nextInt(rows.length)]]),
   );
 }

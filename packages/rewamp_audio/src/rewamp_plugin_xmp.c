@@ -198,7 +198,7 @@ static RewampDecoder* xmp_plugin_open(const char* path, RewampAudioFormat* outFo
     if (numChannels > SOUND_MAXVOICES_BUFFER_FX) numChannels = SOUND_MAXVOICES_BUFFER_FX;
     dec->numChannels = numChannels;
 
-    // Voice capture must be armed BEFORE the first decode (PLUGINS.md §2.6).
+    // Voice capture must be armed BEFORE the first decode (buffers are NULL until reset).
     m_genNumVoicesChannels = numChannels;
     rewamp_channel_data_reset(numChannels);
     rewamp_channel_data_set_ring_write_size(SOUND_BUFFER_SIZE_SAMPLE * 4 * 2);

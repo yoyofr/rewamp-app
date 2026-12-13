@@ -43,6 +43,7 @@ struct RewampDecoder {
     double     songMs;         // temps du morceau rendu
     int        fadeArmed;      // une fin a été posée à l'ouverture
     double     fadeStartSongMs, fadeLenSongMs;
+    int        infinite;       // boucle infinie: plus de fin à annoncer
 };
 
 /* Pose la fin (début du fondu + durée) en temps de SORTIE d'après sa place
@@ -175,6 +176,17 @@ static RewampDecoder* gme_open_fn(const char* path, RewampAudioFormat* outFormat
         if (vn && vn[0]) rewamp_voice_set_name(i, vn);
     }
 
+    /* Boucle infinie: couper la limite AUTOMATIQUE de libgme, AVANT
+     * start_track. Spc_Emu::start_track_ pose de lui-même une fin à la
+     * longueur du tag ID666 (set_fade(length, 50 ms)) tant que cette option
+     * est active — elle l'est par défaut. Ne pas appeler gme_set_fade ne
+     * suffisait donc pas: le SPC s'arrêtait net à la durée du tag (un peu
+     * avant notre durée nominale, qui compte un fondu de 4 s), et la relance
+     * repartait du début au lieu de laisser la musique boucler. Mesuré sur
+     * « Game Select » de Dr. Mario: fin à 16 s avec la limite, lecture
+     * continue sans. Hors boucle infinie rien ne change: le fondu posé plus
+     * bas remplace cette limite. */
+    if (g_force_loop_mode == 2) gme_set_autoload_playback_limit(emu, 0);
     if (gme_start_track(emu, subsong)) { gme_delete(emu); return NULL; }
 
     int fadeArmed = 0;
@@ -292,6 +304,14 @@ static int gme_set_speed_fn(RewampDecoder* dec, double speed) {
 
 static uint64_t gme_length_fn(RewampDecoder* dec) {
     if (!dec || !dec->emu) return 0;
+    /* Boucle infinie: la piste n'a PLUS de fin. Tant que cette fonction
+     * rendait play+fade, la source gardait cette fin (trackLenRing) et, sous
+     * crossfade, armait dessus le fondu de fin de file: le son s'éteignait
+     * un peu avant la durée nominale, puis le silence faisait relancer le
+     * morceau depuis le début — au lieu de le laisser boucler (Dr. Mario
+     * .spc, 2026-12-07). La durée nominale, elle, est lue AVANT
+     * configure_loop (rewamp_nominal_duration_seconds). */
+    if (dec->infinite) return 0;
     gme_info_t* info = NULL;
     if (gme_track_info(dec->emu, &info, dec->subsong) || !info) return 0;
     int play_ms = info->play_length;
@@ -308,7 +328,13 @@ static uint64_t gme_length_fn(RewampDecoder* dec) {
  * cette fonction n'existe que pour annoncer le support natif (champ non-NULL,
  * même patron que vgmstream). */
 static void gme_configure_loop_fn(RewampDecoder* dec, int mode, int count) {
-    (void)dec; (void)mode; (void)count;
+    (void)count;
+    /* Seul effet: lever la fin annoncée (voir gme_length_fn). Le fondu, lui,
+     * a déjà été sauté à l'open quand le mode valait 2. ⚠️ Seulement si aucun
+     * fondu n'a été posé: un configure_loop(2) rejoué en vol sur une piste
+     * ouverte hors boucle garderait son fondu gme et n'aurait plus de fin
+     * annoncée. */
+    if (dec) dec->infinite = (mode == 2 && !dec->fadeArmed);
 }
 
 static void gme_close_fn(RewampDecoder* dec) {

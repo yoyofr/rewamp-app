@@ -62,8 +62,9 @@ String buildThirdPartyNotices() {
   out.writeln('test CHECKS the file without the variable, so a row added');
   out.writeln('without regenerating turns the suite red.)');
   out.writeln();
-  out.writeln('See [LICENSING.md](LICENSING.md) for how these licences combine,');
-  out.writeln('and for the two that constrain what may be redistributed.');
+  out.writeln('The combined Rewamp binary is GPL-3.0-or-later: GPL-3 is the');
+  out.writeln('strongest copyleft below (ZXTune, sc68, vio2sf/melonDS, libchpconv)');
+  out.writeln('and everything links into one process.');
   out.writeln();
 
   out.writeln('## Playback engines (${kEngines.length})');

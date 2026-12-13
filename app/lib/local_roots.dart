@@ -1,7 +1,7 @@
 // Dossiers LIÉS: les fichiers de l'utilisateur, lus là où ils sont.
 //
 // Une racine est un dossier que l'app a le droit de lire — rien n'y est
-// copié, rien n'y est écrit. Décisions (docs/local_roots_proposal.md):
+// copié, rien n'y est écrit. Décisions:
 //   * PARCOURU, pas indexé: aucune ligne `tracks` avant qu'un fichier ne
 //     joue; ce qui est en base reste l'historique, les ♥ et les playlists;
 //   * mais CHERCHABLE: une table des NOMS (`linked_entries`, chemin + nom +
@@ -36,6 +36,7 @@ import 'local_db.dart';
 import 'local_ops.dart';
 import 'portable_path.dart';
 import 'rewamp_db.dart' show RewampDb;
+import 'storage_roots.dart' show rewriteQueueFilePaths;
 
 enum LocalRootKind {
   /// Un chemin natif lu tel quel (Linux, Windows).
@@ -116,6 +117,114 @@ class LocalRoot {
           (j['addedAt'] as num?)?.toInt() ?? 0),
     );
   }
+}
+
+/// Un RACCOURCI vers un sous-dossier d'une racine liée: il s'affiche à côté
+/// des racines, mais n'en est pas une — ni parcours, ni table des noms, ni
+/// identité. Les fichiers qu'il montre restent ceux de SA racine, relatifs à
+/// elle: lier `Downloads` puis `Downloads/rips` ne donne pas deux identités
+/// au même fichier (deux ♥, deux résultats de recherche).
+class LocalShortcut {
+  final String rootId;
+  /// Relatif PORTABLE du dossier dans la racine, terminé par '/'.
+  final String relDir;
+  final String label;
+  const LocalShortcut(
+      {required this.rootId, required this.relDir, required this.label});
+
+  Map<String, dynamic> toJson() =>
+      {'root': rootId, 'rel': relDir, 'label': label};
+
+  static LocalShortcut? fromJson(Map<String, dynamic> j) {
+    final root = j['root'], rel = j['rel'], label = j['label'];
+    if (root is! String || rel is! String || rel.isEmpty) return null;
+    return LocalShortcut(
+        rootId: root,
+        relDir: rel.endsWith('/') ? rel : '$rel/',
+        label: label is String && label.isNotEmpty
+            ? label
+            : rel.split('/').lastWhere((s) => s.isNotEmpty, orElse: () => rel));
+  }
+}
+
+/// Où va un dossier qu'on demande à lier, d'après les racines déjà là.
+///
+///  - `same`: c'est déjà une racine — rien à faire;
+///  - `inside`: il est SOUS une racine — un raccourci vers `(racine, relatif)`;
+///  - `fresh`: une racine neuve, et [LinkPlan.children] nomme les racines
+///    existantes qu'elle CONTIENT: elles deviennent ses raccourcis (sinon
+///    leurs fichiers seraient indexés deux fois).
+enum LinkPlanKind { same, inside, fresh }
+
+class LinkPlan {
+  final LinkPlanKind kind;
+  final String? rootId;
+  /// `inside`: relatif portable terminé par '/'.
+  final String? relDir;
+  /// `fresh`: `(id de la racine contenue, son relatif terminé par '/')`.
+  final List<(String, String)> children;
+  const LinkPlan(this.kind,
+      {this.rootId, this.relDir, this.children = const []});
+}
+
+/// Pur. [roots] = `(id, chemin)` des racines existantes.
+LinkPlan planLink(String path, List<(String, String)> roots, {p.Context? ctx}) {
+  final c = ctx ?? p.context;
+  for (final (id, root) in roots) {
+    if (c.equals(path, root)) return LinkPlan(LinkPlanKind.same, rootId: id);
+    if (c.isWithin(root, path)) {
+      return LinkPlan(LinkPlanKind.inside,
+          rootId: id,
+          relDir: '${portableRelative(path, from: root, ctx: c)}/');
+    }
+  }
+  return LinkPlan(LinkPlanKind.fresh, children: [
+    for (final (id, root) in roots)
+      if (c.isWithin(path, root))
+        (id, '${portableRelative(root, from: path, ctx: c)}/'),
+  ]);
+}
+
+/// Plafond du cache des archives dépliées des dossiers liés. Au-delà, les
+/// plus anciennement jouées partent — elles se re-déplient à la demande.
+const int kArchiveCacheBytes = 2 * 1024 * 1024 * 1024;
+
+/// Une extraction passée depuis moins longtemps que ça n'est jamais retirée:
+/// c'est ce qui joue, ou ce qu'on vient de préparer pour la suite.
+const Duration kArchiveCacheGrace = Duration(minutes: 10);
+
+/// Un dossier d'extraction, sa taille, et quand il a servi pour la dernière
+/// fois.
+class ArchiveExtraction {
+  final String path;
+  final int bytes;
+  final DateTime lastUsed;
+  const ArchiveExtraction(this.path, this.bytes, this.lastUsed);
+}
+
+/// Les dossiers à retirer pour revenir sous [limit], du plus anciennement
+/// utilisé au plus récent. Jamais ceux de [keep], ni ceux utilisés depuis
+/// moins de [grace]: mieux vaut dépasser le plafond que retirer ce qui joue.
+/// Pur.
+List<String> archiveExtractionsToEvict(
+  List<ArchiveExtraction> dirs, {
+  required int limit,
+  required DateTime now,
+  Set<String> keep = const {},
+  Duration grace = kArchiveCacheGrace,
+}) {
+  var total = dirs.fold<int>(0, (a, d) => a + d.bytes);
+  if (total <= limit) return const [];
+  final byAge = List.of(dirs)..sort((a, b) => a.lastUsed.compareTo(b.lastUsed));
+  final out = <String>[];
+  for (final d in byAge) {
+    if (total <= limit) break;
+    if (keep.contains(d.path)) continue;
+    if (now.difference(d.lastUsed) < grace) continue;
+    out.add(d.path);
+    total -= d.bytes;
+  }
+  return out;
 }
 
 /// Une ligne de la table des noms.
@@ -376,6 +485,11 @@ class LocalRoots extends ChangeNotifier {
 
   List<LocalRoot> _roots = const [];
   List<LocalRoot> get roots => _roots;
+
+  List<LocalShortcut> _shortcuts = const [];
+  /// Les raccourcis vers des sous-dossiers de racines liées (voir
+  /// [LocalShortcut]), dans l'ordre où ils ont été posés.
+  List<LocalShortcut> get shortcuts => _shortcuts;
   bool _loaded = false;
 
   /// Les parcours en cours, par racine — un seul à la fois par racine.
@@ -454,6 +568,10 @@ class LocalRoots extends ChangeNotifier {
     if (_loaded || !supported) return;
     _loaded = true;
     try {
+      archivesBase ??= p.join(
+          (await getApplicationCacheDirectory()).path, kLinkedArchivesDir);
+    } catch (_) {}
+    try {
       final f = await _file();
       if (await f.exists()) {
         final j = jsonDecode(await f.readAsString());
@@ -466,6 +584,16 @@ class LocalRoots extends ChangeNotifier {
             if (r != null) out.add(r);
           }
           _roots = out;
+        }
+        final cuts = (j is Map ? j['shortcuts'] : null);
+        if (cuts is List) {
+          _shortcuts = [
+            for (final e in cuts)
+              if (e is Map)
+                if (LocalShortcut.fromJson(e.cast<String, dynamic>())
+                    case final s?)
+                  s,
+          ];
         }
       }
     } catch (e) {
@@ -747,17 +875,31 @@ class LocalRoots extends ChangeNotifier {
           for (final r in _roots)
             if (r.id != appFolderId) r.toJson(),
         ],
+        'shortcuts': [for (final s in _shortcuts) s.toJson()],
       }), flush: true);
     } catch (e) {
       debugPrint('[roots] écriture: $e');
     }
   }
 
-  /// Lie [path]. Déjà lié (ou sous une racine liée) ⇒ rend l'existante.
+  /// Lie [path]. Déjà lié ⇒ rend l'existante. SOUS une racine liée ⇒ pose un
+  /// RACCOURCI vers ce sous-dossier et rend sa racine ([LocalShortcut]): le
+  /// dossier apparaît dans la liste sans que ses fichiers changent d'identité.
+  /// Une racine neuve qui CONTIENT des racines existantes les absorbe: elles
+  /// deviennent ses raccourcis ([_absorb]).
   Future<LocalRoot> link(String path, {String? label}) async {
     final norm = p.normalize(path);
-    final existing = rootOf(norm);
-    if (existing != null) return existing;
+    final plan = planLink(norm, [for (final r in _roots) (r.id, r.path)]);
+    if (plan.kind != LinkPlanKind.fresh) {
+      final existing = byId(plan.rootId!)!;
+      if (plan.kind == LinkPlanKind.inside) {
+        await addShortcut(LocalShortcut(
+            rootId: existing.id,
+            relDir: plan.relDir!,
+            label: label ?? p.basename(norm)));
+      }
+      return existing;
+    }
     String? bookmark;
     var kind = LocalRootKind.folder;
     if (Platform.isMacOS || Platform.isIOS) {
@@ -778,10 +920,90 @@ class LocalRoots extends ChangeNotifier {
     // le parcours qui suit lirait alors une liste VIDE sans lever.
     if (kind == LocalRootKind.bookmark) root = await _reopen(root);
     _roots = [..._roots, root];
+    for (final (childId, rel) in plan.children) {
+      await _absorb(childId, into: root, relDir: rel);
+    }
     await _save();
     notifyListeners();
     unawaited(scan(root.id));
     return root;
+  }
+
+  /// Pose [s] s'il n'existe pas déjà (même racine, même dossier).
+  Future<void> addShortcut(LocalShortcut s) async {
+    if (_shortcuts
+        .any((x) => x.rootId == s.rootId && x.relDir == s.relDir)) {
+      return;
+    }
+    _shortcuts = [..._shortcuts, s];
+    await _save();
+    notifyListeners();
+  }
+
+  /// Retire un raccourci. Rien d'autre ne bouge: les fichiers sont ceux de la
+  /// racine, qui reste liée.
+  Future<void> removeShortcut(LocalShortcut s) async {
+    _shortcuts = [
+      for (final x in _shortcuts)
+        if (x.rootId != s.rootId || x.relDir != s.relDir) x,
+    ];
+    await _save();
+    notifyListeners();
+  }
+
+  /// Le chemin natif du dossier d'un raccourci, ou null si sa racine n'est plus.
+  String? shortcutPath(LocalShortcut s) {
+    final r = byId(s.rootId);
+    return r == null ? null : joinPortable(r.path, s.relDir);
+  }
+
+  /// La racine [childId] se retrouve SOUS la racine neuve [into] (on vient de
+  /// lier son parent): elle devient un raccourci de celle-ci. Laisser les deux
+  /// indexerait ses fichiers deux fois.
+  ///
+  /// Ses fichiers ne bougent pas, donc les chemins stockés non plus. Seules
+  /// suivent les choses nommées par l'ID de la racine: ses propres raccourcis,
+  /// et les extractions d'archives (`linked_archives/<id>/…`), déplacées sous
+  /// la nouvelle racine avec les chemins qui les désignent.
+  Future<void> _absorb(String childId,
+      {required LocalRoot into, required String relDir}) async {
+    final child = byId(childId);
+    if (child == null || child.id == appFolderId) return;
+    _roots = [for (final x in _roots) if (x.id != childId) x];
+    _shortcuts = [
+      for (final s in _shortcuts)
+        s.rootId == childId
+            ? LocalShortcut(
+                rootId: into.id, relDir: '$relDir${s.relDir}', label: s.label)
+            : s,
+      LocalShortcut(rootId: into.id, relDir: relDir, label: child.label),
+    ];
+    try {
+      await LocalDb.instance.deleteLinkedEntries(childId);
+    } catch (_) {}
+    final base = archivesBase;
+    if (base != null) {
+      final from = p.join(base, childId);
+      final to = joinPortable(p.join(base, into.id),
+          relDir.substring(0, relDir.length - 1));
+      try {
+        if (await Directory(from).exists() && !await Directory(to).exists()) {
+          await Directory(p.dirname(to)).create(recursive: true);
+          await Directory(from).rename(to);
+        }
+        await LocalDb.instance.rewriteLocalPathPrefix(
+            from: from, to: to, importsRoot: from,
+            isDirectory: true, rewriteRelative: false);
+        await rewriteQueueFilePaths(from, to);
+      } catch (e) {
+        debugPrint('[roots] extractions de ${child.label}: $e');
+      }
+    }
+    if (child.kind == LocalRootKind.bookmark) {
+      try {
+        await _channel.invokeMethod('release', {'path': child.path});
+      } catch (_) {}
+    }
   }
 
   /// Android: le sélecteur d'ARBRE du système, permission persistée. Le
@@ -826,6 +1048,8 @@ class LocalRoots extends ChangeNotifier {
     final r = byId(id);
     if (r == null || r.id == appFolderId) return;
     _roots = [for (final x in _roots) if (x.id != id) x];
+    // Ses raccourcis partent avec elle: ils ne désignent plus rien.
+    _shortcuts = [for (final s in _shortcuts) if (s.rootId != id) s];
     await _save();
     notifyListeners();
     try {
@@ -877,6 +1101,200 @@ class LocalRoots extends ChangeNotifier {
     final r = rootOf(absolute, ctx: ctx);
     if (r == null) return null;
     return (r, portableRelative(absolute, from: r.path, ctx: ctx));
+  }
+
+  // ── Archives d'un dossier lié ────────────────────────────────────────────
+  //
+  // Une archive ne se lit pas en place: elle est dépliée dans le cache. Son
+  // dossier d'extraction est DÉTERMINISTE et nomme sa racine et son archive:
+  //
+  //   <cache>/linked_archives/<id de racine>/<relatif>/x.zip!/<membre>
+  //
+  // Le chemin d'un membre suffit donc à tout retrouver quand le cache a été
+  // vidé (par l'OS ou par nous): l'archive à re-déplier, sa présence, et une
+  // identité qui ne dépend pas du cache — le relatif `<relatif>/x.zip!/<membre>`
+  // à la racine, le même sur tous les appareils qui lient ce dossier. Le `!`
+  // marque le segment de l'ARCHIVE: un dossier peut s'appeler `x.zip`.
+
+  /// Nom du dossier, sous le cache de l'app.
+  static const kLinkedArchivesDir = 'linked_archives';
+
+  /// `<cache>/linked_archives` — posé par [init]; les tests le posent à la main.
+  String? archivesBase;
+
+  /// Où se déplie [archiveAbsolute] si elle vit sous une racine liée, sinon
+  /// null (archive ouverte par le sélecteur, un dépôt…: l'ancien schéma).
+  String? archiveExtractionDir(String archiveAbsolute, {p.Context? ctx}) {
+    final c = ctx ?? p.context;
+    final base = archivesBase;
+    // rootOf, pas relPathOf: une archive DANS une archive dépliée garde
+    // l'ancien schéma — dépliée ici, elle se mêlerait aux membres de l'autre.
+    final root = rootOf(archiveAbsolute, ctx: c);
+    if (base == null || root == null) return null;
+    final rel = portableRelative(archiveAbsolute, from: root.path, ctx: c);
+    if (rel.isEmpty || rel == '.') return null;
+    return c.joinAll([base, root.id, ...'$rel!'.split('/')]);
+  }
+
+  /// Pour le chemin d'un membre (ou du dossier d'extraction lui-même):
+  /// `(racine, relatif portable de l'ARCHIVE, relatif portable du MEMBRE dans
+  /// l'archive)`. Null quand [absolute] n'est pas sous [archivesBase], que sa
+  /// racine n'existe plus, ou qu'aucun segment ne porte le `!`.
+  (LocalRoot, String, String)? archiveMemberOf(String absolute,
+      {p.Context? ctx}) {
+    final c = ctx ?? p.context;
+    final base = archivesBase;
+    if (base == null || !c.isWithin(base, absolute)) return null;
+    final parts = portableRelative(absolute, from: base, ctx: c).split('/');
+    if (parts.length < 2) return null;
+    final root = byId(parts.first);
+    if (root == null) return null;
+    final i = parts.indexWhere((s) => s.length > 1 && s.endsWith('!'), 1);
+    if (i < 0) return null;
+    final last = parts[i];
+    final archive = [
+      ...parts.sublist(1, i),
+      last.substring(0, last.length - 1),
+    ].join('/');
+    return (root, archive, parts.sublist(i + 1).join('/'));
+  }
+
+  /// Le relatif d'IDENTITÉ d'un membre: `<relatif de l'archive>!/<membre>`,
+  /// à la racine — ce que le compte retient (ext_key, playlists). Null pour
+  /// tout autre chemin.
+  String? archiveMemberRel(String absolute, {p.Context? ctx}) {
+    final m = archiveMemberOf(absolute, ctx: ctx);
+    if (m == null || m.$3.isEmpty) return null;
+    return '${m.$2}!/${m.$3}';
+  }
+
+  /// La taille d'une archive d'un dossier lié: celle du fichier s'il est sur
+  /// le disque, sinon celle du dernier parcours (racine SAF lue en place: le
+  /// chemin n'a pas d'existence pour `dart:io`). 0 = inconnue.
+  Future<int> archiveSize(String archiveAbsolute) async {
+    try {
+      final f = File(archiveAbsolute);
+      if (await f.exists()) return await f.length();
+    } catch (_) {}
+    final hit = relPathOf(archiveAbsolute);
+    if (hit == null) return 0;
+    try {
+      return await LocalDb.instance.linkedEntrySize(hit.$1.id, hit.$2) ?? 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  /// Le chemin natif de l'archive d'où vient le membre [absolute], ou null.
+  String? archiveOfMember(String absolute, {p.Context? ctx}) {
+    final m = archiveMemberOf(absolute, ctx: ctx);
+    return m == null ? null : joinPortable(m.$1.path, m.$2, ctx: ctx);
+  }
+
+  /// Archives dont on a regardé la présence, et quand (mémo court: une liste
+  /// de 2000 pistes en nomme quelques dizaines).
+  final _archiveSeen = <String, (bool, DateTime)>{};
+
+  /// Un membre d'archive absent du cache se RE-DÉPLIE à la lecture tant que
+  /// son archive est joignable: il n'est ni « manquant » ni « sur un autre
+  /// appareil ». ⚠️ Distinct de [isVirtuallyPresent], exprès: celui-là dit
+  /// « le moteur peut l'ouvrir tel quel » ([readInPlace]), ce qui est faux
+  /// ici — il faut d'abord re-déplier.
+  bool isRestorableArchiveMember(String absolute) {
+    final m = archiveMemberOf(absolute);
+    if (m == null || !m.$1.available) return false;
+    // Racine SAF: l'archive n'a pas d'existence sur disque avant sa mise en
+    // scène; la racine joignable suffit, comme pour un fichier ordinaire.
+    if (m.$1.kind == LocalRootKind.saf) return true;
+    final archive = joinPortable(m.$1.path, m.$2);
+    final now = DateTime.now();
+    final seen = _archiveSeen[archive];
+    if (seen != null && now.difference(seen.$2) < const Duration(seconds: 5)) {
+      return seen.$1;
+    }
+    final here = File(archive).existsSync();
+    _archiveSeen[archive] = (here, now);
+    return here;
+  }
+
+  /// Marque l'extraction d'où vient le membre [absolute] comme utilisée
+  /// MAINTENANT: l'élagage ([pruneArchiveExtractions]) part de la plus
+  /// anciennement jouée. Sans effet pour tout autre chemin.
+  Future<void> touchArchiveOfMember(String absolute) async {
+    final dir = extractionDirOfMember(absolute);
+    if (dir == null) return;
+    try {
+      final marker = File(p.join(dir, '.extracted'));
+      if (await marker.exists()) await marker.setLastModified(DateTime.now());
+    } catch (_) {}
+  }
+
+  /// Le dossier d'extraction (`…/x.zip!`) qui contient [absolute], ou null.
+  String? extractionDirOfMember(String absolute, {p.Context? ctx}) {
+    final c = ctx ?? p.context;
+    final base = archivesBase;
+    if (base == null || !c.isWithin(base, absolute)) return null;
+    final parts = c.split(c.relative(absolute, from: base));
+    final i = parts.indexWhere((s) => s.length > 1 && s.endsWith('!'), 1);
+    if (i < 0) return null;
+    return c.joinAll([base, ...parts.sublist(0, i + 1)]);
+  }
+
+  bool _pruningArchives = false;
+
+  /// Ramène le cache des extractions sous [kArchiveCacheBytes] en retirant
+  /// les archives les plus anciennement jouées. Rien n'est perdu: un membre
+  /// retiré se re-déplie à la lecture ([isRestorableArchiveMember]). [keep] =
+  /// des chemins (membres ou dossiers) à ne pas toucher — ce qui joue.
+  Future<void> pruneArchiveExtractions({Iterable<String> keep = const []}) async {
+    final base = archivesBase;
+    if (base == null || _pruningArchives) return;
+    _pruningArchives = true;
+    try {
+      final dirs = <ArchiveExtraction>[];
+      Future<void> walk(Directory d) async {
+        await for (final e in d.list(followLinks: false)) {
+          if (e is! Directory) continue;
+          if (!p.basename(e.path).endsWith('!')) {
+            await walk(e);
+            continue;
+          }
+          var size = 0;
+          await for (final f in e.list(recursive: true, followLinks: false)) {
+            if (f is File) {
+              try { size += await f.length(); } catch (_) {}
+            }
+          }
+          var used = DateTime.fromMillisecondsSinceEpoch(0);
+          try {
+            used = await File(p.join(e.path, '.extracted')).lastModified();
+          } catch (_) {}
+          dirs.add(ArchiveExtraction(e.path, size, used));
+        }
+      }
+      final root = Directory(base);
+      if (!await root.exists()) return;
+      await walk(root);
+      final kept = <String>{
+        for (final k in keep)
+          if (extractionDirOfMember(k) case final d?) d else k,
+      };
+      final gone = archiveExtractionsToEvict(dirs,
+          limit: kArchiveCacheBytes, keep: kept, now: DateTime.now());
+      for (final d in gone) {
+        try {
+          await Directory(d).delete(recursive: true);
+        } catch (_) {}
+      }
+      if (gone.isNotEmpty) {
+        debugPrint('[roots] cache d\'archives: ${gone.length} extraction(s) '
+            'retirée(s)');
+      }
+    } catch (e) {
+      debugPrint('[roots] élagage des extractions: $e');
+    } finally {
+      _pruningArchives = false;
+    }
   }
 
   /// Le chemin natif d'une entrée.
@@ -1204,14 +1622,13 @@ class LocalRoots extends ChangeNotifier {
   }
 
   /// Mode direct: le moteur lit le dossier en place, mais DART lit lui-même
-  /// quelques fichiers — les M3U voisins (sous-chansons, titres) — et une
-  /// archive se déplie par libarchive, qui passe par `open()` et non par la
-  /// couche interceptée. Seuls ceux-là sont copiés.
+  /// quelques fichiers — les M3U voisins (sous-chansons, titres). Seuls
+  /// ceux-là sont copiés. Une ARCHIVE ne l'est plus: l'extracteur natif
+  /// l'ouvre par `fopen`, que la couche interceptée sert en place
+  /// (rewamp_extract.c, `open_reader`).
   Future<void> _stageForDart(LocalRoot root, String rel, String relDir) async {
     final file = rel.substring(rel.lastIndexOf('/') + 1);
     final lower = file.toLowerCase();
-    final isArchive = RewampDb.kLocalArchiveExts
-        .any((x) => lower.endsWith('.${x.toLowerCase()}'));
     try {
       final list = await _saf.invokeListMethod<dynamic>(
           'listDir', {'uri': root.bookmark, 'rel': relDir});
@@ -1223,7 +1640,7 @@ class LocalRoots extends ChangeNotifier {
                 isDir: e['dir'] == true),
       ];
       final names = <String>{
-        if (isArchive || lower.endsWith('.m3u') || lower.endsWith('.m3u8')) file,
+        if (lower.endsWith('.m3u') || lower.endsWith('.m3u8')) file,
         for (final n in minimalStagingSetFor(file, siblings))
           if (n.toLowerCase().endsWith('.m3u') ||
               n.toLowerCase().endsWith('.m3u8')) n,
@@ -1357,6 +1774,7 @@ class LocalRoots extends ChangeNotifier {
   @visibleForTesting
   void debugSetRoots(List<LocalRoot> roots) {
     _roots = roots;
+    _shortcuts = const [];
     _loaded = true;
     notifyListeners();
   }

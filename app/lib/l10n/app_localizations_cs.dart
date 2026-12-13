@@ -2770,14 +2770,14 @@ class AppLocalizationsCs extends AppLocalizations {
       'Prolne konec každé skladby se začátkem následující. Při 0 zůstává přehrávání bez mezer.';
 
   @override
-  String get settingsMinSubsongSection => 'Příliš krátké podskladby';
+  String get settingsMinSubsongSection => 'Příliš krátké subsongy';
 
   @override
   String get settingsMinSubsongTitle => 'Minimální délka';
 
   @override
   String get settingsMinSubsongHelp =>
-      'Kratší podskladby zůstanou mimo seznam i frontu – herní soubor často obsahuje více zvukových efektů než hudby. Při 0 se nevynechá nic; neznámá délka se nikdy nepovažuje za krátkou.';
+      'Kratší subsongy zůstanou mimo seznam i frontu – herní soubor často obsahuje více zvukových efektů než hudby. Při 0 se nevynechá nic; neznámá délka se nikdy nepovažuje za krátkou.';
 
   @override
   String get localNewFolder => 'Nová složka';
@@ -3566,7 +3566,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get storageSoundfonts => 'SoundFonty';
 
   @override
-  String get storagePresets => 'Předvolby vizualizéru';
+  String get storagePresets => 'Presety vizualizéru';
 
   @override
   String get storageOpenedFiles => 'Otevřené soubory';
@@ -4385,7 +4385,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get onboardingPlayerBody =>
-      'Přejetím změníte skladbu a otevřete vizualizace: osciloskop, kanály, plynoucí noty, trackerovou mřížku. Vícestopé soubory ukazují své podskladby a každý hlas lze ztlumit zvlášť.';
+      'Přejetím změníte skladbu a otevřete vizualizace: osciloskop, kanály, plynoucí noty, trackerovou mřížku. Vícestopé soubory ukazují své subsongy a každý hlas lze ztlumit zvlášť.';
 
   @override
   String get onboardingReplayTitle => 'Představení';
@@ -5476,40 +5476,24 @@ class AppLocalizationsCs extends AppLocalizations {
       'Žádné nedávno přehrávané skladby k zahájení';
 
   @override
-  String get releaseNotesV13Compare =>
-      'Blind test tváří v tvář: porovnej své statistiky s jiným hráčem z žebříčku — křivky den po dni (body, správné odpovědi, součet), podle série, typu otázky a platformy. V sekci Účet zvol, zda se s tebou mohou ostatní porovnávat.';
+  String get releaseNotesV14Archives =>
+      'Archivy: v propojené složce se ZIP, 7z nebo RAR (včetně solidního RAR) otevře jako složka a samotný .gz nebo .xz se přehraje přímo. Archivy se rozbalují, až když na ně přijde řada, a po vymazání mezipaměti se vrátí samy.';
 
   @override
-  String get releaseNotesV13Remix =>
-      'Remixy: OC ReMix, AmigaRemix a RKO uvádějí původního skladatele, vedou k původnímu soundtracku a přehrají původní skladbu; alba OC ReMix mají vlastní kartu (autoři, odkazy).';
+  String get releaseNotesV14Covers =>
+      'Stránka interpreta: zobrazit vše, jen jeho vlastní skladby, nebo jen covery od jiných; původní skladatel uvedený „Podle díla“ odkazuje na svou stránku.';
 
   @override
-  String get releaseNotesV13Sid =>
-      'SID: coververze uvedené v STIL uvádějí původního skladatele, podskladbu po podskladbě.';
+  String get releaseNotesV14Radio =>
+      'Rádio funguje všude stejně — složky, žebříčky, výsledky hledání, seznamy: pár skladeb dopředu, doplňovaných během poslechu, jedna náhodná položka na soubor či album, s ohledem na minimální délku subsongů.';
 
   @override
-  String get releaseNotesV13Live =>
-      'Živě: obnovuje se každých 20 sekund a hned, jak se změní tvá skladba, s volbou zobrazit i vlastní přehrání.';
+  String get releaseNotesV14Fixes =>
+      'Opraveno: moduly z The Mod Archive po změně jeho adresy, nastavení filtru SID resetované u každé skladby, SPC v nekonečné smyčce zastavené na délce svého tagu; evropská portugalština a sjednocené výrazy v několika jazycích.';
 
   @override
-  String get releaseNotesV13Playlists =>
-      'Synchronizované playlisty: když dvě zařízení mění stejný playlist současně, změny se sloučí místo přepsání, bez duplicit.';
-
-  @override
-  String get releaseNotesV13Search =>
-      'Hledání: skupiny a produkce se řídí filtrem kolekce; statistiky počítají každého umělce sdíleného autorství.';
-
-  @override
-  String get releaseNotesV13Desktop =>
-      'Počítač: kompaktní řádky fronty a podrobnosti skladby v minipřehrávači.';
-
-  @override
-  String get releaseNotesV13ProjectM =>
-      'projectM: nastavení, které přestane zobrazovat název presetu při každé změně.';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      'Opraveno: tóny MIDI utnuté hned po úderu, některé tiché soubory GBS, moduly FM (OPL) vytěžující jádro procesoru, rozhraní posunuté o půl okna v Linuxu s NVIDIA, řádky playlistů skryté pod minipřehrávačem, „Zobrazit album“ z nabídky řádku.';
+  String get releaseNotesV14Platforms =>
+      'Android: opatrnější zvukový výstup pro zařízení, která praskala. Linux: černé přechody projectM a pozadí přehrávače v plochých pruzích na některých GPU (Steam Deck).';
 
   @override
   String get settingsRenderBackend => 'Vykreslovací jádro';
@@ -6522,4 +6506,13 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => 'Vlož svou hudbu do složky My Music';
+
+  @override
+  String get artistNoCovers => 'Bez coverů';
+
+  @override
+  String get artistCovers => 'Covery';
+
+  @override
+  String get artistCoversOnly => 'Jen covery';
 }

@@ -1,7 +1,7 @@
 // Navigateur « Podiums » (migs serveur 283-289): les critères au-delà du
 // rang, leurs paramètres RPC, l'agrégation des années de compo en décennies
-// et la lecture d'une ligne de palmarès. Contrat: docs/podium_browser_
-// server_review.md.
+// et la lecture d'une ligne de palmarès. Contrat:
+// celui du serveur (migs 283-289).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewamp/l10n/app_localizations_en.dart';
 import 'package:rewamp/podium_filter.dart';

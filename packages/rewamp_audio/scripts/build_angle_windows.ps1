@@ -33,7 +33,7 @@ $overlay  = Join-Path $manifest 'triplets'
 # baseline épinglée, PLUS 900-rewamp-wgl-context-virtualization.patch — sans
 # lui, le backend OpenGL d'ANGLE refuse un second contexte sur un autre fil,
 # le préchargeur de projectM meurt et chaque changement de preset gèle
-# l'image (BUILD_WINDOWS.md §6.2). Pour suivre une nouvelle baseline: recopier
+# l'image. Pour suivre une nouvelle baseline: recopier
 # le port du registre et ré-appliquer le patch.
 $ports    = Join-Path $manifest 'ports'
 

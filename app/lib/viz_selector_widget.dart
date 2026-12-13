@@ -1720,7 +1720,7 @@ class _VizSelectorWidgetState extends State<VizSelectorWidget>
   }
 
   // ── Disposition: plusieurs visualiseurs dans la vue ───────────────────────
-  // docs/viz_layout_plan.md. Enregistrée par orientation de la VUE; la tuile
+  // De 1 à 4 tuiles. Enregistrée par orientation de la VUE; la tuile
   // ACTIVE est la première, et c'est son mode que [_effective] rend: boutons,
   // habillages et raccourcis du sélecteur la visent sans rien savoir de plus.
 

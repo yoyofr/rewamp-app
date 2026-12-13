@@ -1,8 +1,8 @@
 /* NoiseTracker GS 1.x (FTA, Olivier Goguel, Apple IIgs, 1991-92) — lecteur
  * écrit pour rewamp à partir du désassemblage du programme original.
  *
- * Spécification complète (adresses du code 65816 citées): docs/re/noisetracker_gs/
- * NTGS_SPEC.md. Résumé de ce qui compte ici:
+ * Écrit d'après le désassemblage du code 65816 d'origine. Résumé de ce qui
+ * compte ici:
  *
  *  - Un module « FTA MODULEFILE » = en-tête, table des voix, liste d'ordre,
  *    motifs (64 lignes × nch canaux × 3 octets), instruments de 32 octets, puis

@@ -200,6 +200,9 @@ Future<void> _moveRoot({
 /// Si la réécriture échoue, la file est EFFACÉE plutôt que laissée telle quelle:
 /// une file vide se reconstruit en un geste, une file périmée recrée l'ancien
 /// dossier et pointe dans le vide.
+Future<void> rewriteQueueFilePaths(String from, String to) =>
+    _rewriteQueueFile(from, to);
+
 Future<void> _rewriteQueueFile(String from, String to) async {
   final File f;
   try {

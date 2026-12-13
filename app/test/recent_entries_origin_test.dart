@@ -18,8 +18,8 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Le corps SQL de `LocalDb.getRecentEntries`, tel qu'il sera exécuté.
 String _recentEntriesSql() {
-  // latin1: le fichier porte un octet non-UTF8 (`grep` le voit BINAIRE), et
-  // seul le SQL nous intéresse, qui est en ASCII.
+  // latin1: le fichier porte un octet non-UTF8 (`grep` le voit
+  // BINAIRE), et seul le SQL nous intéresse, qui est en ASCII.
   final src = latin1.decode(File('lib/local_db.dart').readAsBytesSync());
   final at    = src.indexOf('Future<List<RecentEntry>> getRecentEntries');
   expect(at, greaterThan(0), reason: 'getRecentEntries introuvable');

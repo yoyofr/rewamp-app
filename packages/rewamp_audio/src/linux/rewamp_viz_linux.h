@@ -9,8 +9,8 @@
 //
 // Les points d'entrée cherchés par Dart (rewamp_viz_register, …) doivent donc
 // vivre dans le MOTEUR — sinon lookupFunction ne les trouve pas et l'option
-// échoue en silence — le mode d'échec classique des exports FFI. C'est le
-// PLUGIN qui se branche dessus, pas
+// échoue en silence, ce qui est le mode d'échec
+// classique des exports FFI. C'est le PLUGIN qui se branche dessus, pas
 // l'inverse: il dépose ici de quoi créer, notifier et détruire une texture.
 #ifndef REWAMP_VIZ_LINUX_H
 #define REWAMP_VIZ_LINUX_H

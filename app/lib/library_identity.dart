@@ -206,6 +206,12 @@ LibraryRefKind libraryRefKind(
   final dlRoot = downloads ?? LibraryRoots.downloads;
   final arcRoot = archiveCache ?? LibraryRoots.archiveCache;
 
+  // Membre d'une archive d'un dossier LIÉ: il vit dans le cache, mais il se
+  // re-déplie à la demande et son identité est relative à la racine — aussi
+  // pérenne que le fichier lié lui-même (voir LocalRoots.archiveMemberOf).
+  if (_pathHasSegment(base, LocalRoots.kLinkedArchivesDir)) {
+    return LibraryRefKind.durableImport;
+  }
   // Le cache d'archives d'abord: sur certaines plateformes il vit SOUS la même
   // racine que les imports, et c'est le cas jetable qui doit gagner.
   if (_under(base, arcRoot, c) || _pathHasSegment(base, 'local_archives')) {
@@ -350,7 +356,12 @@ Future<LibraryRefDecision> resolveLibraryRefForAdd(String refId) async {
 
     case LibraryRefKind.durableImport:
       // Un import dont le fichier a disparu n'est plus un import.
-      if (await File(base).exists()) return LibraryRefAccepted(refId);
+      // « Là » = sur le disque, lu en place (racine SAF), ou re-dépliable
+      // (membre d'une archive d'un dossier lié dont le cache a été vidé).
+      if (await LocalRoots.instance.existsHere(base) ||
+          LocalRoots.instance.isRestorableArchiveMember(base)) {
+        return LibraryRefAccepted(refId);
+      }
       return const LibraryRefRefused(LibraryRefRefusal.fileGone);
 
     case LibraryRefKind.download:

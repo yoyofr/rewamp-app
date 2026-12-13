@@ -29,7 +29,7 @@ import 'local_manage.dart';
 import 'local_import.dart'
     show deleteLocalImportTrack, deleteLocalImportFolder, showLocalImportSheet,
          localImportsDir;
-import 'local_open.dart' show globalOpenLocalPaths;
+import 'local_open.dart' show globalOpenLocalPaths, globalOpenLocalRadio;
 import 'radio_surprise_buttons.dart';
 import 'scrolling_text.dart';
 
@@ -320,9 +320,16 @@ class _LocalLibraryScreenState extends State<LocalLibraryScreen> {
   /// projet: tout geste qui ÉCRASERAIT la file y passe), et il filtre le lot.
   /// Et l'identité n'est plus un argument: `tracksForLocalPath` réutilise
   /// désormais la ligne DÉJÀ EN BASE quand elle existe.
-  void _playAll(Iterable<TrackRecord> records) {
+  void _playAll(Iterable<TrackRecord> records, {bool radio = false}) {
     final list = records.toList();
     if (list.isEmpty) return;
+    if (radio) {
+      // Une piste par fichier, tirée au hasard: un fichier listé pour
+      // plusieurs de ses sous-chansons ne compte qu'une fois.
+      globalOpenLocalRadio
+          ?.call(<String>{for (final t in list) t.filePath}.toList());
+      return;
+    }
     globalOpenLocalPaths?.call([for (final t in list) t.filePath]);
   }
 
@@ -856,7 +863,8 @@ class _LocalLibraryScreenState extends State<LocalLibraryScreen> {
                   onRadio: displayed.isEmpty
                       ? null
                       : () =>
-                          _playAll(List.of(displayed)..shuffle(Random())),
+                          _playAll(List.of(displayed)..shuffle(Random()),
+                              radio: true),
                   onSurprise: displayed.isEmpty
                       ? null
                       : () => _playAll([

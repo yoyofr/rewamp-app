@@ -546,8 +546,8 @@ class SyncService extends ChangeNotifier {
 
   /// Cadence de livraison de l'outbox et recul sur 429.
   ///
-  /// L'API est derrière un `limit_req` nginx à 60 req/min, rafale 20 (voir
-  /// docs/server_auth_proposal.md). Importer puis supprimer un dossier de
+  /// L'API est derrière un `limit_req` nginx à 60 req/min, rafale 20.
+  /// Importer puis supprimer un dossier de
   /// plusieurs centaines de pistes en local fait autant de `set_library`:
   /// six en vol sans cadence, quatre passes, et le serveur répondait 429 par
   /// centaines (macOS, 2026-09-08). Rien n'était perdu — la ligne reste dans
@@ -556,7 +556,7 @@ class SyncService extends ChangeNotifier {
   /// 1,1 s entre deux livraisons (≈ 55/min, le reste du budget aux pulls), et
   /// au premier 429 le drain S'ARRÊTE pour 65 s (la fenêtre nginx), reprise
   /// programmée. La vraie parade est un `set_library_batch` côté serveur
-  /// (docs/set_library_batch_proposal.md): 300 gestes = un appel.
+  /// (mig serveur 271): 300 gestes = un appel.
   static const Duration _kOutboxMinGap = Duration(milliseconds: 1100);
   static const Duration _kRateLimitCooldown = Duration(seconds: 65);
   DateTime _outboxNextSlot = DateTime.fromMillisecondsSinceEpoch(0);
@@ -1784,8 +1784,8 @@ class SyncService extends ChangeNotifier {
   /// the app does for an online result, and playback falls back to
   /// download-and-play when the file is missing but the online id is there.
   /// Fabrique la ligne locale depuis une ENTRÉE résolue par le serveur
-  /// (`get_song_entry(p_entry_rank)`): le titre, l'artiste, l'origine et le
-  /// VRAI subsong_index de
+  /// (`get_song_entry(p_entry_rank)`, décision docs/account_subsong_identity
+  /// .md): le titre, l'artiste, l'origine et le VRAI subsong_index de
   /// l'entrée — là où le chemin contexte fabriquait depuis le conteneur
   /// re-rétréci. Héritage borné assumé (clés « vrai index » écrites par
   /// l'ancien écran sur des fichiers à tracklist): faux uniquement sur les

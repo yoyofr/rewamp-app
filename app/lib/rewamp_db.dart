@@ -23,6 +23,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:rewamp_audio/rewamp_audio.dart' show RewampAudio, SubsongInfo;
 import 'artwork_image.dart';
 import 'library_presence.dart' show invalidateLocalPresence;
+import 'local_roots.dart' show LocalRoots;
 import 'local_db.dart';
 import 'local_delete.dart' show cleanCompanionsAfterDelete;
 import 'opened_files.dart' show OpenedFiles;
@@ -418,8 +419,8 @@ class SearchResult {
   /// LA LIGNE. Une ligne de sous-chanson d'un `.sid` sortait donc à 1 et se
   /// faisait lire comme « fichier à une seule sous-chanson ».
   final bool resolvedSubsong;
-  /// Palmarès (`most_popular_songs` depuis le 2026-09-05, docs/
-  /// popularity_grain_proposal.md): la ligne est une ŒUVRE — album ou fichier —
+  /// Palmarès (`most_popular_songs` depuis le 2026-09-05, nouveau grain
+  /// serveur): la ligne est une ŒUVRE — album ou fichier —
   /// et désigne son ENTRÉE la plus écoutée sur la période, `(top_song_id,
   /// top_subsong_index)`, toujours rendue. C'est la cible du tap et du ♥; la
   /// ligne reste un CONTENEUR (jamais `resolvedSubsong`), et la lecture TOURNE
@@ -1961,8 +1962,8 @@ class UserPlayEvent {
   /// serveur ne le déduit pas de l'extension et n'invente rien.
   final String? backend;
   /// Appareil de l'écoute (`ios`, `android`, `macos`, `linux`, `windows`,
-  /// `web`; colonne `client_platform` de `user_play_history`, proposée dans
-  /// docs/stats_lot2_proposal.md). Null tant que le serveur ne la rend pas,
+  /// `web`; colonne `client_platform` de `user_play_history`, proposée au
+  /// serveur). Null tant que le serveur ne la rend pas,
   /// et pour une écoute d'un client ancien.
   final String? client;
 
@@ -3530,6 +3531,12 @@ class ArtistDetails {
   /// The Mod Archive profile, or null (see [ArtistModArchive]).
   final ArtistModArchive? modarchive;
   final int           songCount;
+  /// Morceaux dont l'artiste est l'AUTEUR (sans les reprises faites par
+  /// d'autres). Null sur un serveur plus ancien; égal à [songCount] quand il
+  /// n'a aucune reprise.
+  final int?          authoredSongCount;
+  /// Reprises de ses morceaux faites par d'autres. 0 = rien à filtrer.
+  final int?          coverSongCount;
   final List<String>  collections;
   final List<ArtistTag> tags;
   /// Demozoo scener note (Markdown) + its demozoo page. Null when none.
@@ -3562,6 +3569,8 @@ class ArtistDetails {
     this.amp         = const [],
     this.modarchive,
     this.songCount   = 0,
+    this.authoredSongCount,
+    this.coverSongCount,
     this.collections = const [],
     this.tags        = const [],
     this.notes,
@@ -3631,6 +3640,8 @@ class ArtistDetails {
       amp:          amp,
       modarchive:   ArtistModArchive.fromJson(j['modarchive']),
       songCount:    (j['song_count'] as num?)?.toInt() ?? 0,
+      authoredSongCount: (j['authored_song_count'] as num?)?.toInt(),
+      coverSongCount: (j['cover_song_count'] as num?)?.toInt(),
       collections:  _nameList(j['collections']),
       tags:         _tagList(j['tags']),
       notes:        _str(j['notes']),
@@ -4476,7 +4487,7 @@ class RewampDb {
   /// Paramètres OPTIONNELS qu'un serveur a refusés pendant ce processus (404
   /// PostgREST ⇒ requête rejouée SANS eux). ⚠️ Un FILTRE retiré ainsi n'est
   /// PAS appliqué: l'appelant doit pouvoir le savoir, sinon il affiche un
-  /// résultat non filtré comme s'il l'était (docs/podium_filter_proposal.md).
+  /// résultat non filtré comme s'il l'était.
   static final Set<String> _serverLacks = <String>{};
   static bool serverLacks(String param) => _serverLacks.contains(param);
 
@@ -4518,6 +4529,11 @@ class RewampDb {
     bool fuzzy = false, // server reco: exact/prefix; use true as a fallback
     String? artistName,
     String? artistId, // p_artist_id (mig 146): homonym-proof artist scoping
+    /// Avec un filtre d'artiste, TROIS états: null = tout; true = seulement ce
+    /// dont il est l'AUTEUR; false = seulement les REPRISES faites par d'autres
+    /// (remixes, reprises HVSC/ASMA), où il n'est crédité que « d'après ».
+    /// ⚠️ false n'est pas « pas de filtre »: pour tout afficher, ne rien envoyer.
+    bool? artistAuthored, // p_artist_authored
     String? albumName,
     String? collection, // maps to collection_slug
     /// PLUSIEURS collections en OU (mig serveur 240) — c'est ce qui porte la
@@ -4563,12 +4579,13 @@ class RewampDb {
             if (podium != null && podium >= 0 && podium <= 3) 'p_podium': podium,
             ...?podiumCriteria?.toParams(),
             if (seed != null) 'seed': seed,
+            if (artistAuthored != null) 'p_artist_authored': artistAuthored,
             'sort_by': sortBy,
             if (sortDir != null) 'sort_dir': sortDir,
             'lim': limit,
             'from_offset': offset,
           },
-          optional: const {'p_collections', 'p_podium', ...PodiumCriteria.kParams},
+          optional: const {'p_collections', 'p_podium', 'p_artist_authored', ...PodiumCriteria.kParams},
         );
 
     if (response.statusCode != 200) {
@@ -4609,6 +4626,7 @@ class RewampDb {
     String? albumName,
     String? artistName,
     String? artistId, // p_artist_id (mig 146): homonym-proof artist scoping
+    bool? artistAuthored, // p_artist_authored — voir search()
     String? platform,
     String? formatFilter,
     String? chipName,
@@ -4649,13 +4667,14 @@ class RewampDb {
             if (podium != null && podium >= 0 && podium <= 3) 'p_podium': podium,
             ...?podiumCriteria?.toParams(),
             if (seed != null) 'seed': seed,
+            if (artistAuthored != null) 'p_artist_authored': artistAuthored,
             if (pathPrefix != null) 'path_prefix': pathPrefix,
             'sort_by': sortBy,
             if (sortDir != null) 'sort_dir': sortDir,
             'lim': limit,
             'from_offset': offset,
           },
-          optional: const {'p_collections', 'p_podium', ...PodiumCriteria.kParams},
+          optional: const {'p_collections', 'p_podium', 'p_artist_authored', ...PodiumCriteria.kParams},
           timeout: const Duration(seconds: 15),
         );
 
@@ -5504,8 +5523,8 @@ class RewampDb {
     final sub = (ext['subsong_idx'] as num?)?.toInt();
     if (sub != null && (sub != 0 || (r.subsongCount ?? 0) > 1)) {
       r = r.withSubsongEntry(sub);
-      // La valeur d'ext_ref est un RANG pour un fichier à tracklist — or
-      // withSubsongEntry la posait
+      // La valeur d'ext_ref est un RANG pour un fichier à tracklist (décision
+      // sur les clés de compte) — or withSubsongEntry la posait
       // AUSSI en subsong_idx, l'index que le moteur joue: sur un fichier à
       // décalage (.gbs à NOSOUND, .kss absolu) la lecture visait la
       // sous-chanson du rang. Le rang reste l'IDENTITÉ (`#rang`); l'index
@@ -5796,6 +5815,7 @@ class RewampDb {
     /// `compo_year` — au grain song seulement, chacune filtrée par tous les
     /// critères sauf le sien.
     PodiumCriteria? podiumCriteria,
+    bool? artistAuthored, // p_artist_authored — voir search()
   }) async {
     final uri = Uri.parse('$_baseUrl/rpc/search_facets');
     final response = await _postJsonOptional(
@@ -5806,6 +5826,7 @@ class RewampDb {
             if (grain != null) 'p_grain': grain,
             if (artistId != null) 'p_artist_id': artistId,
             if (artistName != null) 'artist_name': artistName,
+            if (artistAuthored != null) 'p_artist_authored': artistAuthored,
             if (collection != null) 'collection_slug': collection,
             if (collection == null && collections != null && collections.isNotEmpty)
               'p_collections': collections,
@@ -5819,7 +5840,7 @@ class RewampDb {
             if (podium != null && podium >= 0 && podium <= 3) 'p_podium': podium,
             ...?podiumCriteria?.toParams(),
           },
-          optional: const {'p_collections', 'p_podium', ...PodiumCriteria.kParams},
+          optional: const {'p_collections', 'p_podium', 'p_artist_authored', ...PodiumCriteria.kParams},
         );
     if (response.statusCode != 200) {
       throw Exception('search_facets HTTP ${response.statusCode}');
@@ -5877,6 +5898,9 @@ class RewampDb {
     String artistName, {
     String? artistId, // p_artist_id (mig 146): homonym-proof artist scoping
     String? collection,
+    /// null = tous; true = albums où l'artiste a un crédit d'AUTEUR; false =
+    /// ceux où il n'est crédité que pour une reprise. Voir search().
+    bool? authored, // p_artist_authored
   }) async {
     final uri = Uri.parse('$_baseUrl/rpc/get_artist_albums');
     final response = await http
@@ -5887,6 +5911,7 @@ class RewampDb {
             'artist_name': artistName,
             if (artistId != null) 'p_artist_id': artistId,
             if (collection != null) 'collection_slug': collection,
+            if (authored != null) 'p_artist_authored': authored,
           }),
         )
         .timeout(const Duration(seconds: 20));
@@ -6186,7 +6211,44 @@ class RewampDb {
     }
   }
 
+  /// Un 403 qui mérite UN second essai après une courte attente: AMP seul.
+  ///
+  /// Depuis que ses modules se lisent chez lui (plus de miroir), AMP répond
+  /// parfois 403 à une adresse qu'il sert quelques secondes plus tard —
+  /// constaté le 2026-12-12 sur les premières requêtes d'une série. Ailleurs
+  /// un 403 est un vrai refus (fichier retiré, lien direct interdit) et
+  /// attendre ne ferait que retarder le message. Pur.
+  @visibleForTesting
+  static bool isPassingForbidden(int statusCode, String url) {
+    if (statusCode != 403) return false;
+    final uri = Uri.tryParse(url);
+    return uri != null && uri.host.toLowerCase() == 'amp.dascene.net';
+  }
+
+  /// Attente avant le second essai. Une seule fois: si c'est une limite de
+  /// débit, insister l'aggraverait.
+  static const kPassingForbiddenDelay = Duration(milliseconds: 2500);
+
   static Future<void> _fetchInto(
+    String url,
+    _FetchSink sink, {
+    required String label,
+    Duration cap = const Duration(minutes: 5),
+  }) async {
+    try {
+      await _fetchIntoOnce(url, sink, label: label, cap: cap);
+    } on DownloadHttpException catch (e) {
+      if (!isPassingForbidden(e.statusCode, url)) rethrow;
+      debugPrint('[RewampDb] 403 chez AMP, second essai dans '
+          '${kPassingForbiddenDelay.inMilliseconds} ms: $url');
+      await Future<void>.delayed(kPassingForbiddenDelay);
+      (DownloadCancelToken.current ?? _ambientCancel).throwIfCancelled(label);
+      await sink.reset();
+      await _fetchIntoOnce(url, sink, label: label, cap: cap);
+    }
+  }
+
+  static Future<void> _fetchIntoOnce(
     String url,
     _FetchSink sink, {
     required String label,
@@ -6281,7 +6343,7 @@ class RewampDb {
         // Le puits repart de ZÉRO: sans ça la page d'interstitiel resterait
         // collée devant le vrai fichier.
         await sink.reset();
-        return await _fetchInto(url, sink,
+        return await _fetchIntoOnce(url, sink,
             label: label, cap: cap, retriedChallenge: true);
       }
       final secs = watch.elapsedMilliseconds / 1000;
@@ -6953,7 +7015,39 @@ class RewampDb {
       }
     }
     final a = last(oldUrl), b = last(newUrl);
-    return a.isNotEmpty && a == b;
+    if (a.isNotEmpty && a == b) return true;
+    // AMP changed the address of every module on 2026-12-08:
+    // `downmod.php?index=69` became `module/69`. Same file, and the two
+    // addresses share no path segment — the number is what identifies it.
+    final ampOld = ampModuleIdOf(oldUrl);
+    return ampOld != null && ampOld == ampModuleIdOf(newUrl);
+  }
+
+  /// The address to download [url] from TODAY. AMP's former form
+  /// (`/downmod.php?index=N`, refused since 2026-12-08) becomes `/module/N`;
+  /// every other address is returned as is. PURE and tested.
+  static String? canonicalSourceUrl(String? url) {
+    if (url == null || !url.contains('downmod.php')) return url;
+    final id = ampModuleIdOf(url);
+    return id == null ? url : 'https://amp.dascene.net/module/$id';
+  }
+
+  /// The module number an amp.dascene.net download address designates, in
+  /// either of its two forms (`/downmod.php?index=N`, `/module/N`). Null for
+  /// anything else. PURE and tested.
+  @visibleForTesting
+  static String? ampModuleIdOf(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.host.toLowerCase() != 'amp.dascene.net') return null;
+    final digits = RegExp(r'^\d+$');
+    final segs = uri.pathSegments;
+    String? id;
+    if (segs.length == 1 && segs[0].toLowerCase() == 'downmod.php') {
+      id = uri.queryParameters['index'];
+    } else if (segs.length == 2 && segs[0].toLowerCase() == 'module') {
+      id = segs[1];
+    }
+    return id != null && digits.hasMatch(id) ? id : null;
   }
 
   static Future<void> _purgeIfSourceUrlChanged(SearchResult r) async {
@@ -7109,7 +7203,14 @@ class RewampDb {
     // L'OVERRIDE fait autorité: une ligne de bibliothèque peut porter encore
     // l'url de l'ORIGINE (voir _preferRecordedOverride). Corrigé AVANT toute
     // décision — sinon on part sur une archive et on efface le rendu.
-    final r = await _preferRecordedOverride(rowIn);
+    final recorded = await _preferRecordedOverride(rowIn);
+    // A row written before 2026-12-08 (library entry, saved queue) still
+    // carries AMP's former address, which now answers 401/403: download from
+    // the current one, and record that one as the source.
+    final canonical = canonicalSourceUrl(recorded.downloadUrl);
+    final r = canonical == recorded.downloadUrl
+        ? recorded
+        : recorded.copyWith(downloadUrl: canonical);
     // ── CHEMIN RAPIDE ────────────────────────────────────────────────────────
     // La ligne nomme elle-même un fichier, et ce fichier est ici: il n'y a rien
     // à résoudre ni à télécharger. Tout ce qui restait — la détection d'un
@@ -8191,6 +8292,11 @@ class RewampDb {
   /// that yielded no PLAYABLE track for `.milk` presets — without a second
   /// extraction.
   static Future<String> localArchiveCacheDir(String archivePath) async {
+    // Archive d'un dossier LIÉ: dossier déterministe, qui nomme sa racine et
+    // son archive — ce qui permet de la re-déplier quand le cache a été vidé
+    // (voir LocalRoots.archiveMemberOf).
+    final linked = LocalRoots.instance.archiveExtractionDir(archivePath);
+    if (linked != null) return linked;
     final len = await File(archivePath).length();
     final base = p.basenameWithoutExtension(archivePath);
     final cacheRoot = await getApplicationCacheDirectory();
@@ -8209,6 +8315,22 @@ class RewampDb {
   /// Rend true quand le fichier existe à nouveau. Desktop: `opened/` n'est pas
   /// alimenté (le sélecteur y rend le vrai chemin), le repli échoue simplement.
   static Future<bool> reExtractForMissingLocalPath(String path) async {
+    // Membre d'une archive d'un dossier lié: le chemin nomme lui-même sa
+    // racine et son archive. On la remet à portée (mise en scène SAF,
+    // descente iCloud) puis on re-déplie au MÊME endroit.
+    final linkedArchive = LocalRoots.instance.archiveOfMember(path);
+    if (linkedArchive != null) {
+      try {
+        await LocalRoots.instance.materialize([linkedArchive]);
+        if (!await LocalRoots.instance.existsHere(linkedArchive)) return false;
+        await extractLocalArchiveToTracks(linkedArchive);
+        invalidateLocalPresence();
+        return await File(path).exists();
+      } catch (e) {
+        debugPrint('[RewampDb] re-dépliage $linkedArchive: $e');
+      }
+      return false;
+    }
     final parts = p.split(path);
     final i = parts.indexOf('local_archives');
     if (i < 0 || i + 1 >= parts.length) return false;
@@ -8314,15 +8436,32 @@ class RewampDb {
   /// playable inside, or extraction failed.
   static Future<List<TrackRecord>> extractLocalArchiveToTracks(
       String archivePath) async {
-    final file = File(archivePath);
-    if (!await file.exists()) return const [];
+    // existsHere, pas File.exists: une archive d'une racine SAF est lue EN
+    // PLACE par l'extracteur natif, elle n'a pas de chemin pour dart:io.
+    if (!await LocalRoots.instance.existsHere(archivePath)) return const [];
     final destDir = await localArchiveCacheDir(archivePath);
     final dir = Directory(destDir);
 
     // Extract once. A marker file distinguishes "already extracted" from a
     // half-written dir left by an interrupted run.
+    //
+    // Dossier déterministe (archive d'un dossier lié): le chemin ne change
+    // pas quand l'archive est REMPLACÉE, donc le marqueur porte sa taille —
+    // une taille différente re-déplie. L'ancien schéma a la taille dans le
+    // nom du dossier et garde son marqueur '1'.
     final marker = File(p.join(destDir, '.extracted'));
-    if (!await marker.exists()) {
+    final stamp = LocalRoots.instance.archiveExtractionDir(archivePath) == null
+        ? '1'
+        : '${await LocalRoots.instance.archiveSize(archivePath)}';
+    var fresh = await marker.exists();
+    if (fresh && stamp != '1') {
+      try {
+        fresh = (await marker.readAsString()).trim() == stamp;
+      } catch (_) {
+        fresh = false;
+      }
+    }
+    if (!fresh) {
       if (await dir.exists()) await dir.delete(recursive: true);
       await dir.create(recursive: true);
       final (rc, err) = await _extractArchiveOffThread(archivePath, destDir);
@@ -8330,7 +8469,16 @@ class RewampDb {
         debugPrint('[RewampDb] local archive extract failed rc=$rc: $err');
         return const [];
       }
-      await marker.writeAsString('1', flush: true);
+      await marker.writeAsString(stamp, flush: true);
+      // Une extraction de plus dans le cache des dossiers liés: le ramener
+      // sous son plafond, sans attendre et sans toucher celle-ci.
+      if (stamp != '1') {
+        unawaited(
+            LocalRoots.instance.pruneArchiveExtractions(keep: [destDir]));
+      }
+    } else if (stamp != '1') {
+      // Déjà dépliée et resservie: elle redevient la plus récente.
+      try { await marker.setLastModified(DateTime.now()); } catch (_) {}
     }
     await _supersedeOlderArchiveExtractions(archivePath, destDir);
 
@@ -8382,6 +8530,33 @@ class RewampDb {
         playCount: 0,
       ));
     }
+    return out;
+  }
+
+  /// Les fichiers JOUABLES d'une archive, sans l'extraire: `(chemin relatif
+  /// en '/', taille)`, triés. Même règle que l'extraction (extension ou
+  /// préfixe Amiga d'un moteur), compagnons écartés par [isCompanion]. Null
+  /// quand l'archive est illisible ou que le moteur ne sait pas lister.
+  static Future<List<(String, int?)>?> listLocalArchive(String archivePath,
+      {required bool Function(String rel) isCompanion}) async {
+    final all = await Isolate.run(() => RewampAudio().archiveList(archivePath))
+        .timeout(const Duration(seconds: 60), onTimeout: () => null);
+    if (all == null) return null;
+    final out = <(String, int?)>[];
+    for (final (rel, size) in all) {
+      final base = rel.split('/').last;
+      if (base.startsWith('.')) continue;
+      final dot = base.lastIndexOf('.');
+      final ext = dot < 0 ? '' : base.substring(dot + 1).toLowerCase();
+      final prefix = base.contains('.') ? base.split('.').first.toLowerCase() : '';
+      if (!kExtractedAudioExts.contains(ext) &&
+          !(prefix.isNotEmpty && kExtractedAudioExts.contains(prefix))) {
+        continue;
+      }
+      if (isCompanion(rel)) continue;
+      out.add((rel, size));
+    }
+    out.sort((a, b) => a.$1.toLowerCase().compareTo(b.$1.toLowerCase()));
     return out;
   }
 
@@ -11232,6 +11407,12 @@ class RewampDb {
         localPath:    t.filePath,
       );
 
+  /// Le nom de dossier `<radical assaini>_<taille>` de l'ANCIEN schéma
+  /// d'extraction ([localArchiveCacheDir] hors dossier lié) pour une archive
+  /// de ce nom et de cette taille.
+  static String localArchiveCacheKey(String archiveName, int size) =>
+      '${_sanitize(p.basenameWithoutExtension(archiveName))}_$size';
+
   static String _sanitize(String s) =>
       s.replaceAll(RegExp(r'[/\\:*?"<>|]'), '_').trim();
 
@@ -11916,7 +12097,7 @@ class RewampDb {
     }
   }
 
-  // ── « En direct » (mig serveur 306, docs/live_listening_proposal.md) ──────
+  // ── « En direct » (mig serveur 306) ───────────────────────────────────────
 
   /// Battement de présence: [sid] identifie cette INSTANCE de l'app (tiré au
   /// hasard au lancement, lié à aucun compte), [songId] le morceau qui joue
@@ -11951,7 +12132,7 @@ class RewampDb {
   ///
   /// [includeSelf] (réglage « Me voir dans En direct ») demande au serveur de
   /// ne PAS retirer l'appelant (`p_include_self`,
-  /// docs/live_include_self_proposal.md). Un serveur qui ne connaît pas le
+  /// paramètre optionnel). Un serveur qui ne connaît pas le
   /// paramètre répond 404: on le retient ([liveFeedLacksIncludeSelf]) et
   /// l'appel repart sans — l'écran ajoute alors lui-même l'écoute en cours.
   static Future<List<LiveFeedRow>> liveFeed(

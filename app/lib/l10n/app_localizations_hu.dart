@@ -2700,14 +2700,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'A számok végét átúsztatja a következő elejébe. 0-nál a lejátszás továbbra is szünetmentes.';
 
   @override
-  String get settingsMinSubsongSection => 'Túl rövid alzeneszámok';
+  String get settingsMinSubsongSection => 'Túl rövid alszámok';
 
   @override
   String get settingsMinSubsongTitle => 'Legrövidebb hossz';
 
   @override
   String get settingsMinSubsongHelp =>
-      'Az ennél rövidebb alzeneszámok kimaradnak a listából és a sorból – egy játékfájl gyakran több hangeffektet tartalmaz, mint zenét. 0 esetén semmi sem marad ki; az ismeretlen hossz sosem számít rövidnek.';
+      'Az ennél rövidebb alszámok kimaradnak a listából és a sorból – egy játékfájl gyakran több hangeffektet tartalmaz, mint zenét. 0 esetén semmi sem marad ki; az ismeretlen hossz sosem számít rövidnek.';
 
   @override
   String get localNewFolder => 'Új mappa';
@@ -4505,10 +4505,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get pmManagePresets => 'Presetek kezelése';
 
   @override
-  String get pmPickTooltip => 'Előbeállítás választása';
+  String get pmPickTooltip => 'Preset választása';
 
   @override
-  String get pmPickFilter => 'Előbeállítások szűrése';
+  String get pmPickFilter => 'Presetek szűrése';
 
   @override
   String get pmSourceTooltip => 'Preset-forrás';
@@ -5368,40 +5368,24 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nincs legutóbbi hallgatás, amivel kezdeni lehetne';
 
   @override
-  String get releaseNotesV13Compare =>
-      'Blind test fej fej mellett: hasonlítsd össze a statisztikáidat egy másik játékoséval a ranglistáról — napról napra görbék (pontok, helyes válaszok, összesen), sorozat, kérdéstípus és platform szerint. A Fiók részben döntheted el, hogy mások összehasonlíthatják-e magukat veled.';
+  String get releaseNotesV14Archives =>
+      'Archívumok: csatolt mappában a ZIP, 7z vagy RAR (a tömör RAR is) mappaként nyílik meg, egy önálló .gz vagy .xz pedig közvetlenül lejátszható. Az archívumok csak akkor bomlanak ki, amikor sorra kerülnek, és a gyorsítótár ürítése után maguktól visszatérnek.';
 
   @override
-  String get releaseNotesV13Remix =>
-      'Remixek: az OC ReMix, az AmigaRemix és az RKO feltünteti az eredeti zeneszerzőt, elvezet az eredeti zenéhez, és lejátssza az eredeti számot; az OC ReMix albumoknak saját adatlapjuk van (közreműködők, hivatkozások).';
+  String get releaseNotesV14Covers =>
+      'Előadói oldal: minden szám, csak az előadó saját számai, vagy csak mások feldolgozásai; az „Eredeti szerző” jelöléssel feltüntetett zeneszerző a saját oldalára visz.';
 
   @override
-  String get releaseNotesV13Sid =>
-      'SID: a STIL-ben felsorolt feldolgozások feltüntetik az eredeti zeneszerzőt, alszámonként.';
+  String get releaseNotesV14Radio =>
+      'A rádió mindenhol ugyanúgy működik — mappák, slágerlisták, keresési találatok, listák: néhány szám előre, hallgatás közben feltöltve, fájlonként vagy albumonként egyetlen véletlenszerű tétel, az alszámok legrövidebb hosszát betartva.';
 
   @override
-  String get releaseNotesV13Live =>
-      'Élő: 20 másodpercenként frissül, és amint a számod vált, egy beállítással pedig a saját lejátszásaidat is láthatod.';
+  String get releaseNotesV14Fixes =>
+      'Javítva: a The Mod Archive moduljai a címváltozás után, a minden számnál visszaálló SID-szűrő beállítás, a végtelen ciklusban szóló SPC-k, amelyek a tagjükben szereplő hossznál leálltak; európai portugál és egységesített kifejezések több nyelven.';
 
   @override
-  String get releaseNotesV13Playlists =>
-      'Szinkronizált lejátszási listák: ha két eszköz egyszerre módosítja ugyanazt a listát, a változások egyesülnek ahelyett, hogy felülírnák egymást, ismétlődések nélkül.';
-
-  @override
-  String get releaseNotesV13Search =>
-      'Keresés: a csoportok és produkciók követik a gyűjteményszűrőt; a statisztika egy közös feltüntetés minden előadóját számolja.';
-
-  @override
-  String get releaseNotesV13Desktop =>
-      'Asztali gép: tömör sorok a sorban és a szám adatai a minilejátszóban.';
-
-  @override
-  String get releaseNotesV13ProjectM =>
-      'projectM: beállítás, hogy ne jelenjen meg a preset neve minden váltáskor.';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      'Javítva: leütés után azonnal elhalkuló MIDI-hangok, néhány néma GBS-fájl, egy processzormagot lefoglaló FM-modulok (OPL), fél ablakkal elcsúszott felület Linuxon NVIDIA-val, a minilejátszó alá kerülő listasorok, az „Album megnyitása” egy sor menüjéből.';
+  String get releaseNotesV14Platforms =>
+      'Android: óvatosabb hangkimenet a recsegő eszközökhöz. Linux: fekete projectM-átmenetek és sávosan, egyszínű foltokban megjelenő lejátszóháttér egyes GPU-kon (Steam Deck).';
 
   @override
   String get settingsRenderBackend => 'Renderelőmotor';
@@ -6351,4 +6335,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => 'Tedd a zenéidet a My Music mappába';
+
+  @override
+  String get artistNoCovers => 'Feldolgozások nélkül';
+
+  @override
+  String get artistCovers => 'Feldolgozások';
+
+  @override
+  String get artistCoversOnly => 'Csak feldolgozások';
 }

@@ -82,8 +82,15 @@ auto TransitionShaderManager::ShaderPrograms() const -> std::vector<uint32_t>
 auto TransitionShaderManager::CompileTransitionShader(const std::string& shaderBodyCode) -> std::shared_ptr<Shader>
 {
 #ifdef USE_GLES
-    // GLES also requires a precision specifier for variables and 3D samplers
-    constexpr char versionHeader[] = "#version 300 es\n\nprecision mediump float;\nprecision mediump sampler3D;\n";
+    // GLES also requires a precision specifier for variables and 3D samplers.
+    // REWAMP: highp, not mediump. Nearly every transition seeds itself from
+    // iRandStatic, a 32-bit random integer, through float(iRandStatic.x): on a
+    // GPU that really computes mediump in half precision (max 65504, e.g. the
+    // Steam Deck's AMD GPU under Mesa) that is +inf, fract(inf) is NaN and the
+    // whole transition renders black — only the plain crossfade, which uses no
+    // seed, survived. Desktop GL (#version 330, macOS) is always 32-bit, hence
+    // never seen there. GLES 3.0 guarantees highp in fragment shaders.
+    constexpr char versionHeader[] = "#version 300 es\n\nprecision highp float;\nprecision mediump sampler3D;\n";
 #else
     constexpr char versionHeader[] = "#version 330\n\n";
 #endif

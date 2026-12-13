@@ -139,7 +139,7 @@ static GStrv cli_args_with_cwd(GApplicationCommandLine* cmdline) {
   int argc = 0;
   g_auto(GStrv) argv = g_application_command_line_get_arguments(cmdline, &argc);
   // GPtrArray et pas GStrvBuilder: celui-ci exige glib 2.68, et le plancher
-  // de l'AppImage est plus bas (docs/APPIMAGE.md).
+  // de l'AppImage est plus bas.
   GPtrArray* out = g_ptr_array_new();
   const gchar* cwd = g_application_command_line_get_cwd(cmdline);
   if (cwd != nullptr) g_ptr_array_add(out, g_strconcat("--cwd=", cwd, nullptr));

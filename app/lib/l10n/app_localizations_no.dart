@@ -1167,8 +1167,8 @@ class AppLocalizationsNo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count subsongs',
-      one: '$count subsong',
+      other: '$count delspor',
+      one: '$count delspor',
     );
     return '$_temp0';
   }
@@ -1531,7 +1531,7 @@ class AppLocalizationsNo extends AppLocalizations {
   String get playerNoTrackInfo => 'Ingen informasjon tilgjengelig.';
 
   @override
-  String get playerViewSubsongs => 'Vis subsongs';
+  String get playerViewSubsongs => 'Vis delspor';
 
   @override
   String get playerViewAlbum => 'Vis albumet';
@@ -3481,7 +3481,7 @@ class AppLocalizationsNo extends AppLocalizations {
   String get storageSoundfonts => 'SoundFonts';
 
   @override
-  String get storagePresets => 'Visualiseringsforvalg';
+  String get storagePresets => 'Presets for visualiseringen';
 
   @override
   String get storageOpenedFiles => 'Åpnede filer';
@@ -4510,15 +4510,15 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get pmSlowDeviceOff =>
-      'Visualiseringen ble slått av: denne enheten klarer ikke Milkdrop-forhåndsinnstillinger.';
+      'Visualiseringen ble slått av: denne enheten klarer ikke Milkdrop-presets.';
 
   @override
   String settingsPmSlowPresets(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count forhåndsinnstillinger lagt til side',
-      one: '$count forhåndsinnstilling lagt til side',
+      other: '$count presets lagt til side',
+      one: '$count preset lagt til side',
     );
     return '$_temp0';
   }
@@ -4579,7 +4579,7 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get pmSetAsideEmpty =>
-      'Ingenting lagt til side. Her havner forhåndsinnstillinger som får enheten under 6 fps.';
+      'Ingenting lagt til side. Her havner presets som får enheten under 6 fps.';
 
   @override
   String get pmSetAsideRestoreAll => 'Gjenopprett alle';
@@ -5241,19 +5241,19 @@ class AppLocalizationsNo extends AppLocalizations {
   String get shortcutVizControls => 'Vis visualiseringens kontroller';
 
   @override
-  String get shortcutPmNext => 'projectM: neste forvalg';
+  String get shortcutPmNext => 'projectM: neste preset';
 
   @override
-  String get shortcutPmPrev => 'projectM: forrige forvalg';
+  String get shortcutPmPrev => 'projectM: forrige preset';
 
   @override
-  String get shortcutPmLock => 'projectM: lås forvalget';
+  String get shortcutPmLock => 'projectM: lås preseten';
 
   @override
   String get shortcutPmRandom => 'projectM: tilfeldig rekkefølge';
 
   @override
-  String get shortcutPmPicker => 'projectM: forvalgsliste';
+  String get shortcutPmPicker => 'projectM: presetliste';
 
   @override
   String get shortcutMiniWindow => 'Minispiller';
@@ -5355,40 +5355,24 @@ class AppLocalizationsNo extends AppLocalizations {
       'Ingen nylig avspilte spor å starte med';
 
   @override
-  String get releaseNotesV13Compare =>
-      'Blindtest mot hverandre: sammenlign statistikken din med en annen spiller på resultatlisten — kurver dag for dag (poeng, riktige svar, totalt), per serie, spørsmålstype og plattform. Under Konto velger du om andre kan sammenligne seg med deg.';
+  String get releaseNotesV14Archives =>
+      'Arkiver: i en koblet mappe åpnes en ZIP, 7z eller RAR (også solid RAR) som en mappe, og en enkelt .gz eller .xz spilles direkte. Arkiver pakkes bare ut når det er deres tur, og kommer tilbake av seg selv etter at hurtigbufferen er tømt.';
 
   @override
-  String get releaseNotesV13Remix =>
-      'Remikser: OC ReMix, AmigaRemix og RKO oppgir den opprinnelige komponisten, leder til det originale lydsporet og spiller originallåten; OC ReMix-album får sitt eget kort (medvirkende, referanser).';
+  String get releaseNotesV14Covers =>
+      'Artistside: vis alle spor, bare artistens egne eller bare covere laget av andre; den opprinnelige komponisten som krediteres med «Etter», lenker til sin side.';
 
   @override
-  String get releaseNotesV13Sid =>
-      'SID: coverversjoner oppført i STIL oppgir den opprinnelige komponisten, delspor for delspor.';
+  String get releaseNotesV14Radio =>
+      'Radioen fungerer likt overalt — mapper, topplister, søkeresultater, lister: noen få spor i forveien, fylt på underveis, én tilfeldig oppføring per fil eller album, og minstelengden for delspor overholdes.';
 
   @override
-  String get releaseNotesV13Live =>
-      'Direkte: oppdateres hvert 20. sekund og så snart sporet ditt skifter, med et valg for også å se dine egne avspillinger.';
+  String get releaseNotesV14Fixes =>
+      'Rettet: moduler fra The Mod Archive etter adressebyttet, SID-filterinnstillingen som ble nullstilt for hvert spor, SPC i uendelig løkke som stoppet ved taggens lengde; europeisk portugisisk og ensartede begreper på flere språk.';
 
   @override
-  String get releaseNotesV13Playlists =>
-      'Synkroniserte spillelister: når to enheter endrer samme spilleliste samtidig, slås endringene sammen i stedet for å overskrives, uten duplikater.';
-
-  @override
-  String get releaseNotesV13Search =>
-      'Søk: grupper og produksjoner følger samlingsfilteret; statistikken teller hver artist i en delt kreditering.';
-
-  @override
-  String get releaseNotesV13Desktop =>
-      'Datamaskin: kompakte rader i køen og sporopplysninger i minispilleren.';
-
-  @override
-  String get releaseNotesV13ProjectM =>
-      'projectM: en innstilling for å slutte å vise navnet på preseten ved hvert bytte.';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      'Rettet: MIDI-toner som ble brutt rett etter anslaget, noen stille GBS-filer, FM-moduler (OPL) som holdt en prosessorkjerne opptatt, et grensesnitt forskjøvet et halvt vindu på Linux med NVIDIA, spillelisterader skjult under minispilleren, «Vis album» fra menyen til en rad.';
+  String get releaseNotesV14Platforms =>
+      'Android: en mer forsiktig lydutgang for enheter som knitret. Linux: svarte projectM-overganger og en spillerbakgrunn i flate bånd på enkelte GPU-er (Steam Deck).';
 
   @override
   String get settingsRenderBackend => 'Gjengivelsesmotor';
@@ -5521,7 +5505,7 @@ class AppLocalizationsNo extends AppLocalizations {
       'Direkte utelater vanligvis det du selv hører på. Dette endrer bare hva du ser, ikke hva andre ser.';
 
   @override
-  String get shortcutVizInfo => 'Vis navnet på sporet og forhåndsinnstillingen';
+  String get shortcutVizInfo => 'Vis navnet på sporet og preseten';
 
   @override
   String get handoffTitle => 'Fortsett der du slapp';
@@ -6371,4 +6355,13 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => 'Legg musikken din i mappen My Music';
+
+  @override
+  String get artistNoCovers => 'Uten covere';
+
+  @override
+  String get artistCovers => 'Covere';
+
+  @override
+  String get artistCoversOnly => 'Bare covere';
 }

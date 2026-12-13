@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'viz_layout.dart';
 
-/// Un déplacement de tuile en cours (docs/viz_layout_plan.md, étape 2).
+/// Un déplacement de tuile en cours (glisser-déposer).
 ///
 /// [zone] null = le doigt est sorti de la vue: relâcher RETIRE le mode.
 class VizLayoutDrag {

@@ -9,7 +9,7 @@
 // re-téléchargent, et leur suppression est un geste de place disque, dans
 // Réglages → Données → Stockage).
 
-import 'dart:io' show Platform;
+import 'dart:io' show Directory, Platform;
 
 import 'package:flutter/material.dart';
 
@@ -42,6 +42,7 @@ class _LocalTabScreenState extends State<LocalTabScreen> {
   int? _downloads;
   /// Compte de la table des noms, par racine liée (null = pas encore lu).
   Map<String, int> _linkedCounts = const {};
+  Map<LocalShortcut, (int, bool)> _shortcuts = const {};
 
   @override
   void initState() {
@@ -71,11 +72,28 @@ class _LocalTabScreenState extends State<LocalTabScreen> {
       for (final r in LocalRoots.instance.roots)
         r.id: await LocalDb.instance.countLinkedEntries(r.id),
     };
+    // Raccourcis: le compte de LEUR sous-arbre, et si le dossier est là
+    // (une racine SAF n'a pas de dossier sur disque: la racine fait foi).
+    final roots = LocalRoots.instance;
+    final cuts = <LocalShortcut, (int, bool)>{};
+    for (final s in roots.shortcuts) {
+      final root = roots.byId(s.rootId);
+      final path = roots.shortcutPath(s);
+      final here = root != null &&
+          root.available &&
+          (root.kind == LocalRootKind.saf ||
+              (path != null && await Directory(path).exists()));
+      cuts[s] = (
+        await LocalDb.instance.countLinkedEntriesUnder(s.rootId, s.relDir),
+        here,
+      );
+    }
     if (!mounted) return;
     setState(() {
       _imports = imports;
       _downloads = downloads;
       _linkedCounts = linked;
+      _shortcuts = cuts;
     });
   }
 
@@ -215,6 +233,37 @@ class _LocalTabScreenState extends State<LocalTabScreen> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => LinkedRootScreen(rootId: r.id),
+                )),
+              ),
+            // Raccourcis vers un sous-dossier d'une racine (LocalShortcut):
+            // même écran que la racine, ouvert sur ce dossier.
+            for (final s in LocalRoots.instance.shortcuts)
+              ListTile(
+                leading: Icon(
+                    (_shortcuts[s]?.$2 ?? true)
+                        ? Icons.drive_file_move_outline
+                        : Icons.link_off,
+                    color: (_shortcuts[s]?.$2 ?? true)
+                        ? cs.primary
+                        : cs.outline),
+                title: Text(s.label),
+                subtitle: Text(
+                  (_shortcuts[s]?.$2 ?? true)
+                      ? l10n.linkedRootsSubtitle(_shortcuts[s]?.$1 ?? 0)
+                      : l10n.linkedRootUnavailable,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: PopupMenuButton<String>(
+                  onSelected: (_) => LocalRoots.instance.removeShortcut(s),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                        value: 'unlink', child: Text(l10n.linkedRootUnlink)),
+                  ],
+                ),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) =>
+                      LinkedRootScreen(rootId: s.rootId, relDir: s.relDir),
                 )),
               ),
             ListTile(

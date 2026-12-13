@@ -17,7 +17,7 @@ import java.io.File
  * au lieu de le copier une fois. Le moteur, lui, n'ouvre que des CHEMINS et va
  * chercher ses compagnons par nom dans le dossier du fichier: Dart fait donc
  * « mettre en scène » le fichier et ses voisins dans un cache ([copy]) juste
- * avant la lecture. Voir docs/local_roots_proposal.md §5.
+ * avant la lecture.
  *
  * ⚠️ Un identifiant de document n'est un CHEMIN que chez le fournisseur du
  * stockage interne (`primary:Music/mods/x.mod`); Google Drive, OneDrive…

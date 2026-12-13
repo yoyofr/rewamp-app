@@ -246,6 +246,10 @@ typedef _ProbeGetIndexDart       = int   Function(int idx);
 typedef _ExtractArchiveNative    = Int32        Function(Pointer<Utf8> archivePath, Pointer<Utf8> destDir);
 typedef _ExtractArchiveDart      = int          Function(Pointer<Utf8> archivePath, Pointer<Utf8> destDir);
 typedef _ExtractLastErrorNative  = Pointer<Utf8> Function();
+typedef _ArchiveListNative       = Pointer<Uint8> Function(Pointer<Utf8> archivePath);
+typedef _ArchiveListDart         = Pointer<Uint8> Function(Pointer<Utf8> archivePath);
+typedef _ArchiveListFreeNative   = Void Function(Pointer<Uint8> list);
+typedef _ArchiveListFreeDart     = void Function(Pointer<Uint8> list);
 typedef _ExtractLastErrorDart    = Pointer<Utf8> Function();
 
 typedef _SidMd5Native = Pointer<Utf8> Function(Pointer<Utf8> path);
@@ -511,7 +515,7 @@ class RewampAudio {
   int _instrNameCacheGen = -1;
   _VizResizeRegisterDart?    _vizResizeRegisterFn;
   _VizRenderAndNotifyDart?   _vizRenderAndNotifyFn;
-  // Disposition: plusieurs visualiseurs dans la surface (docs/viz_layout_plan.md).
+  // Disposition: plusieurs visualiseurs dans la surface (1 à 4 tuiles).
   void Function(Pointer<Int32>, Pointer<Int32>, int)? _vizSetLayoutFn;
   _VizRegisterDart?          _vizLayoutRegisterFn;
   _VizRenderAndNotifyDart?   _vizLayoutRenderAndNotifyFn;
@@ -562,6 +566,8 @@ class RewampAudio {
   _ProbeGetIndexDart?    _probeSubsongIndexFn;
   _ExtractArchiveDart?   _extractArchiveFn;
   _ExtractLastErrorDart? _extractLastErrorFn;
+  _ArchiveListDart?      _archiveListFn;
+  _ArchiveListFreeDart?  _archiveListFreeFn;
   _SidMd5Dart?     _sidMd5Fn;
   _IsPlayingDart?  _isSeekingFn;
   _GetDoubleDart?  _seekProgressFn;
@@ -696,6 +702,13 @@ class RewampAudio {
       _extractLastErrorFn = _lib.lookupFunction<_ExtractLastErrorNative, _ExtractLastErrorDart>('rewamp_extract_last_error');
     } catch (_) {
       debugLog('rewamp_audio: rewamp_extract_archive not found — archive extraction disabled');
+    }
+
+    try {
+      _archiveListFn     = _lib.lookupFunction<_ArchiveListNative,     _ArchiveListDart>    ('rewamp_archive_list');
+      _archiveListFreeFn = _lib.lookupFunction<_ArchiveListFreeNative, _ArchiveListFreeDart>('rewamp_archive_list_free');
+    } catch (_) {
+      debugLog('rewamp_audio: rewamp_archive_list not found — archives cannot be browsed');
     }
 
     try {
@@ -1677,6 +1690,47 @@ class RewampAudio {
     } finally {
       calloc.free(pA);
       calloc.free(pD);
+    }
+  }
+
+  /// Les fichiers d'une archive, SANS l'extraire: `(chemin relatif en '/',
+  /// taille)` — taille null quand le format ne l'annonce pas (un `.gz` seul).
+  /// Null quand l'archive est illisible ou que la fonction manque (moteur
+  /// plus ancien). Lit les en-têtes seulement: immédiat pour zip/7z/lha/rar,
+  /// une passe de décompression entière pour un tar compressé.
+  List<(String, int?)>? archiveList(String archivePath) {
+    final fn = _archiveListFn, free = _archiveListFreeFn;
+    if (fn == null || free == null) return null;
+    final pA = archivePath.toNativeUtf8(allocator: calloc);
+    try {
+      final raw = fn(pA);
+      if (raw == nullptr) return null;
+      try {
+        var n = 0;
+        while (raw[n] != 0) {
+          n++;
+        }
+        // Un nom d'archive n'est pas toujours de l'UTF-8 (Shift-JIS, CP437):
+        // on ne lève pas dessus.
+        final text = utf8.decode(raw.asTypedList(n), allowMalformed: true);
+        final out = <(String, int?)>[];
+        for (final line in text.split('\n')) {
+          final tab = line.indexOf('\t');
+          if (tab <= 0) continue;
+          final size = int.tryParse(line.substring(0, tab));
+          var name = line.substring(tab + 1);
+          while (name.startsWith('./')) {
+            name = name.substring(2);
+          }
+          if (name.isEmpty) continue;
+          out.add((name, size == null || size < 0 ? null : size));
+        }
+        return out;
+      } finally {
+        free(raw);
+      }
+    } finally {
+      calloc.free(pA);
     }
   }
 

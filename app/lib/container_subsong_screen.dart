@@ -558,8 +558,8 @@ class _ContainerSubsongScreenState extends State<ContainerSubsongScreen> {
 
   SearchResult _resultFor(SubsongInfo sub) {
     final r = widget.result;
-    // La FORME d'identité suit la SOURCE de la liste.
-    // Tracklist serveur → `<uuid>#<rang>`,
+    // La FORME d'identité suit la SOURCE de la liste (décision
+    // prise pour les clés de compte des sous-chansons). Tracklist serveur → `<uuid>#<rang>`,
     // comme les dépliages: ce même fichier joué depuis un album produit des
     // clés de compte en RANG, et cet écran était le SEUL à produire des clés
     // « vrai index » pour un fichier à tracklist — deux lignes de compte pour

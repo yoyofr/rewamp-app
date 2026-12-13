@@ -62,7 +62,7 @@
 #define CPC_RATE        44100
 #define CPC_VOICES      3
 #define CPC_FIFO_FRAMES 8192
-#define CPC_SCOPE_RING  (SOUND_BUFFER_SIZE_SAMPLE * 4 * 2)   /* 4096, PLUGINS.md §2.3 */
+#define CPC_SCOPE_RING  (SOUND_BUFFER_SIZE_SAMPLE * 4 * 2)   /* 4096: >= ~2212 for the scope trigger */
 /* Boot: the 6128 firmware reaches BASIC's Ready after ≈0.9 s emulated; keys
  * typed earlier are LOST (measured in the harness: 0.8 s → the command never
  * runs, 0.9 s → it does). 1.2 s for margin — it costs ~40 ms of host CPU.
@@ -411,7 +411,7 @@ static RewampDecoder* cpc_open(const char* path, RewampAudioFormat* outFormat) {
     free(dsk);
     if (!inserted) { cpc_close(dec); return NULL; }
 
-    /* Voice data BEFORE the first emulated sample (PLUGINS.md §2.6). */
+    /* Voice data BEFORE the first emulated sample (buffers are NULL until reset). */
     rewamp_channel_data_reset(CPC_VOICES);
     rewamp_channel_data_set_ring_write_size(CPC_SCOPE_RING);
     rewamp_voices_meta_reset();

@@ -11,7 +11,7 @@ import 'package:flutter/services.dart';
 ///
 /// A MethodChannel rather than a plugin, following `rewamp/route_picker`: the
 /// three lines of platform API below are less code than a dependency, and add
-/// no `pod install` to the build.
+/// no `pod install` to the build (a plugin on Apple means re-running it).
 ///
 /// Reference-COUNTED, not a boolean: the player screen and its fullscreen mode
 /// both want the screen awake, they mount and unmount in either order, and a

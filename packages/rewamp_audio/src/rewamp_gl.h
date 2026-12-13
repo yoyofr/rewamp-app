@@ -47,7 +47,7 @@ int  rewamp_gl_width(void);
 int  rewamp_gl_height(void);
 
 // ── Tile: several visualizers composed in ONE surface ───────────────────────
-// (docs/viz_layout_plan.md) A renderer never asks for the SURFACE: it draws
+// A renderer never asks for the SURFACE: it draws
 // into the current TARGET, which is the whole surface by default and one
 // rectangle of it while a layout is being composed. Defined once, in
 // rewamp_viz_render.cpp, for every platform back-end.

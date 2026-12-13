@@ -72,7 +72,7 @@
 #define ZX_FIFO_FRAMES  8192
 #define ZX_SCOPE_RING   (SOUND_BUFFER_SIZE_SAMPLE * 4 * 2)
 /* Power-on until the ROM listens to the keyboard. Measured in the harness:
- * see the numbers next to the constants in docs/ENGINES.md (ZXSPECTRUM). */
+ * 2.5 s boots reliably, 1.5 s loses the typed keys. */
 #ifndef ZX_BOOT48_US
 #define ZX_BOOT48_US    2500000u
 #endif
@@ -439,7 +439,7 @@ static RewampDecoder* zxs_open(const char* path, RewampAudioFormat* outFormat) {
     dec->head = (float*)calloc(ZX_FIFO_FRAMES * 2, sizeof(float));
     if (!dec->sys || !dec->snap || !dec->fifo || !dec->head) { zxs_close(dec); return NULL; }
 
-    /* Voice data BEFORE the first emulated sample (PLUGINS.md §2.6). */
+    /* Voice data BEFORE the first emulated sample (buffers are NULL until reset). */
     rewamp_channel_data_reset(ZX_VOICES);
     rewamp_channel_data_set_ring_write_size(ZX_SCOPE_RING);
 

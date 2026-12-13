@@ -60,7 +60,7 @@ namespace {
 
 const int      kRate       = 44100;
 const int      kVoices     = 4;
-const int      kRingSize   = SOUND_BUFFER_SIZE_SAMPLE * 4 * 2;   // 4096, PLUGINS.md §2.3
+const int      kRingSize   = SOUND_BUFFER_SIZE_SAMPLE * 4 * 2;   // 4096 ≥ ~2212 (scope)
 const uint32_t kPaulaClock = 3546895;                            // PAL
 const double   kMaxSimSecs = 60.0 * 60.0;                        // garde-fou de la mesure
 const size_t   kMaxFile    = 16u * 1024u * 1024u;

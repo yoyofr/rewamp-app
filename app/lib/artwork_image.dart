@@ -68,8 +68,8 @@ class ArtworkCache {
   /// d'un même dossier partageaient alors un unique `mdat.jpg`. Constaté sur un
   /// vrai profil: un seul `mdat.jpg` pour « monkey island », « carl lewis
   /// challenge » et « carl lewis challenge-ingame ». C'est la CINQUIÈME fois
-  /// que cette convention mord (titre, placeholder, porte multi-pistes, nom
-  /// de conteneur).
+  /// que cette convention mord (titre, placeholder, porte multi-pistes, nom de
+  /// conteneur).
   ///
   /// Garder le nom entier rend la collision impossible sans avoir à deviner si
   /// le nom est de forme préfixe: `mdat.monkey island.jpg`, `Chrono
@@ -187,7 +187,12 @@ class ArtworkCache {
     final pending = _pending[url];
     if (pending == null) {
       _pending[url] = _startDownload(url, targetPath, priority: priority)
-          .whenComplete(() => _pending.remove(url));
+          // Un bloc, pas une flèche: `remove` rend ce futur même, et
+          // `whenComplete` attendrait alors son propre résultat sans fin
+          // (awaitDownload ne rendait jamais la main pendant une descente).
+          .whenComplete(() {
+        _pending.remove(url);
+      });
     } else if (priority && !_pendingPriority.contains(url)) {
       _pendingPriority.add(url);
       unawaited(_startDownload(url, targetPath, priority: true)

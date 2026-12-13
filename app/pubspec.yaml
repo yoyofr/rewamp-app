@@ -4,7 +4,7 @@ publish_to: 'none'
 # The part after "+" is the build number. TestFlight and the Play Console both
 # refuse an upload whose build number is not strictly greater than the last one
 # they accepted — bump it on EVERY upload, even when 0.1.0 does not move.
-version: 1.3.0+25
+version: 1.3.1+26
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -63,7 +63,7 @@ dependencies:
   desktop_drop: ^0.8.4
   # ⚠️ Plancher 4.3.3: la version où les shaders ont été réécrits pour
   # Impeller sur ANGLE (Windows). En dessous, la première image attend ~25 s
-  # et la lentille perd sa réfraction — voir docs/BUILD_WINDOWS.md §5.10.
+  # et la lentille perd sa réfraction.
   liquid_glass_easy: ^4.3.3
   window_manager: ^0.5.2
   # Les écrans branchés: le mini lecteur ne rouvre à sa place d'hier que si

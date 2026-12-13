@@ -64,8 +64,11 @@ Future<Set<String>> _missingPaths(Iterable<String> paths) async {
     for (final p in list) {
       // Racine SAF joignable: le fichier sera mis en scène à la lecture — il
       // n'est pas « sur un autre appareil » parce qu'il n'a jamais joué ici.
+      // Même règle pour un membre d'archive d'un dossier lié dont le cache
+      // a été vidé: il se re-déplie à la lecture.
       _presence[p] = !gone.contains(p) ||
-          LocalRoots.instance.isVirtuallyPresent(p);
+          LocalRoots.instance.isVirtuallyPresent(p) ||
+          LocalRoots.instance.isRestorableArchiveMember(p);
     }
   }
   return {for (final p in paths) if (_presence[p] == false) p};

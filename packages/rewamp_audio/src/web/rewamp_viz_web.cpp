@@ -98,7 +98,7 @@ EMSCRIPTEN_KEEPALIVE int rewamp_web_viz_select(int mode, int w, int h) {
     return 0;
 }
 
-// Disposition: plusieurs visualiseurs dans le canvas (docs/viz_layout_plan.md).
+// Disposition: plusieurs visualiseurs dans le canvas (1 à 4 tuiles).
 // `spec` = "mode:zone,mode:zone" en NUMÉROS (ceux de rewamp_viz_set_layout);
 // les règles (pas de chevauchement, un mode une fois) sont celles de la page
 // (webapp/vizlayout.js). L'avance demandée est la plus grande des tuiles.

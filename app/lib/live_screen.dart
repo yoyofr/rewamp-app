@@ -16,7 +16,7 @@ import 'user_settings.dart';
 ///
 /// Le serveur ne rend AUCUNE heure d'écoute, seulement une TRANCHE (`now` /
 /// `hour` / `today`); le SEUIL d'auditeurs sous lequel rien n'est publié est
-/// au serveur (docs/live_threshold_proposal.md), l'écran ne le cite nulle
+/// fixé au serveur, l'écran ne le cite nulle
 /// part. Dans une tranche, l'ordre est celui du nombre
 /// d'écoutes et on ne le retouche pas. Un même morceau peut figurer dans
 /// `hour` ET `today`. Rafraîchi toutes les 20 s tant que l'écran est monté.

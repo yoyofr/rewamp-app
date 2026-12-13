@@ -2,8 +2,8 @@
  * (rewamp_add_psgplay, cmake/rewamp.cmake). psgplay est écrit en C GNU (macros
  * du noyau Linux); ce fichier ne couvre que ce qui se règle SANS toucher à
  * l'arbre. Le reste (expressions-instructions, macros variadiques nommées,
- * terminaisons `;` des *_BITFIELD) est corrigé dans l'arbre vendoré lui-même,
- * voir docs/BUILD_WINDOWS.md §6.4. */
+ * terminaisons `;` des *_BITFIELD) est corrigé dans l'arbre vendoré lui-même
+ * (retouches minimales, PCM identique à GCC). */
 #ifndef REWAMP_PSGPLAY_MSVC_H
 #define REWAMP_PSGPLAY_MSVC_H
 

@@ -18,6 +18,7 @@ importScripts('dist/' + B.extractJs);
 
 onmessage = async e => {
   let { buf, off, len } = e.data;
+  const name = e.data.name || '';   // nom d'origine: nomme le fichier d'un .gz/.xz seul
   const fail = (error, rc) => {
     const back = buf ? { buf, off, len } : {};
     postMessage({ ok: false, error: String(error), rc, ...back }, buf ? [buf] : []);
@@ -50,7 +51,7 @@ onmessage = async e => {
     M.FS.mkdir('/in');
     // canOwn: MEMFS garde CETTE vue au lieu de copier l'archive.
     M.FS.writeFile('/in/a', new Uint8Array(buf, off, len), { canOwn: true });
-    const rc = M.ccall('rewamp_extract_to_js', 'number', ['string'], ['/in/a']);
+    const rc = M.ccall('rewamp_extract_to_js_named', 'number', ['string', 'string'], ['/in/a', name]);
     if (rc !== 0) return fail(`extraction ${rc}: ${M.ccall('rewamp_extract_js_last_error', 'string', [], [])}`, rc);
     M.FS.unlink('/in/a'); buf = null;   // l'archive n'est plus rendue: elle est dépliée
     postMessage({ ok: true, n });

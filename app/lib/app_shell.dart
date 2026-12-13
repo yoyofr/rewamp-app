@@ -37,6 +37,7 @@ import 'player_controller.dart' show PlayerController, QueueEntry;
 import 'queue_persistence.dart';
 import 'autoplay.dart';
 import 'sleep_timer.dart';
+import 'library_identity.dart' show LibraryRoots;
 import 'library_presence.dart' show presentPaths;
 import 'list_station.dart';
 import 'local_roots.dart' show LocalRoots;
@@ -49,7 +50,8 @@ import 'mini_player.dart';
 import 'mini_window.dart';
 import 'mini_window_player.dart';
 import 'download_banner.dart';
-import 'local_ops.dart' show LocalOpsBanner;
+import 'portable_path.dart' show joinPortable;
+import 'local_ops.dart';
 import 'download_cancel.dart';
 import 'document_portal.dart';
 import 'download_manager.dart';
@@ -94,10 +96,14 @@ import 'font_fallback.dart';
 /// Appliqué aux chemins de démarrage (_startAlbumQueue, _startLocalTrackQueue)
 /// ET d'ajout (_onAlbumQueueAdd, _onLocalTracksQueueAdd) — jamais en silence
 /// (règle des caps annoncés): le plafonnement se dit par un AppSnack
-/// `queueLimitReached`. 2000 et pas moins: le plus gros album du catalogue
-/// fait 1184 pistes (Wario Ware Inc, modland — mesuré en base le 2026-08-27,
-/// 3 albums > 500, aucun > 1200) et un album doit toujours se lire ENTIER.
-const int kQueueLimit = 2000;
+/// `queueLimitReached`. 5000 = le plafond d'une PLAYLIST côté serveur
+/// (`playlist item limit reached (5000)`): une playlist pleine doit se lire
+/// entière (2000 jusqu'au 2026-12-08, qui la coupait). Le plus gros album du
+/// catalogue fait 1184 pistes (Wario Ware Inc, modland, 2026-08-27).
+/// Coût mesuré: l'instantané de la file pèse ~700 octets par entrée, soit
+/// 3,5 Mo et ~18 ms d'encodage sur un Mac à 5000 — d'où l'écriture GROUPÉE
+/// de [_AppShellState._persistQueue].
+const int kQueueLimit = 5000;
 
 /// Plugin name to pin for a .mid, from the « Synthé MIDI » setting — null =
 /// no pin (auto). Pure so it can be tested without the native engine.
@@ -393,6 +399,12 @@ class _AppShellState extends State<AppShell>
         }
       } else {
         track = (item as _LocalItem).track;
+        if (isDeferredArchiveTrack(track)) {
+          await _expandDeferredArchive(item);
+          cancel.throwIfCancelled();
+          if (index < _queue.length) await _playCarPlayAt(index);
+          return;
+        }
         if (track.filePath.isNotEmpty && !await LocalRoots.instance.existsHere(track.filePath)) {
           await LocalRoots.instance.materialize([track.filePath]);
           cancel.throwIfCancelled();
@@ -481,8 +493,12 @@ class _AppShellState extends State<AppShell>
   // Les lots du serveur attendent dans [_stationBuffer]. Contrairement à la
   // radio de série, ajouter à la file ne la quitte pas (comme le ∞); seul un
   // NOUVEAU lancement la quitte (_exitStation).
-  StationNext? _station;
-  final List<SearchResult> _stationBuffer = [];
+  //
+  // Le tampon tient des LIGNES du catalogue (SearchResult) ou des CHEMINS de
+  // fichiers locaux (String, radio du navigateur local): _stationItemOf fait
+  // l'entrée de file de l'une ou de l'autre.
+  Future<List<Object>> Function()? _station;
+  final List<Object> _stationBuffer = [];
   bool _stationFilling = false;
   /// La fin de file qui n'a RIEN donné: pas de nouvelle demande à chaque
   /// tick, seulement quand la file a changé ou sur « suivant ».
@@ -845,6 +861,8 @@ class _AppShellState extends State<AppShell>
     globalOnOpenSubsongsForTrack = _openSubsongListForTrack;
     globalOnOpenPresets   = _pushPresets;
     globalOpenLocalPaths  = _openLocalPaths;
+    globalOpenLocalRadio  = _startLocalStation;
+    globalOpenLocalArchiveAt = _openLocalArchiveAt;
     globalOpenExternalPaths = _openExternalPaths;
     globalRunCliCommand   = _runCliCommand;
     // Raccourcis clavier du bureau: UN répartiteur global (app_shortcuts.dart).
@@ -1174,6 +1192,11 @@ class _AppShellState extends State<AppShell>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
+    // L'app quitte le premier plan (elle peut être tuée sans autre signal):
+    // l'écriture groupée de la file part tout de suite.
+    if (state != AppLifecycleState.resumed && _persistQueueTimer != null) {
+      _persistQueueNow();
+    }
     // Back from the background: the featured rail is calendar-driven (a party
     // podium, a "this month N years ago") and the trends move server-side, so
     // stale data is refetched. TTL-guarded inside HomeRefresh.
@@ -1212,6 +1235,8 @@ class _AppShellState extends State<AppShell>
 
   @override
   void dispose() {
+    // Une écriture de la file en attente part maintenant.
+    if (_persistQueueTimer != null) _persistQueueNow();
     _handoffBeat?.cancel();
     _controller.stateChanges.removeListener(_onHandoffState);
     AppShortcuts.uninstall();
@@ -1813,6 +1838,152 @@ class _AppShellState extends State<AppShell>
   /// appui long ([withPlayChoiceSheet]). [preset]: [forced] vient d'un
   /// RÉGLAGE et non d'une option explicite — « ensuite / à la fin » sans rien
   /// en cours veut alors dire « lire », comme la feuille le décide.
+  /// Une piste touchée DANS une archive (écran « archive comme dossier »):
+  /// l'archive est dépliée et entre dans la file en entier, la lecture part
+  /// de cette piste — comme un album dont on touche un morceau. « Ensuite » /
+  /// « à la fin » n'ajoutent que la piste touchée (et ses sous-chansons).
+  Future<void> _openLocalArchiveAt(String archive, String memberRel) async {
+    if (!mounted) return;
+    var choice = playChoiceFor(UserSettings.instance.playStartInApp);
+    final placement = takeQueuePlacement();
+    if (placement != null) choice = placement ? PlayChoice.end : PlayChoice.next;
+    if (choice == null || playChoiceSheetForced) {
+      choice = await showPlayChoiceSheet(context,
+          title: memberRel.split('/').last);
+      if (choice == null || !mounted) return;
+    }
+    if (choice != PlayChoice.now && _queue.isEmpty && !_controller.hasFile) {
+      choice = PlayChoice.now;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    var tracks = const <TrackRecord>[];
+    LocalOps.instance.begin(LocalOpKind.open,
+        name: p.basename(archive), phase: LocalOpPhase.copying);
+    try {
+      final paths = await LocalRoots.instance.materialize([archive]);
+      if (paths.isNotEmpty) {
+        LocalOps.instance.phase(LocalOpPhase.extracting);
+        tracks = await tracksForLocalPath(paths.first, controller: _controller);
+      }
+    } catch (e) {
+      debugPrint('[queue] archive $archive: $e');
+    } finally {
+      LocalOps.instance.end();
+    }
+    if (!mounted) return;
+    if (tracks.isEmpty) {
+      AppSnack.showOn(messenger, l10n.homeArchiveEmpty,
+          duration: const Duration(seconds: 2));
+      return;
+    }
+    final member = joinPortable(
+        await RewampDb.localArchiveCacheDir(archive), memberRel);
+    if (!mounted) return;
+    final start = tracks.indexWhere((t) => p.equals(t.filePath, member));
+    _exitRadio();
+    _exitStation();
+    if (choice == PlayChoice.now) {
+      await _startLocalTrackQueue(context, tracks,
+          startIndex: start < 0 ? null : start);
+      return;
+    }
+    final only = start < 0
+        ? tracks
+        : [for (final t in tracks) if (p.equals(t.filePath, member)) t];
+    await _onLocalTracksQueueAdd(only,
+        atEnd: choice != PlayChoice.next, silent: true);
+    if (!mounted) return;
+    AppSnack.showOn(messenger, l10n.shellTracksQueued(only.length),
+        duration: const Duration(seconds: 2));
+  }
+
+  /// Dépliages d'archive en cours, par entrée: la préparation du morceau
+  /// suivant et la lecture peuvent demander la même en même temps.
+  final _archiveExpanding = <_LocalItem, Future<void>>{};
+
+  /// Remplace dans la file l'entrée [item] — une archive pas encore dépliée
+  /// (isDeferredArchiveTrack) — par ses pistes. Une archive vide, illisible
+  /// ou injoignable QUITTE la file: la laisser ferait buter la lecture dessus
+  /// à chaque passage. L'entrée se retrouve par IDENTITÉ, pas par position:
+  /// la file a pu bouger pendant la copie et l'extraction.
+  //
+  // ⚠️ Le rappel de `whenComplete` est un BLOC, pas une flèche: `remove` rend
+  // la valeur retirée, c'est-à-dire CE futur, et `whenComplete` attend tout
+  // futur que son rappel renvoie — il s'attendait donc lui-même, pour
+  // toujours. L'archive était bien dépliée dans la file, mais « suivant » ne
+  // chargeait jamais sa première piste.
+  Future<void> _expandDeferredArchive(_LocalItem item) =>
+      _archiveExpanding[item] ??= _expandDeferredArchiveNow(item)
+          .whenComplete(() {
+        _archiveExpanding.remove(item);
+      });
+
+  Future<void> _expandDeferredArchiveNow(_LocalItem item) async {
+    final archive = item.track.filePath;
+    var tracks = const <TrackRecord>[];
+    final ops = LocalOps.instance;
+    ops.begin(LocalOpKind.open,
+        name: p.basename(archive), phase: LocalOpPhase.copying);
+    try {
+      final paths = await LocalRoots.instance.materialize([archive]);
+      if (paths.isNotEmpty) {
+        ops.phase(LocalOpPhase.extracting);
+        tracks = await tracksForLocalPath(paths.first, controller: _controller);
+      }
+    } catch (e) {
+      debugPrint('[queue] archive $archive: $e');
+    } finally {
+      ops.end();
+    }
+    final i = _queue.indexWhere((q) => identical(q, item));
+    if (i < 0) return; // retirée de la file entre-temps
+    (tracks, _) = filterQueueSubsongs(tracks, null,
+        minMs: minSubsongMs,
+        fileKey: (t) => t.filePath,
+        durationMs: (t) =>
+            t.durationS == null ? null : (t.durationS! * 1000).round());
+    // Radio de fichiers locaux: l'archive n'apporte qu'UNE de ses pistes.
+    if (item.radio) {
+      tracks = pickOnePerSource(tracks,
+          sourceKey: (_) => archive, minMs: minSubsongMs);
+    }
+    // Le plafond de la file vaut ici aussi: l'archive comptait pour UNE
+    // entrée, ses pistes ne doivent pas l'emmener au-delà. Annoncé, comme
+    // partout (une archive qui n'a plus de place quitte la file).
+    final room = kQueueLimit - (_queue.length - 1);
+    if (tracks.length > room) {
+      tracks = tracks.sublist(0, room < 0 ? 0 : room);
+      if (mounted) {
+        AppSnack.show(context, context.l10n.queueLimitReached(kQueueLimit),
+            duration: const Duration(seconds: 4));
+      }
+    }
+    _queue.replaceRange(i, i + 1, [
+      for (final t in tracks) item.inheritOrigin(_LocalItem(t, _seq())),
+    ]);
+    // Une entrée AVANT la piste en cours qui change de taille la décale.
+    if (i < _queueIdx) {
+      _queueIdx += tracks.length - 1;
+      _controller.updateQueueIdx(_queueIdx);
+    }
+    _syncControllerQueue();
+    _refreshQueueNav();
+  }
+
+  /// D'où vient une piste locale, pour n'en garder qu'une par source: l'archive
+  /// dont elle est sortie (dossier lié, ou archive simplement ouverte), sinon
+  /// son fichier — les sous-chansons d'un module partagent son chemin.
+  String _localSourceKey(TrackRecord t) {
+    final linked = LocalRoots.instance.archiveOfMember(t.filePath);
+    if (linked != null) return linked;
+    final cache = LibraryRoots.archiveCache;
+    if (cache != null && p.isWithin(cache, t.filePath)) {
+      return p.join(cache, p.split(p.relative(t.filePath, from: cache)).first);
+    }
+    return t.filePath;
+  }
+
   Future<void> _openLocalPaths(List<String> pathsIn,
       {PlayChoice? forced,
       bool shuffle = false,
@@ -1855,26 +2026,52 @@ class _AppShellState extends State<AppShell>
     }
     // Dossiers liés: mis en scène (Android) / descendus (iOS) AVANT tout —
     // la suite lit les fichiers (sonde, M3U, sous-chansons).
-    final paths = await LocalRoots.instance.materialize(pathsIn);
-    if (paths.isEmpty || !mounted) return;
+    //
+    // Plusieurs archives dans le lot: seule la première est ouverte ici, les
+    // autres entrent dans la file comme UNE entrée chacune, dépliée à son
+    // tour (splitLazyArchives) — ni copiées ni dépliées d'avance.
     final l10n      = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-
-    final tracks = await tracksForLocalPaths(
-      paths,
-      controller: _controller,
-      // Un dépôt filtre TOUJOURS, à un fichier comme à cent: le filtre doit
-      // passer AVANT la feuille de choix, sinon on demande où ranger une
-      // pochette. Rien ne reste ⇒ `nothingPlayable` le dit et on s'arrête là.
-      filterCandidates: true,
-      report: (n) => AppSnack.showOn(messenger, switch (n) {
-        LocalOpenNotice.extractingArchive  => l10n.homeExtractingArchive,
-        LocalOpenNotice.archiveEmpty       => l10n.homeArchiveEmpty,
-        LocalOpenNotice.playlistUnreadable => l10n.homePlaylistUnreadable,
-        LocalOpenNotice.presetsImported    => l10n.pmPresetsImported,
-        LocalOpenNotice.nothingPlayable    => l10n.homeNothingPlayable,
-      }, duration: const Duration(seconds: 2)),
-    );
+    final tracks = <TrackRecord>[];
+    for (final part in splitLazyArchives(pathsIn)) {
+      if (part is String) {
+        tracks.add(deferredArchiveTrack(part));
+        continue;
+      }
+      // Une archive dans ce qu'on ouvre tout de suite: le bandeau la nomme
+      // dès la COPIE (Android la recopie du dossier lié avant de la déplier),
+      // l'attente n'est jamais muette.
+      final run = part as List<String>;
+      final shown = run.where(isLocalArchivePath).firstOrNull;
+      if (shown != null) {
+        LocalOps.instance.begin(LocalOpKind.open,
+            name: p.basename(shown), phase: LocalOpPhase.copying);
+      }
+      try {
+        final paths = await LocalRoots.instance.materialize(run);
+        if (!mounted) return;
+        if (paths.isEmpty) continue;
+        if (shown != null) LocalOps.instance.phase(LocalOpPhase.extracting);
+        tracks.addAll(await tracksForLocalPaths(
+          paths,
+          controller: _controller,
+          // Un dépôt filtre TOUJOURS, à un fichier comme à cent: le filtre
+          // doit passer AVANT la feuille de choix, sinon on demande où ranger
+          // une pochette. Rien ne reste ⇒ `nothingPlayable` le dit.
+          filterCandidates: true,
+          report: (n) => AppSnack.showOn(messenger, switch (n) {
+            LocalOpenNotice.extractingArchive  => l10n.homeExtractingArchive,
+            LocalOpenNotice.archiveEmpty       => l10n.homeArchiveEmpty,
+            LocalOpenNotice.playlistUnreadable => l10n.homePlaylistUnreadable,
+            LocalOpenNotice.presetsImported    => l10n.pmPresetsImported,
+            LocalOpenNotice.nothingPlayable    => l10n.homeNothingPlayable,
+          }, duration: const Duration(seconds: 2)),
+        ));
+      } finally {
+        if (shown != null) LocalOps.instance.end();
+      }
+      if (!mounted) return;
+    }
     if (!mounted || tracks.isEmpty) return;
 
     if (forced != null) {
@@ -2729,6 +2926,8 @@ class _AppShellState extends State<AppShell>
           },
           autoplay: item.autoplay,
           radio: item.radio,
+          pendingArchive:
+              item is _LocalItem && isDeferredArchiveTrack(item.track),
         );
       }).toList(),
       currentIdx: _queueIdx,
@@ -2775,7 +2974,22 @@ class _AppShellState extends State<AppShell>
   /// Snapshot the queue + current index (fire-and-forget JSON write).
   /// Online items keep their full SearchResult; local items only their DB
   /// track id (re-fetched at restore, so metadata stays current).
+  ///
+  /// GROUPÉE: une rafale de modifications (un geste en enchaîne plusieurs, et
+  /// chaque changement de piste passe ici) ne fait qu'UNE écriture, 400 ms
+  /// après la dernière. Construire et encoder l'instantané est proportionnel
+  /// à la file, sur le fil de l'interface.
   void _persistQueue() {
+    _persistQueueTimer?.cancel();
+    _persistQueueTimer =
+        Timer(const Duration(milliseconds: 400), _persistQueueNow);
+  }
+
+  Timer? _persistQueueTimer;
+
+  void _persistQueueNow() {
+    _persistQueueTimer?.cancel();
+    _persistQueueTimer = null;
     final items = <Map<String, dynamic>>[];
     for (final it in _queue) {
       switch (it) {
@@ -3065,7 +3279,11 @@ class _AppShellState extends State<AppShell>
             continue;
         }
         if (rows.isEmpty) continue;
-        return rows[_rand.nextInt(rows.length)];
+        // Une piste de l'album au hasard — et si c'est un fichier à
+        // sous-chansons, UNE de ses entrées, pas la première.
+        final row = rows[_rand.nextInt(rows.length)];
+        final subs = await _subsongEntries(row, eager: false);
+        return subs.isEmpty ? row : _radioEntryOf(subs);
       } catch (_) {
         // network / extraction failure on this entry — try another
       }
@@ -3108,13 +3326,13 @@ class _AppShellState extends State<AppShell>
   /// Démarre une station: un seul morceau dans la file, joué; la fenêtre se
   /// remplit ensuite à chaque avance (_maybeFillStation, depuis _playAt).
   /// [first] = le premier lot du serveur, qui devient le tampon.
-  Future<void> _startStation(BuildContext ctx, List<SearchResult> first,
-      StationNext next) async {
+  Future<void> _startStation(BuildContext ctx, List<Object> first,
+      Future<List<Object>> Function() next) async {
     _exitRadio();
     _exitStation();
     _station = next;
     _stationBuffer.addAll(first);
-    _OnlineItem? item;
+    _QueueItem? item;
     while (item == null && _stationBuffer.isNotEmpty) {
       item = await _stationItemOf(_stationBuffer.removeAt(0));
       if (!mounted || !identical(_station, next)) return;  // autre lancement
@@ -3150,14 +3368,62 @@ class _AppShellState extends State<AppShell>
   bool get _stationLive =>
       _station != null && _queue.isNotEmpty && _controller.loopMode != 1;
 
-  /// UNE entrée par morceau, comme le ∞: un fichier à sous-chansons entre par
-  /// son sous-chant de DÉPART (dépliage sans téléchargement, `eager: false`);
-  /// un UADE dont le serveur ne connaît pas la liste reste DIFFÉRÉ.
-  Future<_OnlineItem?> _stationItemOf(SearchResult r) async {
+  /// Radio du navigateur de fichiers locaux (dossier lié, imports,
+  /// téléchargements, onglet local de la recherche): une STATION comme les
+  /// autres — quelques entrées dans la file, complétées en avançant, un
+  /// historique borné. Elle mettait TOUT le dossier dans la file (retour
+  /// auteur du 2026-12-12). Les chemins sont tirés par [DeckStation] (chaque
+  /// fichier, chaque archive une fois par tour), et ne sont lus qu'au moment
+  /// d'entrer dans la file (_localStationItemOf).
+  Future<void> _startLocalStation(List<String> pathsIn) async {
+    final paths = <String>{
+      for (final x in pathsIn)
+        if (!isFmBankFileName(x)) x,
+    }.toList();
+    if (paths.isEmpty || !mounted) return;
+    final deck = DeckStation<String, String>(paths, (x) async => [x]);
+    final first = await deck.next();
+    if (first.isEmpty || !mounted) return;
+    await _startStation(context, first, deck.next);
+  }
+
+  /// L'entrée de file d'un chemin de la radio locale: UNE piste du fichier
+  /// (ou de l'archive), tirée hors des trop courtes. Une archive entre
+  /// DIFFÉRÉE, comme dans un lot: dépliée à son tour, réduite à une piste
+  /// parce que l'entrée est marquée radio (_expandDeferredArchive). Ce qui
+  /// n'est pas jouable (compagnon, pochette) ne donne rien.
+  Future<_LocalItem?> _localStationItemOf(String path) async {
     try {
-      final subs = _rotateToTopEntry(r, await _subsongEntries(r, eager: false));
+      if (isLocalArchivePath(path)) {
+        return _LocalItem(deferredArchiveTrack(path), _seq())..radio = true;
+      }
+      final paths = await LocalRoots.instance.materialize([path]);
+      if (paths.isEmpty || !mounted) return null;
+      final tracks = await tracksForLocalPaths(paths,
+          controller: _controller, filterCandidates: true);
+      if (tracks.isEmpty) return null;
+      final one = pickOnePerSource(tracks,
+          sourceKey: _localSourceKey, minMs: minSubsongMs, random: _rand);
+      if (one.isEmpty) return null;
+      return _LocalItem(one.first, _seq())..radio = true;
+    } catch (e) {
+      debugPrint('[station] $path: $e');
+      return null;
+    }
+  }
+
+  /// UNE entrée par morceau: un fichier à sous-chansons ou un album entre par
+  /// une de ses entrées, tirée AU HASARD hors des trop courtes
+  /// (pickRadioEntry; dépliage sans téléchargement, `eager: false`). Un UADE
+  /// dont le serveur ne connaît pas la liste reste DIFFÉRÉ: le tirage se fait
+  /// quand il se déplie, à son tour (_playAt).
+  Future<_QueueItem?> _stationItemOf(Object o) async {
+    if (o is String) return _localStationItemOf(o);
+    final r = o as SearchResult;
+    try {
+      final subs = await _subsongEntries(r, eager: false);
       if (subs.isEmpty) return null;
-      final first = subs.first;
+      final first = _radioEntryOf(subs);
       final deferred = subs.length == 1 &&
           UadeInfoService.isUadePath(first.filename) &&
           !_isResolvedSubsong(first);
@@ -3166,6 +3432,10 @@ class _AppShellState extends State<AppShell>
       return null;
     }
   }
+
+  /// L'entrée qu'une radio retient parmi [subs] (voir pickRadioEntry).
+  SearchResult _radioEntryOf(List<SearchResult> subs) => pickRadioEntry(subs,
+      durationMs: (x) => x.durationMs, minMs: minSubsongMs, random: _rand);
 
   /// Garde au plus [_radioBehind] entrées derrière la piste en cours.
   void _trimStationBehind() {
@@ -3956,6 +4226,14 @@ class _AppShellState extends State<AppShell>
         adopt = () async =>
             _playResolvedOnline(result, file, sub, artworkDir, adopt: true);
       case _LocalItem(:final track):
+        // Archive pas encore dépliée: la déplier PENDANT que le morceau
+        // courant joue, puis réarmer sur sa première piste.
+        if (isDeferredArchiveTrack(track)) {
+          _disarmNext();
+          unawaited(_expandDeferredArchive(item)
+              .then((_) { if (mounted) _armNext(); }));
+          return;
+        }
         if (!await LocalRoots.instance.existsHere(track.filePath)) {
           if (kDebugMode) debugPrint('[gapless] pas d\'armement: ${p.basename(track.filePath)} absent');
           _disarmNext();
@@ -4076,8 +4354,11 @@ class _AppShellState extends State<AppShell>
                       // carries subsong 0's and withSubsong copies it.
                       durationMs: playable[k].lengthMs)
               ];
+              // Radio: le fichier ne compte que pour UN morceau, tiré ici
+              // puisque sa liste n'était pas connue au remplissage.
+              final kept = item.radio ? [_radioEntryOf(rows)] : rows;
               _queue.replaceRange(i, i + 1, [
-                for (final r in rows) item.inheritOrigin(_OnlineItem(r, _seq()))
+                for (final r in kept) item.inheritOrigin(_OnlineItem(r, _seq()))
               ]);
               _syncControllerQueue();
               _refreshQueueNav();
@@ -4206,6 +4487,16 @@ class _AppShellState extends State<AppShell>
         }
         _consecutiveDlFailures = 0;
       case _LocalItem(:final track):
+        // Archive pas encore dépliée: ses pistes prennent sa place, puis la
+        // position est rejouée — sur sa première piste, ou sur l'entrée
+        // suivante si l'archive n'a rien donné.
+        if (isDeferredArchiveTrack(track)) {
+          await _expandDeferredArchive(item);
+          if (!mounted) return;
+          if (i < _queue.length) return _playAt(i, revertTo: prevIdx);
+          _restoreQueueIdx(prevIdx);
+          return;
+        }
         // Dossier LIÉ: un fichier pas encore mis en scène (Android, cache SAF)
         // ou pas encore descendu (iOS, iCloud) le devient ICI. No-op sinon.
         if (!await LocalRoots.instance.existsHere(track.filePath)) {
@@ -4218,6 +4509,9 @@ class _AppShellState extends State<AppShell>
         if (!await LocalRoots.instance.existsHere(track.filePath)) {
           await RewampDb.reExtractForMissingLocalPath(track.filePath);
         }
+        // Membre d'une archive d'un dossier lié: son extraction vient de
+        // servir (l'élagage du cache retire les plus anciennement jouées).
+        unawaited(LocalRoots.instance.touchArchiveOfMember(track.filePath));
         if (track.onlineId != null &&
             !await LocalRoots.instance.existsHere(track.filePath)) {
           // The collection is derivable from where the file lives/lived

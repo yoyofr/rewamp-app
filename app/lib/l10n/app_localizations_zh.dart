@@ -5125,35 +5125,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sleepTimerNothingToPlay => '没有可开始播放的最近收听记录';
 
   @override
-  String get releaseNotesV13Compare =>
-      '盲听测试一对一：与排行榜上的其他玩家比较成绩——逐日曲线（得分、答对数、累计），并按系列、题型和平台细分。可在“账户”中选择是否允许他人与你比较。';
+  String get releaseNotesV14Archives =>
+      '归档：在已链接的文件夹中，ZIP、7z 或 RAR（包括固实 RAR）会像文件夹一样打开，单独的 .gz 或 .xz 可直接播放。归档只在轮到它时才解压，清除缓存后也会自动恢复。';
 
   @override
-  String get releaseNotesV13Remix =>
-      '混音：OC ReMix、AmigaRemix 和 RKO 会注明原作曲者，链接到原声音乐并可播放原曲；OC ReMix 专辑有自己的资料页（制作人员、参考链接）。';
+  String get releaseNotesV14Covers =>
+      '艺术家页面：可显示全部曲目、仅显示艺术家本人的曲目，或仅显示他人的翻唱；以“原曲作者”标注的原作曲者可链接到其页面。';
 
   @override
-  String get releaseNotesV13Sid => 'SID：STIL 列出的翻奏曲会按子曲目注明原作曲者。';
+  String get releaseNotesV14Radio =>
+      '电台在各处的工作方式都相同——文件夹、排行榜、搜索结果、列表：提前准备几首曲目，边听边补充，每个文件或专辑只随机选取一个条目，并遵守子曲目的最短时长。';
 
   @override
-  String get releaseNotesV13Live => '实时：每 20 秒刷新一次，你的曲目一切换也会立即刷新，并可选择显示你自己的播放。';
+  String get releaseNotesV14Fixes =>
+      '已修复：The Mod Archive 更换地址后的模块、每首曲目都被重置的 SID 滤波器设置、无限循环时在标签时长处停止的 SPC；新增欧洲葡萄牙语，并统一了多种语言中的术语。';
 
   @override
-  String get releaseNotesV13Playlists =>
-      '同步播放列表：两台设备同时修改同一播放列表时，更改会合并而不是相互覆盖，也不会产生重复。';
-
-  @override
-  String get releaseNotesV13Search => '搜索：团体和作品会遵循合集筛选；统计会为共同署名的每位艺术家计数。';
-
-  @override
-  String get releaseNotesV13Desktop => '桌面：队列行更紧凑，迷你播放器显示曲目详情。';
-
-  @override
-  String get releaseNotesV13ProjectM => 'projectM：新增设置，可不再在每次切换时显示预设名称。';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      '已修复：MIDI 音符刚弹出就被切断、部分 GBS 无声、FM（OPL）模块占用一个处理器核心、Linux 上使用 NVIDIA 时界面偏移半个窗口、播放列表行被迷你播放器遮挡、从行菜单“查看专辑”。';
+  String get releaseNotesV14Platforms =>
+      'Android：为出现爆音的设备采用更稳妥的音频输出。Linux：部分 GPU（Steam Deck）上 projectM 过渡画面变黑、播放器背景呈平坦色带的问题。';
 
   @override
   String get settingsRenderBackend => '渲染引擎';
@@ -6068,4 +6057,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => '请将音乐放入 My Music 文件夹';
+
+  @override
+  String get artistNoCovers => '不含翻唱';
+
+  @override
+  String get artistCovers => '翻唱';
+
+  @override
+  String get artistCoversOnly => '仅翻唱';
 }

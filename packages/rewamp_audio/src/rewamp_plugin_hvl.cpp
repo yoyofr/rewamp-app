@@ -116,8 +116,8 @@ static RewampDecoder* hvl_open(const char* path, RewampAudioFormat* outFormat) {
     /* Ring buffers BEFORE InitSubsong/mix (cores write m_voice_buff inline,
      * circular ring masked SOUND_BUFFER_SIZE_SAMPLE*4*2-1 = 4096 samples).
      * MUST be >= ~2212 (rewamp_channel_buf_triggered's outLen+TRIGGER_SEARCH_LEN)
-     * or the scope's stabilization search silently never runs — see PLUGINS.md
-     * §2.3 (was SOUND_BUFFER_SIZE_SAMPLE*2=1024, undersized, fixed 2026-07-07). */
+     * or the scope's stabilization search silently never runs
+     * (was SOUND_BUFFER_SIZE_SAMPLE*2=1024, undersized, fixed 2026-07-07). */
     m_genNumVoicesChannels = dec->voices;
     rewamp_channel_data_reset(dec->voices);
     rewamp_channel_data_set_ring_write_size(SOUND_BUFFER_SIZE_SAMPLE * 4 * 2);

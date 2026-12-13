@@ -1169,8 +1169,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count subsong',
-      one: '$count subsong',
+      other: '$count sottobrani',
+      one: '$count sottobrano',
     );
     return '$_temp0';
   }
@@ -1536,7 +1536,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get playerNoTrackInfo => 'Nessuna informazione disponibile.';
 
   @override
-  String get playerViewSubsongs => 'Vedi i subsong';
+  String get playerViewSubsongs => 'Vedi i sottobrani';
 
   @override
   String get playerViewAlbum => 'Vedi l\'album';
@@ -4304,7 +4304,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get onboardingPlayerBody =>
-      'Scorri per cambiare brano e apri i visualizzatori: oscilloscopio, canali, note scorrevoli, griglia tracker. I file multi-traccia mostrano le sottotracce e ogni voce si può silenziare da sola.';
+      'Scorri per cambiare brano e apri i visualizzatori: oscilloscopio, canali, note scorrevoli, griglia tracker. I file multi-traccia mostrano i sottobrani e ogni voce si può silenziare da sola.';
 
   @override
   String get onboardingReplayTitle => 'Presentazione';
@@ -5377,40 +5377,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sleepTimerNothingToPlay => 'Nessun ascolto recente da cui partire';
 
   @override
-  String get releaseNotesV13Compare =>
-      'Blind test faccia a faccia: confronta le tue statistiche con un altro giocatore della classifica — curve giorno per giorno (punti, risposte esatte, totale), per serie, tipo di domanda e piattaforma. In Account scegli se gli altri possono confrontarsi con te.';
+  String get releaseNotesV14Archives =>
+      'Archivi: in una cartella collegata, uno ZIP, 7z o RAR (RAR solido compreso) si apre come una cartella, e un .gz o .xz singolo si riproduce direttamente. Gli archivi si estraggono solo quando arriva il loro turno, e tornano da soli dopo aver svuotato la cache.';
 
   @override
-  String get releaseNotesV13Remix =>
-      'Remix: OC ReMix, AmigaRemix e RKO indicano il compositore originale, portano alla colonna sonora originale e fanno ascoltare il brano originale; gli album di OC ReMix hanno una scheda propria (crediti, riferimenti).';
+  String get releaseNotesV14Covers =>
+      'Pagina dell\'artista: mostra tutto, solo i suoi brani o solo le cover fatte da altri; il compositore originale accreditato con «Dall\'opera di» porta alla sua pagina.';
 
   @override
-  String get releaseNotesV13Sid =>
-      'SID: le cover elencate in STIL indicano il compositore originale, sottobrano per sottobrano.';
+  String get releaseNotesV14Radio =>
+      'La radio funziona allo stesso modo ovunque — cartelle, classifiche, risultati di ricerca, elenchi: qualche brano in anticipo, rabboccato durante l\'ascolto, una sola voce casuale per file o album, rispettando la durata minima dei sottobrani.';
 
   @override
-  String get releaseNotesV13Live =>
-      'In diretta: aggiornato ogni 20 secondi e appena cambia il tuo brano, con un\'opzione per vedere anche i tuoi ascolti.';
+  String get releaseNotesV14Fixes =>
+      'Corretti: i moduli di The Mod Archive dopo il cambio di indirizzo, l\'impostazione del filtro SID azzerata a ogni brano, gli SPC in loop infinito fermati alla durata del loro tag; portoghese europeo e termini uniformati in diverse lingue.';
 
   @override
-  String get releaseNotesV13Playlists =>
-      'Playlist sincronizzate: quando due dispositivi modificano la stessa playlist nello stesso momento, le modifiche vengono unite invece di sovrascriversi, senza duplicati.';
-
-  @override
-  String get releaseNotesV13Search =>
-      'Ricerca: gruppi e produzioni seguono il filtro della collezione; le statistiche contano ogni artista di un credito condiviso.';
-
-  @override
-  String get releaseNotesV13Desktop =>
-      'Desktop: righe compatte nella coda e dettagli del brano nel mini lettore.';
-
-  @override
-  String get releaseNotesV13ProjectM =>
-      'projectM: un\'impostazione per non mostrare più il nome del preset a ogni cambio.';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      'Corretto: note MIDI interrotte appena suonate, alcuni GBS muti, moduli FM (OPL) che tenevano occupato un core del processore, interfaccia spostata di mezza finestra su Linux con NVIDIA, righe delle playlist nascoste sotto il mini lettore, «Vedi album» dal menu di una riga.';
+  String get releaseNotesV14Platforms =>
+      'Android: un\'uscita audio più prudente per i dispositivi che crepitavano. Linux: transizioni di projectM nere e sfondo del player a bande piatte su alcune GPU (Steam Deck).';
 
   @override
   String get settingsRenderBackend => 'Motore di rendering';
@@ -6393,4 +6377,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => 'Metti la tua musica nella cartella My Music';
+
+  @override
+  String get artistNoCovers => 'Senza cover';
+
+  @override
+  String get artistCovers => 'Cover';
+
+  @override
+  String get artistCoversOnly => 'Solo cover';
 }

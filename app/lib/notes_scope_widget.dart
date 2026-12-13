@@ -296,8 +296,7 @@ class _NotesScopeWidgetState extends State<NotesScopeWidget>
         // the native view sits in the Android hierarchy and takes them first, so
         // pinch-zoom and pan silently did nothing there while working on the
         // Flutter Texture path. A sibling painted ON TOP receives them normally
-        // — the same reason the viz-selector buttons are siblings, not
-        // parents.
+        // — the same reason the viz-selector buttons are siblings, not parents.
         child,
         Listener(
           onPointerDown:   (e) { _pointers++; _onPointerDown(e); },

@@ -296,7 +296,7 @@ class UserSettings extends ChangeNotifier {
     // No notifyListeners — VizSelectorWidget reads once at init, not reactive.
   }
 
-  /// Disposition des visualiseurs (docs/viz_layout_plan.md): `mode:zone,…`,
+  /// Disposition des visualiseurs (1 à 4 tuiles): `mode:zone,…`,
   /// une par orientation de la VUE ([wide] = plus large que haute — le mini
   /// lecteur en mode visualiseur est en 4:3, l'appareil n'en dit rien). Null =
   /// un seul visualiseur plein cadre. Un ÉTAT, comme [vizEffect]: absent de
@@ -2164,7 +2164,8 @@ class UserSettings extends ChangeNotifier {
   // fading out — real "hardware-accurate" looping. Others have no loop
   // concept at all and need a generic fallback (replay from the start).
   // These 4 settings are engine-agnostic controls; how each backend applies
-  // them is backend-specific (see PLUGINS.md once wired).
+  // them is backend-specific (native configure_loop, or the generic Dart
+  // path).
 
   static const _kForceLoopMode = 'playback.force_loop_mode'; // 'off'|'on'|'infinite'
   static const _kLoopCount     = 'playback.loop_count';

@@ -1088,11 +1088,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get netErrorOffline =>
-      'Você está offline. As músicas baixadas continuam tocando; o conteúdo online volta com a conexão.';
+      'Está offline. As músicas transferidas continuam a tocar; o conteúdo online volta com a ligação.';
 
   @override
   String get netErrorSlow =>
-      'O servidor está demorando demais para responder — a rede pode estar instável ou o servidor sobrecarregado. Vai recarregar sozinho assim que ele responder.';
+      'O servidor está a demorar demasiado para responder — a rede pode estar instável ou o servidor sobrecarregado. Vai recarregar sozinho assim que ele responder.';
 
   @override
   String get netErrorServer =>
@@ -1104,7 +1104,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get netBannerOffline =>
-      'Offline — as músicas baixadas continuam disponíveis';
+      'Offline — as músicas transferidas continuam disponíveis';
 
   @override
   String get netBannerSlow =>
@@ -1173,8 +1173,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count subsongs',
-      one: '$count subsong',
+      other: '$count subfaixas',
+      one: '$count subfaixa',
     );
     return '$_temp0';
   }
@@ -1538,7 +1538,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get playerNoTrackInfo => 'Nenhuma informação disponível.';
 
   @override
-  String get playerViewSubsongs => 'Ver os subsongs';
+  String get playerViewSubsongs => 'Ver as subfaixas';
 
   @override
   String get playerViewAlbum => 'Ver o álbum';
@@ -1589,11 +1589,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get playerDeleteDownload => 'Eliminar a transferência';
 
   @override
-  String get playerRedownload => 'Baixar o ficheiro novamente';
+  String get playerRedownload => 'Transferir o ficheiro novamente';
 
   @override
   String get playerRedownloadUnavailable =>
-      'Não é possível baixar novamente este ficheiro';
+      'Não é possível transferir novamente este ficheiro';
 
   @override
   String get playerDeleteDownloadTitle => 'Eliminar a transferência?';
@@ -2554,21 +2554,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String localOpsScanning(String name) {
-    return 'Analisando $name…';
+    return 'A analisar $name…';
   }
 
   @override
-  String get localOpsPhaseScanning => 'listando arquivos';
+  String get localOpsPhaseScanning => 'a listar ficheiros';
 
   @override
   String get linkedRootsSection => 'Pastas vinculadas';
 
   @override
-  String get linkedRootAppFolder => 'Pasta do Rewamp (app Arquivos)';
+  String get linkedRootAppFolder => 'Pasta do Rewamp (app Ficheiros)';
 
   @override
   String get linkedRootAppFolderHint =>
-      'Coloque seus arquivos no app Arquivos › No Meu iPhone › Rewamp, ou copie-os de um computador com o Finder. Eles tocam de lá, nada é copiado.';
+      'Coloque os seus ficheiros na app Ficheiros › No meu iPhone › Rewamp, ou copie-os de um computador com o Finder. Tocam a partir daí, nada é copiado.';
 
   @override
   String get linkedRootsLink => 'Vincular uma pasta…';
@@ -2582,9 +2582,9 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count arquivos',
-      one: '$count arquivo',
-      zero: 'Nenhum arquivo listado ainda',
+      other: '$count ficheiros',
+      one: '$count ficheiro',
+      zero: 'Ainda nenhum ficheiro listado',
     );
     return '$_temp0';
   }
@@ -2609,7 +2609,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nada é apagado do disco. Seus favoritos e entradas de playlist permanecem, esmaecidos até que ela seja vinculada novamente.';
 
   @override
-  String get linkedRootEmpty => 'Nenhum arquivo reproduzível nesta pasta.';
+  String get linkedRootEmpty => 'Nenhum ficheiro reproduzível nesta pasta.';
 
   @override
   String get linkedRootSearchHint => 'Buscar nesta pasta';
@@ -2752,7 +2752,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsAutoplaySection => 'Reprodução automática';
 
   @override
-  String get settingsAutoplayTitle => 'Continuar tocando após a fila';
+  String get settingsAutoplayTitle => 'Continuar a tocar após a fila';
 
   @override
   String get settingsAutoplaySubtitle =>
@@ -2769,7 +2769,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsAutoplayModeAutoHint =>
-      'Primeiro os mesmos artistas, depois seus grupos, depois a mesma coleção.';
+      'Primeiro os mesmos artistas, depois os seus grupos, depois a mesma coleção.';
 
   @override
   String get settingsAutoplayModeArtist => 'Mesmos artistas';
@@ -2797,7 +2797,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsAutoplayModeRecentHint =>
-      'Escolhidas entre o que você ouviu ultimamente, não só da fila.';
+      'Escolhidas entre o que ouviu ultimamente, não só da fila.';
 
   @override
   String get settingsQueuePrefetchSection => 'Transferências da fila';
@@ -3495,23 +3495,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storagePresets => 'Presets do visualizador';
 
   @override
-  String get storageOpenedFiles => 'Arquivos abertos';
+  String get storageOpenedFiles => 'Ficheiros abertos';
 
   @override
   String get storageOpenedEmpty =>
-      'Arquivos abertos de fora (compartilhar, “Abrir com”, seletor no celular) são copiados aqui.';
+      'Os ficheiros abertos de fora (partilhar, “Abrir com”, seletor no telemóvel) são copiados para aqui.';
 
   @override
   String get storageInUse => 'em uma playlist ou na biblioteca';
 
   @override
-  String get storageDeleteAll => 'Excluir tudo';
+  String get storageDeleteAll => 'Eliminar tudo';
 
   @override
   String get storageClear => 'Limpar';
 
   @override
-  String get storageDeleteSelection => 'Excluir seleção';
+  String get storageDeleteSelection => 'Eliminar seleção';
 
   @override
   String get storageSelectAll => 'Selecionar tudo';
@@ -3520,7 +3520,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storageFilterHint => 'Filtrar por nome';
 
   @override
-  String get storageNoMatch => 'Nenhum arquivo corresponde a este filtro.';
+  String get storageNoMatch => 'Nenhum ficheiro corresponde a este filtro.';
 
   @override
   String storageSelectedCount(int count) {
@@ -3538,8 +3538,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Excluir $count arquivos?',
-      one: 'Excluir $count arquivo?',
+      other: 'Eliminar $count ficheiros?',
+      one: 'Eliminar $count ficheiro?',
     );
     return '$_temp0';
   }
@@ -3550,40 +3550,40 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Excluir $count arquivos? $inUse estão em uso por uma playlist ou pela biblioteca — essas entradas ficarão sem arquivo.',
+          'Eliminar $count ficheiros? $inUse estão a ser usados por uma playlist ou pela biblioteca — essas entradas ficarão sem ficheiro.',
     );
     return '$_temp0';
   }
 
   @override
   String get storageDownloadsClearBody =>
-      'Excluir todos os arquivos baixados e suas linhas de biblioteca? Favoritos e playlists mantêm as entradas, mas os arquivos precisarão ser baixados de novo.';
+      'Eliminar todos os ficheiros transferidos e as respetivas linhas da biblioteca? Os favoritos e as playlists mantêm as entradas, mas os ficheiros terão de ser transferidos de novo.';
 
   @override
   String get storageSoundfontsClearBody =>
-      'Excluir todas as SoundFonts, inclusive as importadas? As do catálogo baixam de novo sob demanda; as importadas são perdidas.';
+      'Eliminar todas as SoundFonts, incluindo as importadas? As do catálogo voltam a ser transferidas quando forem precisas; as importadas perdem-se.';
 
   @override
   String get storagePresetsClearBody =>
-      'Excluir os packs de presets baixados e os importados? Os presets integrados são mantidos; os packs baixam de novo, os importados são perdidos.';
+      'Eliminar os packs de presets transferidos e os importados? Os presets integrados são mantidos; os packs voltam a ser transferidos, os importados perdem-se.';
 
   @override
-  String get storageOpenedDeleteAllTitle => 'Excluir arquivos abertos';
+  String get storageOpenedDeleteAllTitle => 'Eliminar ficheiros abertos';
 
   @override
-  String get storageInUseDeleteTitle => 'Arquivo em uso';
+  String get storageInUseDeleteTitle => 'Ficheiro em uso';
 
   @override
   String get storageInUseDeleteBody =>
-      'Uma playlist ou a biblioteca ainda aponta para este arquivo. Excluí-lo deixará essas entradas sem o arquivo.';
+      'Uma playlist ou a biblioteca ainda aponta para este ficheiro. Eliminá-lo deixará essas entradas sem o ficheiro.';
 
   @override
   String storageCategoryStat(int count, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count arquivos — $size',
-      one: '$count arquivo — $size',
+      other: '$count ficheiros — $size',
+      one: '$count ficheiro — $size',
     );
     return '$_temp0';
   }
@@ -3593,8 +3593,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count arquivos — $size · gerenciado em álbuns e faixas',
-      one: '$count arquivo — $size · gerenciado em álbuns e faixas',
+      other: '$count ficheiros — $size · gerido em álbuns e faixas',
+      one: '$count ficheiro — $size · gerido em álbuns e faixas',
     );
     return '$_temp0';
   }
@@ -3605,9 +3605,9 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Excluir $count arquivos? Os usados por uma playlist ou pela biblioteca são mantidos.',
+          'Eliminar $count ficheiros? Os usados por uma playlist ou pela biblioteca são mantidos.',
       one:
-          'Excluir $count arquivo? Os usados por uma playlist ou pela biblioteca são mantidos.',
+          'Eliminar $count ficheiro? Os usados por uma playlist ou pela biblioteca são mantidos.',
     );
     return '$_temp0';
   }
@@ -5302,7 +5302,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shortcutTabs => 'Abas, na ordem da barra lateral';
 
   @override
-  String get shortcutOpenFiles => 'Abrir arquivos…';
+  String get shortcutOpenFiles => 'Abrir ficheiros…';
 
   @override
   String get shortcutLinkFolder => 'Vincular uma pasta…';
@@ -5311,10 +5311,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shortcutInfo => 'Informações da faixa';
 
   @override
-  String get shortcutSettings => 'Configurações';
+  String get shortcutSettings => 'Definições';
 
   @override
-  String get shortcutFullscreen => 'Tela cheia';
+  String get shortcutFullscreen => 'Ecrã inteiro';
 
   @override
   String get shortcutHelp => 'Esta lista';
@@ -5375,40 +5375,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sleepTimerNothingToPlay => 'Nenhuma audição recente para começar';
 
   @override
-  String get releaseNotesV13Compare =>
-      'Blind test frente a frente: compara as tuas estatísticas com outro jogador da classificação — curvas dia a dia (pontos, respostas certas, acumulado), por série, tipo de pergunta e plataforma. Em Conta, escolhe se outros se podem comparar contigo.';
+  String get releaseNotesV14Archives =>
+      'Arquivos: numa pasta vinculada, um ZIP, 7z ou RAR (RAR sólido incluído) abre-se como uma pasta, e um .gz ou .xz isolado reproduz-se diretamente. Os arquivos só são extraídos quando chega a sua vez, e voltam por si mesmos depois de a cache ser limpa.';
 
   @override
-  String get releaseNotesV13Remix =>
-      'Remixes: OC ReMix, AmigaRemix e RKO creditam o compositor original, levam à banda sonora original e tocam a música original; os álbuns da OC ReMix têm a sua própria ficha (créditos, referências).';
+  String get releaseNotesV14Covers =>
+      'Página do artista: mostrar tudo, só as músicas do próprio artista ou só as versões feitas por outros; o compositor original creditado com «A partir da obra de» leva à sua página.';
 
   @override
-  String get releaseNotesV13Sid =>
-      'SID: as versões citadas no STIL creditam o compositor original, subfaixa a subfaixa.';
+  String get releaseNotesV14Radio =>
+      'A rádio funciona da mesma forma em todo o lado — pastas, charts, resultados de pesquisa, listas: algumas músicas de avanço, completadas à medida que se ouve, uma única entrada ao acaso por ficheiro ou álbum, a respeitar a duração mínima das subfaixas.';
 
   @override
-  String get releaseNotesV13Live =>
-      'Ao vivo: atualizado a cada 20 segundos e assim que a tua faixa muda, com uma opção para veres as tuas próprias audições.';
+  String get releaseNotesV14Fixes =>
+      'Corrigido: módulos do The Mod Archive após a mudança de endereço, a definição do filtro SID reposta a cada música, SPC em ciclo infinito parados na duração da sua etiqueta; português europeu e termos harmonizados em várias línguas.';
 
   @override
-  String get releaseNotesV13Playlists =>
-      'Playlists sincronizadas: quando dois dispositivos alteram a mesma playlist ao mesmo tempo, as alterações são combinadas em vez de substituídas, sem duplicados.';
-
-  @override
-  String get releaseNotesV13Search =>
-      'Pesquisa: grupos e produções seguem o filtro de coleção; as estatísticas contam cada artista de um crédito partilhado.';
-
-  @override
-  String get releaseNotesV13Desktop =>
-      'Computador: linhas compactas na fila e detalhes da faixa no mini leitor.';
-
-  @override
-  String get releaseNotesV13ProjectM =>
-      'projectM: uma definição para deixar de mostrar o nome do preset a cada mudança.';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      'Corrigido: notas MIDI cortadas logo após serem tocadas, alguns GBS mudos, módulos FM (OPL) que ocupavam um núcleo do processador, interface deslocada meia janela no Linux com NVIDIA, linhas de playlist escondidas sob o mini leitor, «Ver álbum» a partir do menu de uma linha.';
+  String get releaseNotesV14Platforms =>
+      'Android: uma saída de áudio mais prudente para os dispositivos que crepitavam. Linux: transições do projectM a preto e fundo do leitor em faixas planas em algumas GPU (Steam Deck).';
 
   @override
   String get settingsRenderBackend => 'Motor de renderização';
@@ -6230,7 +6214,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get songGuessedArtistsNote =>
-      'Deduzida pelo The Mod Archive a partir do nome do arquivo ou dos textos do módulo.';
+      'Deduzida pelo The Mod Archive a partir do nome do ficheiro ou dos textos do módulo.';
 
   @override
   String modarchiveChartRank(int rank) {
@@ -6246,8 +6230,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString downloads',
-      one: '$countString download',
+      other: '$countString transferências',
+      one: '$countString transferência',
     );
     return '$_temp0';
   }
@@ -6293,7 +6277,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get modarchiveFeatured => 'Seleção da equipe do site';
+  String get modarchiveFeatured => 'Seleção da equipa do site';
 
   @override
   String modarchiveLicense(String license) {
@@ -6335,7 +6319,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get quizCmpPublicHelp =>
-      'Os outros jogadores podem compará-las com as deles, e você pode comparar com eles. Desmarcado, as suas partidas continuam na classificação.';
+      'Os outros jogadores podem compará-las com as deles, e pode comparar as suas com as deles. Desmarcado, as suas partidas continuam na classificação.';
 
   @override
   String get quizCmpPoints => 'Pontos';
@@ -6402,4 +6386,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => 'Coloca a tua música na pasta My Music';
+
+  @override
+  String get artistNoCovers => 'Sem versões';
+
+  @override
+  String get artistCovers => 'Versões';
+
+  @override
+  String get artistCoversOnly => 'Só versões';
 }

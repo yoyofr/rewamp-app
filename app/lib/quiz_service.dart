@@ -7,7 +7,7 @@
 // une série jouée sur le web compte dans l'app et inversement — le premier
 // résultat d'un jour fait foi des deux côtés.
 //
-// Contrat serveur: rewamp_db/docs/api_reference.md § « Blind test ».
+// Contrat serveur: section « Blind test » de la référence de l'API.
 import 'dart:async';
 import 'dart:convert';
 
@@ -374,7 +374,7 @@ class QuizService extends ChangeNotifier {
     return v;
   }
 
-  // ── Comparaison avec un autre joueur (docs/quiz_compare_proposal.md) ──────
+  // ── Comparaison avec un autre joueur ──────────────────────────────────────
   // Un joueur se désigne par le `pid` opaque d'une ligne du classement. Une
   // ligne sans `pid` ne se compare pas: joueur qui a retiré ses statistiques,
   // notre propre ligne, compte anonyme. Réciprocité: qui a retiré les siennes
@@ -681,7 +681,7 @@ class QuizService extends ChangeNotifier {
     }
     final cat = kQuizListDims.firstWhere((d) => d.$2 == field).$3;
     final n = lim ?? 10;
-    // list_tags n'a pas toujours de portée (docs/quiz_scoped_tags_proposal.md):
+    // list_tags n'a pas toujours de portée (portée proposée au serveur):
     // refusée (paramètre inconnu) ⇒ liste globale, et on ne redemande plus.
     final scope = {
       ..._only(sc.base, [

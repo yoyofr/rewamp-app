@@ -20,7 +20,7 @@
 # Et on ne peut pas non plus s'en remettre au FFmpeg du système: son SONAME
 # change à chaque millésime (58 sur Ubuntu 22.04, 60 sur 24.04, 61 sur 25.04).
 # Un AppImage qui en dépend meurt sur une distribution sur deux, avec le
-# `backend=""` généralisé du §3 de docs/BUILD_LINUX_WSL.md.
+# `backend=""` généralisé (chaque chargement échoue).
 #
 # La sortie: `--disable-autodetect` coupe TOUTES les bibliothèques externes,
 # mais garde les décodeurs NATIFS de FFmpeg — or Vorbis, Opus, AAC, ATRAC3,

@@ -716,7 +716,9 @@ class LibraryItem {
     collectionSlug: m['collection_slug'] as String?,
     platformName:   m['platform_name']   as String?,
     filename:       m['filename']        as String?,
-    downloadUrl:    m['download_url']    as String?,
+    // An entry written before AMP changed its addresses still names the
+    // former one: read it as the current one (RewampDb.canonicalSourceUrl).
+    downloadUrl:    RewampDb.canonicalSourceUrl(m['download_url'] as String?),
     albumId:        m['album_id']        as String?,
     folderId:       m['folder_id']       as String?,
     folderChangedAt: (m['folder_changed_at'] as int?) ?? 0,
@@ -5167,7 +5169,11 @@ class LocalDb extends ChangeNotifier {
         if (!soloAccount) continue;
         if (!libraryRefIsPhantomImport(refId,
             accountReachableElsewhere: false,
-            fileExists: await File(_denorm(base)).exists())) {
+            // Lu en place (SAF) ou re-dépliable (membre d'archive d'un
+            // dossier lié): pas un fantôme, même sans fichier dans le cache.
+            fileExists: await LocalRoots.instance.existsHere(_denorm(base)) ||
+                LocalRoots.instance
+                    .isRestorableArchiveMember(_denorm(base)))) {
           continue;
         }
       }
@@ -7336,7 +7342,10 @@ class LocalDb extends ChangeNotifier {
     // Dossier LIÉ: le relatif à SA racine, sans la nommer — c'est ce qui rend
     // identiques les ♥ du même dossier Dropbox lié sur deux appareils (voir
     // local_roots.dart).
-    return LocalRoots.instance.relPathOf(absolute)?.$2;
+    // Membre d'une archive d'un dossier lié, dépliée dans le cache: son
+    // identité est `<archive>!/<membre>` à la racine, pas le chemin du cache.
+    return LocalRoots.instance.relPathOf(absolute)?.$2 ??
+        LocalRoots.instance.archiveMemberRel(absolute);
   }
 
   // ── Dossiers liés: la table des noms ───────────────────────────────────────
@@ -7368,6 +7377,23 @@ class LocalDb extends ChangeNotifier {
 
   Future<int> countLinkedEntries(String rootId) =>
       countLinkedEntriesOn(_database, rootId);
+
+  /// La taille que le dernier parcours a relevée pour ce fichier, ou null.
+  Future<int?> linkedEntrySize(String rootId, String relPath) async {
+    final r = await _database.rawQuery(
+        'SELECT size FROM linked_entries WHERE root_id = ? AND rel_path = ?',
+        [rootId, relPath]);
+    return r.isEmpty ? null : (r.first['size'] as num?)?.toInt();
+  }
+
+  /// Le nombre de fichiers sous [relDir] (terminé par '/') d'une racine.
+  Future<int> countLinkedEntriesUnder(String rootId, String relDir) async {
+    final r = await _database.rawQuery(
+        'SELECT count(*) AS n FROM linked_entries '
+        "WHERE root_id = ? AND rel_path LIKE ? ESCAPE '\\'",
+        [rootId, '${_likeEscape(relDir)}%']);
+    return (r.first['n'] as int?) ?? 0;
+  }
 
   Future<(Map<String, int> folders, List<LinkedEntry> files)>
       linkedEntriesUnder(String rootId, String relDir) =>
@@ -7530,6 +7556,37 @@ class LocalDb extends ChangeNotifier {
       for (final r in rows)
         if (r['m'] != null) r['d'] as String: (r['m'] as num).toInt(),
     };
+  }
+
+  /// Les entrées d'une taille donnée, toutes racines — pour retrouver
+  /// l'archive d'une ancienne extraction, dont le dossier ne retenait que le
+  /// nom et la taille (voir linked_archive_migration.dart).
+  Future<List<LinkedEntry>> linkedEntriesOfSize(int size) async {
+    final rows = await _database.rawQuery(
+        'SELECT root_id, rel_path, size, mtime_ms FROM linked_entries '
+        'WHERE size = ?',
+        [size]);
+    return [
+      for (final r in rows) _linkedEntryOf(r['root_id'] as String, r),
+    ];
+  }
+
+  /// Les chemins stockés (rendus absolus) qui contiennent [segment], dans les
+  /// trois tables qui portent un chemin de fichier.
+  Future<Set<String>> storedPathsContaining(String segment) async {
+    final like = '%${_likeEscape(segment)}%';
+    final out = <String>{};
+    for (final table in const ['tracks', 'playlist_tracks', 'recent_albums']) {
+      final rows = await _database.rawQuery(
+          "SELECT DISTINCT file_path AS f FROM $table "
+          "WHERE file_path LIKE ? ESCAPE '\\'",
+          [like]);
+      for (final r in rows) {
+        final f = r['f'] as String?;
+        if (f != null && f.isNotEmpty) out.add(_denorm(f));
+      }
+    }
+    return out;
   }
 
   /// Tout le sous-arbre de [relDir], dans l'ordre des chemins — « tout lire ».

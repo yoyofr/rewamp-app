@@ -1,5 +1,5 @@
 // Blind test: nos statistiques EN REGARD de celles d'un autre joueur
-// (docs/quiz_compare_proposal.md; même écran que le panneau du web,
+// (contrat serveur de comparaison; même écran que le panneau du web,
 // webapp/quizcompare.js). Ouvert en touchant une ligne du classement.
 //
 // D'abord une COURBE: nous et l'autre joueur dans le temps, deux lignes sur

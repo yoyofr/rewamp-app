@@ -69,9 +69,17 @@ import 'user_settings.dart';
 /// projectM, puis les corrections (MIDI, GBS, OPL, Linux sur NVIDIA par Flutter
 /// 3.50.2, playlists). Les stores ont leurs variantes (App Store sans bureau ni
 /// Linux, Play en lignes courtes).
-const kReleaseNotesVersion = 13;
+///
+/// **14 = 1.3.1** (`1.3.1+26`, 2026-12-13). La 1.3 est PUBLIÉE, ses neuf
+/// puces sont vues et RETIRÉES. Cinq puces, ce qui est arrivé depuis: archives
+/// ouvertes comme des dossiers et dépliées à leur tour, filtre des reprises sur
+/// la fiche d'artiste, radio en station partout, puis les corrections (The Mod
+/// Archive, filtre SID, boucle SPC, langues) et celles propres à Android et à
+/// Linux, à part pour que les stores les retirent (App Store sans Android ni
+/// Linux, Play sans Linux).
+const kReleaseNotesVersion = 14;
 
-const kReleaseNotesLabel = '1.3';
+const kReleaseNotesLabel = '1.3.1';
 
 /// Les points de la note, dans l'ordre d'affichage. Une note SYNTHÉTIQUE: ce
 /// que l'utilisateur verra changer, pas le journal des commits. Le dernier
@@ -79,15 +87,11 @@ const kReleaseNotesLabel = '1.3';
 /// délibérément en dernier et signalé, c'est la seule ligne qui demande
 /// quelque chose au lecteur plutôt que de lui annoncer un gain.
 List<String> releaseNotesBullets(AppLocalizations l10n) => [
-      l10n.releaseNotesV13Compare,
-      l10n.releaseNotesV13Remix,
-      l10n.releaseNotesV13Sid,
-      l10n.releaseNotesV13Live,
-      l10n.releaseNotesV13Playlists,
-      l10n.releaseNotesV13Search,
-      l10n.releaseNotesV13Desktop,
-      l10n.releaseNotesV13ProjectM,
-      l10n.releaseNotesV13Fixes,
+      l10n.releaseNotesV14Archives,
+      l10n.releaseNotesV14Covers,
+      l10n.releaseNotesV14Radio,
+      l10n.releaseNotesV14Fixes,
+      l10n.releaseNotesV14Platforms,
     ];
 
 /// L'écran lui-même: fond du splash, logo réduit, la note, un bouton.

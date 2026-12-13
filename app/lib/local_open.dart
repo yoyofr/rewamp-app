@@ -1,4 +1,5 @@
 import 'picker_memory.dart';
+import 'dart:math' show Random;
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb, visibleForTesting;
@@ -105,6 +106,49 @@ enum LocalOpenNotice {
 /// shell. Null until the shell is built, which is exactly the cold-start case
 /// the native side has to buffer for.
 Future<void> Function(List<String> paths)? globalOpenLocalPaths;
+
+/// Comme [globalOpenLocalPaths], pour une RADIO de fichiers locaux: chaque
+/// chemin ne donne qu'UNE entrée de file. Un fichier à sous-chansons ou une
+/// archive y entre par une de ses pistes, tirée au hasard — sans quoi un seul
+/// module de 40 sous-chansons occupait la radio pendant 40 morceaux.
+Future<void> Function(List<String> paths)? globalOpenLocalRadio;
+
+/// Ne garde qu'UNE piste par source, tirée au hasard; l'ordre des sources est
+/// celui de leur première apparition dans [tracks].
+///
+/// [sourceKey] dit d'où vient une piste (son fichier, ou l'archive dont elle
+/// est sortie). Une piste plus courte que [minMs] n'est tirée que si sa source
+/// n'a rien d'autre: le seuil des sous-chansons trop courtes l'écarterait de
+/// la file juste après. Une durée inconnue passe. Pur.
+List<TrackRecord> pickOnePerSource(
+  List<TrackRecord> tracks, {
+  required String Function(TrackRecord) sourceKey,
+  int minMs = 0,
+  Random? random,
+}) {
+  final rnd = random ?? Random();
+  final groups = <String, List<TrackRecord>>{};
+  for (final t in tracks) {
+    (groups[sourceKey(t)] ??= []).add(t);
+  }
+  return [
+    for (final g in groups.values)
+      () {
+        final long = [
+          for (final t in g)
+            if (t.durationS == null || t.durationS! * 1000 >= minMs) t,
+        ];
+        final pool = long.isEmpty ? g : long;
+        return pool[rnd.nextInt(pool.length)];
+      }(),
+  ];
+}
+
+/// Joue l'archive [archivePath] en partant de son membre [memberRel] (chemin
+/// relatif en '/' DANS l'archive): l'archive entière entre dans la file,
+/// comme un album dont on touche une piste. Posé par AppShell.
+Future<void> Function(String archivePath, String memberRel)?
+    globalOpenLocalArchiveAt;
 
 /// Comme [globalOpenLocalPaths], pour un fichier ouvert DEPUIS le système
 /// (double-clic, « Ouvrir avec », Dock): suit le réglage « Fichier ouvert
@@ -838,7 +882,16 @@ Future<List<TrackRecord>> _tracksForLocalPathInner(
   // UADE then resolves them as siblings.
   if (RewampDb.kLocalArchiveExts.contains(ext)) {
     report?.call(LocalOpenNotice.extractingArchive);
-    final fileRecs = await RewampDb.extractLocalArchiveToTracks(path);
+    // Les COMPAGNONS que l'archive contient ne sont pas des pistes: une
+    // bibliothèque PSF (`.2sflib`, `.psflib`…), une banque MT-32, un dossier
+    // de compagnons. L'énumération de l'extraction retient toute extension
+    // qu'un moteur connaît, et ils en font partie — ils entraient dans la
+    // file, muets, au nom de la bibliothèque. Même règle qu'un lot de
+    // fichiers ([isBulkQueueCandidate]).
+    final fileRecs = [
+      for (final t in await RewampDb.extractLocalArchiveToTracks(path))
+        if (!isArchiveCompanion(t.filePath)) t,
+    ];
     if (fileRecs.isEmpty) {
       // Content detection: an archive with no playable audio can still be a
       // PRESET pack (zip of .milk + textures). The extraction already
@@ -1037,6 +1090,83 @@ Future<List<TrackRecord>> _tracksForLocalPathInner(
     ),
   ];
 }
+
+/// Ce fichier, sorti d'une archive, accompagne-t-il un morceau sans en être
+/// un ? Par son extension ([kCompanionOnlyExts]), par ce qu'il est (banque
+/// MT-32 en `.mid`), ou par son emplacement ([isInCompanionDir]).
+bool isArchiveCompanion(String path) {
+  final b = p.basename(path).toLowerCase();
+  final dot = b.lastIndexOf('.');
+  final ext = dot < 0 ? '' : b.substring(dot + 1);
+  return kCompanionOnlyExts.contains(ext) ||
+      isMt32BankMidi(path) ||
+      isInCompanionDir(path);
+}
+
+// ── Archives PARESSEUSES ─────────────────────────────────────────────────────
+//
+// « Tout lire » sur un dossier de 150 archives copiait puis dépliait les 150
+// avant la première note (rewamp-app#1): des minutes d'attente et des
+// gigaoctets de cache. Au-delà de la première, une archive entre dans la file
+// comme UNE entrée, dépliée quand son tour arrive (et préparée pendant que le
+// morceau d'avant joue).
+
+/// Le chemin désigne-t-il une archive qu'on sait déplier ?
+bool isLocalArchivePath(String path) {
+  final b = p.basename(path).toLowerCase();
+  final dot = b.lastIndexOf('.');
+  return dot > 0 && RewampDb.kLocalArchiveExts.contains(b.substring(dot + 1));
+}
+
+/// Un lot d'ouverture découpé, DANS L'ORDRE: chaque élément est soit une
+/// suite de chemins à ouvrir tout de suite (`List<String>`), soit une archive
+/// à déplier plus tard (`String`).
+///
+/// Une seule archive dans le lot: rien n'est remis à plus tard — on l'ouvre,
+/// comme avant. Dès deux, la PREMIÈRE est ouverte (il faut quelque chose à
+/// jouer, et un compte à annoncer), les suivantes attendent leur tour. Pur.
+List<Object> splitLazyArchives(List<String> paths) {
+  if (paths.where(isLocalArchivePath).length < 2) return [paths];
+  final out = <Object>[];
+  var run = <String>[];
+  var first = true;
+  for (final path in paths) {
+    if (isLocalArchivePath(path) && !first) {
+      if (run.isNotEmpty) out.add(run);
+      run = <String>[];
+      out.add(path);
+      continue;
+    }
+    if (isLocalArchivePath(path)) first = false;
+    run.add(path);
+  }
+  if (run.isNotEmpty) out.add(run);
+  return out;
+}
+
+/// L'entrée de file qui tient la place d'une archive pas encore dépliée.
+/// Elle ne porte RIEN d'autre que le chemin: c'est lui qui la désigne
+/// ([isDeferredArchiveTrack]), donc elle survit telle quelle à une file
+/// enregistrée puis restaurée.
+TrackRecord deferredArchiveTrack(String archivePath) => TrackRecord(
+      id: '',
+      filePath: archivePath,
+      entryPath: '',
+      subsongIdx: 0,
+      title: p.basename(archivePath),
+      metaAlbum: p.basename(archivePath),
+      formatExt: p.extension(archivePath).replaceFirst('.', '').toLowerCase(),
+      source: 'local',
+      isFavorite: false,
+      inLibrary: false,
+      playCount: 0,
+    );
+
+/// [t] tient-il la place d'une archive à déplier ? Une vraie piste n'a jamais
+/// une archive pour fichier: `tracksForLocalPath` la déplie toujours.
+bool isDeferredArchiveTrack(TrackRecord t) =>
+    t.entryPath.isEmpty && (t.onlineId ?? '').isEmpty &&
+    isLocalArchivePath(t.filePath);
 
 /// [tracksForLocalPath] over several paths, concatenated in the given order.
 ///

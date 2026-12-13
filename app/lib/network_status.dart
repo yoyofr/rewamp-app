@@ -166,7 +166,7 @@ class NetworkAwareClient extends http.BaseClient {
       return _inner.send(request);
     }
     // Qui appelle: plateforme + version, pour les statistiques par plateforme
-    // (docs/client_platform_proposal.md). Seulement vers NOTRE API — jamais
+    // du serveur. Seulement vers NOTRE API — jamais
     // vers les sources tierces.
     request.headers['X-Rewamp-Client'] = ClientInfo.headerValue;
     final slowTimer =

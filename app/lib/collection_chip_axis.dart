@@ -15,8 +15,8 @@
 //     « quelles puces dans cette collection ? » n'a donc pas de réponse
 //     aujourd'hui.
 // Le jour où `search_facets` gagne un axe `chip`, cette table disparaît et la
-// feuille de filtres l'affiche pour TOUTE collection — voir
-// docs/chip_facet_proposal.md.
+// feuille de filtres l'affiche pour TOUTE collection (axe proposé au
+// serveur).
 //
 // Les valeurs sont les NOMS de tags, pas les slugs: c'est ce que le serveur
 // apparie (`tags TEXT[]`, insensible à la casse, jamais les slugs — voir

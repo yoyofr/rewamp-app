@@ -21,7 +21,9 @@ import 'cancel_field.dart';
 import 'l10n.dart';
 import 'local_browse_view.dart';
 import 'local_db.dart';
-import 'local_open.dart' show globalOpenLocalPaths;
+import 'linked_archive_screen.dart';
+import 'local_open.dart'
+    show globalOpenLocalPaths, globalOpenLocalRadio, isLocalArchivePath;
 import 'local_ops.dart' show LocalOpsBanner;
 import 'local_roots.dart';
 import 'portable_path.dart';
@@ -154,13 +156,17 @@ class _LinkedRootScreenState extends State<LinkedRootScreen> {
     setState(() => _search = res);
   }
 
-  Future<void> _play(Iterable<LinkedEntry> entries) async {
+  Future<void> _play(Iterable<LinkedEntry> entries,
+      {bool radio = false}) async {
     final roots = LocalRoots.instance;
-    // iOS: un fichier iCloud pas encore descendu l'est ICI, avant la lecture.
-    final paths = await roots
-        .materialize([for (final e in entries) roots.absolutePathOf(e)]);
+    // Les chemins tels quels: l'ouverture commune met elle-même à portée ce
+    // qu'elle ouvre TOUT DE SUITE (mise en scène Android, descente iCloud) —
+    // et, à plusieurs archives, seulement la première. Tout mettre à portée
+    // ici copiait chaque archive du dossier avant la première note.
+    final paths = [for (final e in entries) roots.absolutePathOf(e)];
     if (paths.isEmpty) return;
-    globalOpenLocalPaths?.call(paths);
+    // Radio: une seule piste par fichier ou archive, tirée au hasard.
+    (radio ? globalOpenLocalRadio : globalOpenLocalPaths)?.call(paths);
   }
 
   Future<void> _playAllHere() async {
@@ -172,7 +178,7 @@ class _LinkedRootScreenState extends State<LinkedRootScreen> {
   Future<void> _playShuffledHere() async {
     final all =
         await LocalDb.instance.linkedSubtree(widget.rootId, widget.relDir);
-    _play(all..shuffle(Random()));
+    _play(all..shuffle(Random()), radio: true);
   }
 
   Future<void> _surpriseHere() async {
@@ -356,7 +362,9 @@ class _LinkedRootScreenState extends State<LinkedRootScreen> {
                   onRadio: searching
                       ? (shownFiles.isEmpty
                           ? null
-                          : () => _play(List.of(shownFiles)..shuffle(Random())))
+                          : () => _play(
+                              List.of(shownFiles)..shuffle(Random()),
+                              radio: true))
                       : _playShuffledHere,
                   onSurprise: searching
                       ? (shownFiles.isEmpty
@@ -464,6 +472,16 @@ class _LinkedRootScreenState extends State<LinkedRootScreen> {
   void _tapFile(BuildContext ctx, LinkedEntry e, LocalRoot? root) {
     if (root != null && !root.available) {
       AppSnack.show(ctx, ctx.l10n.linkedRootUnavailable);
+      return;
+    }
+    // Une archive s'ouvre comme un dossier: ses pistes, listées sans
+    // l'extraire. L'appui long (feuille imposée) garde l'ancien geste: il
+    // demande quand entendre l'archive ENTIÈRE.
+    if (isLocalArchivePath(e.name) && !playChoiceSheetForced) {
+      Navigator.of(ctx).push(MaterialPageRoute<void>(
+        builder: (_) => LinkedArchiveScreen(
+            archivePath: LocalRoots.instance.absolutePathOf(e)),
+      ));
       return;
     }
     _play([e]);

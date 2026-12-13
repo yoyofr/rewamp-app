@@ -1,5 +1,5 @@
 /// Disposition des visualiseurs: plusieurs visualiseurs dans la même vue
-/// (docs/viz_layout_plan.md). Modèle et règles PURES — aucun import Flutter,
+/// (1 à 4 tuiles). Modèle et règles PURES — aucun import Flutter,
 /// tout se teste sans moteur (`test/viz_layout_test.dart`).
 ///
 /// Une disposition = 1 à 4 tuiles `{mode, zone}`. Les zones sont celles de

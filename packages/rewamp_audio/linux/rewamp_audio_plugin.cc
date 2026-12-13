@@ -334,7 +334,7 @@ void rewamp_audio_plugin_register_with_registrar(FlPluginRegistrar* registrar) {
   if (dpy) rewamp_gl_linux_set_display(dpy);
 
   // Le backend GDK décide de l'API du contexte que Flutter recevra: EGL sous
-  // Wayland, GLX sous X11 (mesuré, docs/FLATPAK.md §5). C'est connu ICI, avant
+  // Wayland, GLX sous X11 (mesuré). C'est connu ICI, avant
   // le premier enregistrement — pas besoin d'attendre populate() pour le voir.
   // REWAMP_VIZ_PIXEL_MODE=0|1 force le choix — porte de secours pour un
   // utilisateur, et le seul moyen de comparer les deux chemins sur la MÊME

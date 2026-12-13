@@ -64,8 +64,8 @@ if [[ "${REWAMP_RELOC_FORCE_EXTRACT:-0}" == 1 ]] || [[ ! -e /dev/fuse ]] \
   EXDIR="$WORK/reloc-extract"
   rm -rf "$EXDIR"; mkdir -p "$EXDIR"
   # ⚠️ `--appimage-extract` écrit `squashfs-root/` dans le dossier COURANT, et
-  # `--appimage-extract-run` n'existe pas dans ce runtime (voir §5 de
-  # docs/APPIMAGE.md).
+  # `--appimage-extract-run` n'existe pas dans ce runtime (il répond
+  # « not yet implemented »).
   ( cd "$EXDIR" && "$APPIMAGE" --appimage-extract >/dev/null )
   RUNNER="$EXDIR/squashfs-root/AppRun"
   EXPECT="$EXDIR/squashfs-root/"

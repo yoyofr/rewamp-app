@@ -4,16 +4,16 @@ set(PLUGIN_NAME "rewamp_audio")
 
 # ── Conformité MSVC, posée au scope du DOSSIER ───────────────────────────────
 #
-# Le reste du dépôt passe par `target_compile_*`, et pour une bonne
-# raison: une option de COMPORTEMENT doit viser une cible, sinon un
+# Le reste du dépôt passe par `target_compile_*`, et pour une
+# bonne raison: une option de COMPORTEMENT doit viser une cible, sinon un
 # décodeur se comporte autrement que sur Apple. Ce bloc-ci est l'exception
 # ASSUMÉE, et elle tient à trois choses: ce sont des drapeaux de CONFORMITÉ au
 # standard (pas de comportement), ils ne concernent QUE cl.exe, et ils doivent
 # couvrir les ~41 cibles statiques que `rewamp_configure_decoders` crée plus
 # bas — les viser une par une voudrait dire 41 sites et un oubli garanti au
 # prochain moteur ajouté. `add_compile_options`/`add_compile_definitions`
-# atteignent C **et** C++, contrairement à un `CMAKE_CXX_FLAGS` global, qui
-# n'atteindrait jamais les sources C — c'est lui qui est vraiment interdit.
+# atteignent C **et** C++, contrairement à un `CMAKE_CXX_FLAGS` global, qui est
+# ce qui est vraiment proscrit.
 #
 # ⚠️ Doit rester AVANT la création des cibles: CMake lit les propriétés de
 # dossier au moment où la cible naît, pas à la fin de la configuration.

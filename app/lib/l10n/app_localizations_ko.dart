@@ -5160,37 +5160,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sleepTimerNothingToPlay => '시작할 최근 재생 기록이 없습니다';
 
   @override
-  String get releaseNotesV13Compare =>
-      '블라인드 테스트 1대1: 순위표의 다른 플레이어와 기록을 비교하세요. 날짜별 그래프(점수, 정답 수, 누적)와 시리즈, 문제 유형, 플랫폼별 비교를 제공합니다. 다른 사람이 나와 비교할 수 있는지는 ‘계정’에서 선택합니다.';
+  String get releaseNotesV14Archives =>
+      '아카이브: 연결된 폴더 안의 ZIP, 7z, RAR(솔리드 RAR 포함)은 폴더처럼 열리고, 단독 .gz나 .xz 파일은 바로 재생됩니다. 아카이브는 차례가 왔을 때만 압축이 풀리며, 캐시를 비운 뒤에도 저절로 되돌아옵니다.';
 
   @override
-  String get releaseNotesV13Remix =>
-      '리믹스: OC ReMix, AmigaRemix, RKO에서 원곡 작곡가를 표시하고, 원작 사운드트랙으로 이동하며 원곡을 재생합니다. OC ReMix 앨범에는 전용 정보(크레디트, 참고 링크)가 있습니다.';
+  String get releaseNotesV14Covers =>
+      '아티스트 페이지: 모든 곡, 아티스트 본인의 곡만, 또는 다른 사람이 만든 커버만 표시할 수 있습니다. ‘원곡’으로 표시된 원작 작곡가를 누르면 그의 페이지로 이동합니다.';
 
   @override
-  String get releaseNotesV13Sid => 'SID: STIL에 등록된 커버곡은 서브송마다 원곡 작곡가를 표시합니다.';
+  String get releaseNotesV14Radio =>
+      '라디오는 어디서나 똑같이 동작합니다 — 폴더, 차트, 검색 결과, 목록: 몇 곡을 미리 준비하고 듣는 동안 채워 나가며, 파일이나 앨범마다 무작위로 한 곡만 고르고, 서브송의 최소 길이를 지킵니다.';
 
   @override
-  String get releaseNotesV13Live =>
-      '실시간: 20초마다, 그리고 재생 중인 곡이 바뀌면 바로 새로 고치며, 내 재생도 표시하는 옵션이 있습니다.';
+  String get releaseNotesV14Fixes =>
+      '수정됨: 주소가 바뀐 뒤의 The Mod Archive 모듈, 곡마다 초기화되던 SID 필터 설정, 무한 반복 중 태그 길이에서 멈추던 SPC. 유럽 포르투갈어 추가 및 여러 언어의 용어 통일.';
 
   @override
-  String get releaseNotesV13Playlists =>
-      '동기화 재생목록: 두 기기에서 같은 재생목록을 동시에 바꿔도 덮어쓰지 않고 합쳐지며, 중복도 생기지 않습니다.';
-
-  @override
-  String get releaseNotesV13Search =>
-      '검색: 그룹과 프로덕션이 컬렉션 필터를 따르며, 통계는 공동 크레디트의 아티스트를 각각 집계합니다.';
-
-  @override
-  String get releaseNotesV13Desktop => '데스크톱: 대기열 행을 더 촘촘하게, 미니 플레이어에 곡 정보 표시.';
-
-  @override
-  String get releaseNotesV13ProjectM => 'projectM: 바뀔 때마다 프리셋 이름을 표시하지 않는 설정.';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      '수정: 누르자마자 끊기던 MIDI 음, 일부 무음 GBS 파일, 프로세서 코어 하나를 점유하던 FM(OPL) 모듈, NVIDIA를 쓰는 Linux에서 화면이 반 창만큼 밀리던 문제, 미니 플레이어에 가려지던 재생목록 행, 행 메뉴의 ‘앨범 보기’.';
+  String get releaseNotesV14Platforms =>
+      'Android: 지직거리던 기기를 위해 더 신중한 오디오 출력. Linux: 일부 GPU(Steam Deck)에서 검게 나오던 projectM 전환과 평평한 띠 모양으로 보이던 플레이어 배경.';
 
   @override
   String get settingsRenderBackend => '렌더링 엔진';
@@ -6112,4 +6099,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => '음악을 My Music 폴더에 넣으세요';
+
+  @override
+  String get artistNoCovers => '커버 제외';
+
+  @override
+  String get artistCovers => '커버';
+
+  @override
+  String get artistCoversOnly => '커버만';
 }

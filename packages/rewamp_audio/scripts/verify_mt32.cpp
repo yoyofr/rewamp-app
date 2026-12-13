@@ -34,7 +34,7 @@ extern "C" int rewamp_registry_path_option(const char*, const char* plugin, char
     snprintf(out, n, "%s", e); return 1;
 }
 /* ⚠️ TROIS arguments, comme la vraie: un stub à deux rendait 0 et faussait
- * une mesure (fondu PSF). `model` vient de l'environnement
+ * une mesure (payé sur le fondu PSF). `model` vient de l'environnement
  * pour tester MT-32 / CM-32L: MT32_MODEL=1|2. */
 double rewamp_get_engine_param(const char* engine, const char* key, double defval) {
     (void)engine;

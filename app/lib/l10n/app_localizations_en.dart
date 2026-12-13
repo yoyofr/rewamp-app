@@ -5339,40 +5339,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sleepTimerNothingToPlay => 'No recent listens to start from';
 
   @override
-  String get releaseNotesV13Compare =>
-      'Blind test head to head: compare your statistics with another player from the leaderboard — day-by-day curves (points, correct answers, running total), by series, question type and platform. In Account, choose whether others can compare with you.';
+  String get releaseNotesV14Archives =>
+      'Archives: in a linked folder, a ZIP, 7z or RAR (solid RAR included) opens like a folder, and a lone .gz or .xz plays directly. Archives unpack only when their turn comes, and come back on their own after the cache is cleared.';
 
   @override
-  String get releaseNotesV13Remix =>
-      'Remixes: OC ReMix, AmigaRemix and RKO credit the original composer, lead to the original soundtrack and play the original tune; OC ReMix albums get their own record (credits, references).';
+  String get releaseNotesV14Covers =>
+      'Artist page: show every track, only the artist\'s own, or only covers by others; the original composer credited “after” is a link to their page.';
 
   @override
-  String get releaseNotesV13Sid =>
-      'SID: covers listed in STIL credit the original composer, subsong by subsong.';
+  String get releaseNotesV14Radio =>
+      'Radio works the same everywhere — folders, charts, search results, lists: a few tracks ahead, refilled as it plays, one random entry per file or album, respecting the minimum subsong length.';
 
   @override
-  String get releaseNotesV13Live =>
-      'Live: refreshed every 20 seconds and as soon as your track changes, with an option to see your own plays.';
+  String get releaseNotesV14Fixes =>
+      'Fixed: modules from The Mod Archive after its address change, the SID filter setting reset on every track, SPC files in infinite loop stopping at their tag length; European Portuguese and consistent terms in several languages.';
 
   @override
-  String get releaseNotesV13Playlists =>
-      'Synced playlists: when two devices change the same playlist at once, the changes are merged instead of overwritten, without duplicates.';
-
-  @override
-  String get releaseNotesV13Search =>
-      'Search: groups and productions follow the collection filter; statistics count every artist of a shared credit.';
-
-  @override
-  String get releaseNotesV13Desktop =>
-      'Desktop: compact queue rows and track details in the mini player.';
-
-  @override
-  String get releaseNotesV13ProjectM =>
-      'projectM: a setting to stop showing the preset name on every change.';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      'Fixed: MIDI notes cut right after being struck, some silent GBS files, FM (OPL) modules keeping a processor core busy, the interface shifted by half a window on Linux with NVIDIA, playlist rows hidden under the mini player, “View album” from a row\'s menu.';
+  String get releaseNotesV14Platforms =>
+      'Android: a more cautious audio output for devices that crackled. Linux: black projectM transitions and a player background in flat bands on some GPUs (Steam Deck).';
 
   @override
   String get settingsRenderBackend => 'Rendering engine';
@@ -6341,4 +6325,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => 'Put your music in the My Music folder';
+
+  @override
+  String get artistNoCovers => 'Without covers';
+
+  @override
+  String get artistCovers => 'Covers';
+
+  @override
+  String get artistCoversOnly => 'Covers only';
 }

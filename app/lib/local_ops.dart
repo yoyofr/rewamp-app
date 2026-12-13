@@ -17,7 +17,9 @@ import 'l10n.dart';
 /// Une pile, pas une case: un dépôt pendant un import en cours ouvre une
 /// seconde opération, et la fin de l'une ne doit pas effacer l'autre. Le
 /// bandeau montre la plus récente.
-enum LocalOpKind { import, delete, scan }
+/// `open`: une archive d'un dossier lié remise à portée puis dépliée pour être
+/// JOUÉE — rien n'est importé, le bandeau la nomme simplement.
+enum LocalOpKind { import, delete, scan, open }
 
 enum LocalOpPhase { copying, extracting, registering, deleting, scanning }
 
@@ -49,6 +51,17 @@ class LocalOps extends ChangeNotifier {
   /// L'opération affichée (la plus récente), ou null au repos.
   LocalOpState? get current => _stack.isEmpty ? null : _stack.last;
   int get count => _stack.length;
+
+  /// La phase où en est l'ouverture de l'archive [name] ([LocalOpKind.open]),
+  /// ou null si elle n'est pas en cours. Cherchée dans TOUTE la pile: deux
+  /// archives peuvent s'ouvrir à la fois (celle qu'on joue, celle qu'on
+  /// prépare pour la suite), et la file doit montrer chacune sur sa ligne.
+  LocalOpPhase? openPhaseOf(String name) {
+    for (final op in _stack.reversed) {
+      if (op.kind == LocalOpKind.open && op.name == name) return op.phase;
+    }
+    return null;
+  }
 
   /// Ouvre une opération; TOUJOURS fermée par [end], dans un `finally`.
   void begin(LocalOpKind kind, {String? name, LocalOpPhase? phase}) {
@@ -117,6 +130,7 @@ class LocalOpsBanner extends StatelessWidget {
               : l10n.localOpsImportingSelection,
           LocalOpKind.delete => l10n.localOpsDeleting(op.name ?? ''),
           LocalOpKind.scan   => l10n.localOpsScanning(op.name ?? ''),
+          LocalOpKind.open   => op.name ?? l10n.homeExtractingArchive,
         };
         final phase = switch (op.phase) {
           LocalOpPhase.copying     => l10n.localOpsPhaseCopying,

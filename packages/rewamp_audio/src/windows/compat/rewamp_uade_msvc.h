@@ -1,7 +1,7 @@
 /* UADE sous MSVC — FORCE-INCLUS (/FI) sur la SEULE cible rewamp_uade
  * (rewamp_add_uade, cmake/rewamp.cmake). Ne couvre que ce qui se règle SANS
- * toucher à l'arbre; le reste est corrigé dans l'arbre vendoré, voir
- * docs/BUILD_WINDOWS.md §6.3. */
+ * toucher à l'arbre; le reste est corrigé dans l'arbre
+ * vendoré lui-même. */
 #ifndef REWAMP_UADE_MSVC_H
 #define REWAMP_UADE_MSVC_H
 

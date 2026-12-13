@@ -5377,40 +5377,24 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen recent beluisterde nummers om mee te beginnen';
 
   @override
-  String get releaseNotesV13Compare =>
-      'Blind test één tegen één: vergelijk je statistieken met een andere speler uit het klassement — curves per dag (punten, goede antwoorden, totaal), per reeks, soort vraag en platform. Kies bij Account of anderen zich met jou mogen vergelijken.';
+  String get releaseNotesV14Archives =>
+      'Archieven: in een gekoppelde map opent een ZIP, 7z of RAR (ook solid RAR) als een map, en een losse .gz of .xz speelt direct af. Archieven worden pas uitgepakt als ze aan de beurt zijn, en komen vanzelf terug nadat de cache is gewist.';
 
   @override
-  String get releaseNotesV13Remix =>
-      'Remixes: OC ReMix, AmigaRemix en RKO vermelden de oorspronkelijke componist, leiden naar de originele soundtrack en spelen het originele nummer af; OC ReMix-albums krijgen een eigen fiche (credits, verwijzingen).';
+  String get releaseNotesV14Covers =>
+      'Artiestenpagina: alles tonen, alleen de eigen nummers of alleen covers door anderen; de oorspronkelijke componist die met „Naar” wordt vermeld, leidt naar zijn pagina.';
 
   @override
-  String get releaseNotesV13Sid =>
-      'SID: covers uit STIL vermelden de oorspronkelijke componist, per subsong.';
+  String get releaseNotesV14Radio =>
+      'De radio werkt overal hetzelfde — mappen, charts, zoekresultaten, lijsten: een paar nummers vooruit, aangevuld tijdens het luisteren, één willekeurig item per bestand of album, met respect voor de minimale duur van subsongs.';
 
   @override
-  String get releaseNotesV13Live =>
-      'Live: elke 20 seconden ververst en zodra je nummer wisselt, met een optie om ook je eigen afspeelbeurten te zien.';
+  String get releaseNotesV14Fixes =>
+      'Opgelost: modules van The Mod Archive na de adreswijziging, de SID-filterinstelling die bij elk nummer werd gereset, SPC\'s in oneindige lus die stopten op de lengte uit hun tag; Europees Portugees en geharmoniseerde termen in meerdere talen.';
 
   @override
-  String get releaseNotesV13Playlists =>
-      'Gesynchroniseerde playlists: wijzigen twee apparaten tegelijk dezelfde playlist, dan worden de wijzigingen samengevoegd in plaats van overschreven, zonder dubbele items.';
-
-  @override
-  String get releaseNotesV13Search =>
-      'Zoeken: groepen en producties volgen het collectiefilter; statistieken tellen elke artiest van een gedeelde credit.';
-
-  @override
-  String get releaseNotesV13Desktop =>
-      'Desktop: compacte rijen in de wachtrij en nummerdetails in de minispeler.';
-
-  @override
-  String get releaseNotesV13ProjectM =>
-      'projectM: een instelling om de naam van de preset niet meer bij elke wissel te tonen.';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      'Opgelost: MIDI-noten die meteen na de aanslag wegvielen, enkele stille GBS-bestanden, FM-modules (OPL) die een processorkern bezig hielden, een interface die een half venster verschoven stond op Linux met NVIDIA, playlistrijen onder de minispeler, ‘Album bekijken’ vanuit het menu van een rij.';
+  String get releaseNotesV14Platforms =>
+      'Android: een voorzichtigere audio-uitvoer voor apparaten die kraakten. Linux: zwarte projectM-overgangen en een spelerachtergrond in vlakke banden op sommige GPU\'s (Steam Deck).';
 
   @override
   String get settingsRenderBackend => 'Render-engine';
@@ -6394,4 +6378,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => 'Zet je muziek in de map My Music';
+
+  @override
+  String get artistNoCovers => 'Zonder covers';
+
+  @override
+  String get artistCovers => 'Covers';
+
+  @override
+  String get artistCoversOnly => 'Alleen covers';
 }

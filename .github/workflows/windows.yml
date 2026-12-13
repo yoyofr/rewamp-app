@@ -1,8 +1,8 @@
 # Windows x64 — le dossier runner\Release, zippé.
 #
-# La recette est celle de docs/BUILD_WINDOWS.md §4, pas une autre: les pièges
-# qu'elle documente (§2 fins de ligne, §3 NuGet, ANGLE et FFmpeg à bâtir) sont
-# ceux qui casseraient ce job.
+# La recette est celle de la build Windows documentée, pas une autre: ses
+# pièges (fins de ligne `core.autocrlf`, NuGet sans source, ANGLE et FFmpeg à
+# bâtir) sont ceux qui casseraient ce job.
 #
 # Ce fichier voyage dans le dépôt PUBLIC (allowlist de publish_public.sh, comme
 # appimage.yml): les binaires publiés sont construits par la CI de ce dépôt-là,
@@ -130,7 +130,7 @@ jobs:
 
       # Ce qui a ATTERRI dans le dossier, pas ce que la recette promettait:
       # fichiers attendus présents, et chaque dépendance de chaque binaire soit
-      # livrée, soit du système (BUILD_WINDOWS.md §5.7 — une build verte peut
+      # livrée, soit du système (une build verte peut
       # très bien ne pas avoir copié la DLL du moteur).
       - name: Vérifier le dossier
         run: powershell -NoProfile -ExecutionPolicy Bypass -File packages/rewamp_audio/scripts/verify_windows_bundle.ps1 app\build\windows\x64\runner\Release -Release

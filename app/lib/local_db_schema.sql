@@ -17,7 +17,7 @@
 --   subsong_idx — le VRAI index de sous-chanson, celui que le moteur joue
 --                 (l'invariant visé — des lignes héritées, et celles nées
 --                 d'une entrée de playlist re-matérialisée, peuvent porter un
---                 RANG).
+--                 RANG — restes connus, tolérés).
 --                 0 = la sous-chanson d'index
 --                 0 — qui, pour un fichier mono-piste, SE TROUVE être le
 --                 fichier entier. Ce n'est pas une valeur « entier » à part:

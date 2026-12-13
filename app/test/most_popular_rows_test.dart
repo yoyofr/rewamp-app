@@ -3,7 +3,7 @@ import 'package:rewamp/local_open.dart' show rotateToDefaultSubsong;
 import 'package:rewamp/rewamp_db.dart';
 
 // `most_popular_songs` classe des ŒUVRES depuis le 2026-09-05
-// (docs/popularity_grain_proposal.md). Ce que le client doit tenir:
+// (nouveau grain serveur). Ce que le client doit tenir:
 // `song_id` vient de `top_song_id` (plus de `item_id`, un uuid d'ALBUM sur une
 // ligne `album`), la ligne n'est JAMAIS résolue (`subsong_index` a disparu), et
 // la lecture tourne la liste à partir de `(top_song_id, top_subsong_index)`.

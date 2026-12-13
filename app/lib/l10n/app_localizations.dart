@@ -8824,59 +8824,35 @@ abstract class AppLocalizations {
   /// **'No recent listens to start from'**
   String get sleepTimerNothingToPlay;
 
-  /// Release note: compare blind test statistics with another player
+  /// Release note: archives in a linked folder open like folders (solid RAR, lone .gz/.xz), unpack lazily
   ///
   /// In en, this message translates to:
-  /// **'Blind test head to head: compare your statistics with another player from the leaderboard — day-by-day curves (points, correct answers, running total), by series, question type and platform. In Account, choose whether others can compare with you.'**
-  String get releaseNotesV13Compare;
+  /// **'Archives: in a linked folder, a ZIP, 7z or RAR (solid RAR included) opens like a folder, and a lone .gz or .xz plays directly. Archives unpack only when their turn comes, and come back on their own after the cache is cleared.'**
+  String get releaseNotesV14Archives;
 
-  /// Release note: OC ReMix / AmigaRemix / RKO original composer, soundtrack and tune
+  /// Release note: artist page covers filter (all / own / covers only), "after" composer is a link
   ///
   /// In en, this message translates to:
-  /// **'Remixes: OC ReMix, AmigaRemix and RKO credit the original composer, lead to the original soundtrack and play the original tune; OC ReMix albums get their own record (credits, references).'**
-  String get releaseNotesV13Remix;
+  /// **'Artist page: show every track, only the artist\'s own, or only covers by others; the original composer credited “after” is a link to their page.'**
+  String get releaseNotesV14Covers;
 
-  /// Release note: SID covers listed in STIL credit the original composer per subsong
+  /// Release note: radio is a rolling station everywhere, one random entry per file or album
   ///
   /// In en, this message translates to:
-  /// **'SID: covers listed in STIL credit the original composer, subsong by subsong.'**
-  String get releaseNotesV13Sid;
+  /// **'Radio works the same everywhere — folders, charts, search results, lists: a few tracks ahead, refilled as it plays, one random entry per file or album, respecting the minimum subsong length.'**
+  String get releaseNotesV14Radio;
 
-  /// Release note: Live feed refreshed every 20 s, option to see your own plays
+  /// Release note: list of fixes (The Mod Archive, SID filter, SPC loop, translations)
   ///
   /// In en, this message translates to:
-  /// **'Live: refreshed every 20 seconds and as soon as your track changes, with an option to see your own plays.'**
-  String get releaseNotesV13Live;
+  /// **'Fixed: modules from The Mod Archive after its address change, the SID filter setting reset on every track, SPC files in infinite loop stopping at their tag length; European Portuguese and consistent terms in several languages.'**
+  String get releaseNotesV14Fixes;
 
-  /// Release note: synced playlists merged across devices
+  /// Release note: Android audio output and Linux GPU rendering fixes
   ///
   /// In en, this message translates to:
-  /// **'Synced playlists: when two devices change the same playlist at once, the changes are merged instead of overwritten, without duplicates.'**
-  String get releaseNotesV13Playlists;
-
-  /// Release note: search follows the collection filter; stats per artist of a credit
-  ///
-  /// In en, this message translates to:
-  /// **'Search: groups and productions follow the collection filter; statistics count every artist of a shared credit.'**
-  String get releaseNotesV13Search;
-
-  /// Release note: desktop queue rows and mini player details
-  ///
-  /// In en, this message translates to:
-  /// **'Desktop: compact queue rows and track details in the mini player.'**
-  String get releaseNotesV13Desktop;
-
-  /// Release note: projectM setting to hide the preset name on change
-  ///
-  /// In en, this message translates to:
-  /// **'projectM: a setting to stop showing the preset name on every change.'**
-  String get releaseNotesV13ProjectM;
-
-  /// Release note: list of fixes
-  ///
-  /// In en, this message translates to:
-  /// **'Fixed: MIDI notes cut right after being struck, some silent GBS files, FM (OPL) modules keeping a processor core busy, the interface shifted by half a window on Linux with NVIDIA, playlist rows hidden under the mini player, “View album” from a row\'s menu.'**
-  String get releaseNotesV13Fixes;
+  /// **'Android: a more cautious audio output for devices that crackled. Linux: black projectM transitions and a player background in flat bands on some GPUs (Steam Deck).'**
+  String get releaseNotesV14Platforms;
 
   /// Settings (macOS): rendering engine choice (Impeller / Skia)
   ///
@@ -10401,6 +10377,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Put your music in the My Music folder'**
   String get iosDocumentsHint;
+
+  /// Artist screen filter chip: keep only the songs and albums this artist authored, hiding remixes and covers made by other people that merely credit them as the original composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Without covers'**
+  String get artistNoCovers;
+
+  /// Artist screen: label of the three-way filter on covers (all / without covers / covers only). A cover here is a remix or cover of the artist's tune made by someone else.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers'**
+  String get artistCovers;
+
+  /// Option of the artistCovers filter: show only the remixes and covers made by other people.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers only'**
+  String get artistCoversOnly;
 }
 
 class _AppLocalizationsDelegate

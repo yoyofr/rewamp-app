@@ -6,8 +6,8 @@ import 'package:rewamp/user_settings.dart';
 /// un `.ogg` par vgmstream — la première version, dans le seul greffon
 /// vgmstream, laissait claquer World Heroes Perfect `_02.ape`), et se vérifie
 /// par `scripts/verify_declick.sh`. Ici on épingle la seule chose que le Dart
-/// peut casser en silence: l'inscription du réglage aux DEUX tables — un
-/// réglage neuf s'inscrit à DEUX endroits, et l'oubli est SILENCIEUX.
+/// peut casser en silence: l'inscription du réglage aux DEUX tables
+/// (`kEnginePrefKeys` et `kSectionKeys`: l'oubli de l'une est SILENCIEUX).
 void main() {
   test('le réglage a son bouton de remise à zéro', () {
     expect(UserSettings.kEnginePrefKeys.containsKey('cdRipDeclick'), isTrue,

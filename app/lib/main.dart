@@ -40,6 +40,7 @@ import 'splash_intro.dart';
 import 'splash_lab.dart';
 import 'artwork_image.dart';
 import 'library_identity.dart';
+import 'linked_archive_migration.dart';
 import 'local_roots.dart';
 import 'local_open.dart';
 import 'opened_files.dart';
@@ -263,6 +264,9 @@ Future<void> _main(List<String> args) async {
   await initLibraryRoots();
   // Dossiers liés (bureau): relit la liste et rouvre les signets macOS.
   await LocalRoots.instance.init();
+  // Extractions d'archives des dossiers liés: ancien dossier de cache → le
+  // dossier déterministe (une fois). Après les racines, avant la file.
+  await migrateLinkedArchiveExtractions();
   // Tampon d'archives d'album (partagé entre les chemins de téléchargement le
   // temps d'un geste): un kill pendant une extraction y laisse des centaines
   // de mégaoctets. Rien n'en dépend au lancement — on n'attend pas.
@@ -360,7 +364,7 @@ Future<void> _main(List<String> args) async {
   // image: kit 4.3.1, ~25 s (l'app semblait ne jamais s'ouvrir, sans erreur
   // nulle part); kit 4.3.4, 1,6 s — contre 0,04 s pour la lentille seule.
   // ⚠️ Le plancher `^4.3.3` du pubspec n'est pas décoratif: c'est la version
-  // où l'auteur a réécrit ces shaders pour ANGLE (voir BUILD_WINDOWS.md §5.10).
+  // où l'auteur a réécrit ces shaders pour ANGLE (Windows).
   // L'API est marquée @internal: une montée de version du kit qui la
   // retirerait casse la COMPILATION, ce qui se voit — c'est le but.
   // ignore: invalid_use_of_internal_member

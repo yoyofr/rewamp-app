@@ -1167,8 +1167,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count subsongs',
-      one: '$count subsong',
+      other: '$count delspår',
+      one: '$count delspår',
     );
     return '$_temp0';
   }
@@ -1532,7 +1532,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get playerNoTrackInfo => 'Ingen information tillgänglig.';
 
   @override
-  String get playerViewSubsongs => 'Visa subsongs';
+  String get playerViewSubsongs => 'Visa delspår';
 
   @override
   String get playerViewAlbum => 'Visa album';
@@ -3483,7 +3483,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get storageSoundfonts => 'SoundFonts';
 
   @override
-  String get storagePresets => 'Visualiserarförval';
+  String get storagePresets => 'Presets för visualiseringen';
 
   @override
   String get storageOpenedFiles => 'Öppnade filer';
@@ -4509,15 +4509,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get pmSlowDeviceOff =>
-      'Visualiseringen stängdes av: enheten klarar inte Milkdrop-förinställningar.';
+      'Visualiseringen stängdes av: enheten klarar inte Milkdrop-presets.';
 
   @override
   String settingsPmSlowPresets(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count förinställningar åsidosatta',
-      one: '$count förinställning åsidosatt',
+      other: '$count presets åsidosatta',
+      one: '$count preset åsidosatt',
     );
     return '$_temp0';
   }
@@ -4578,7 +4578,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get pmSetAsideEmpty =>
-      'Inget åsidosatt. Här hamnar förinställningar som får enheten under 6 fps.';
+      'Inget åsidosatt. Här hamnar presets som får enheten under 6 fps.';
 
   @override
   String get pmSetAsideRestoreAll => 'Återställ alla';
@@ -5353,40 +5353,24 @@ class AppLocalizationsSv extends AppLocalizations {
       'Inga nyligen spelade låtar att börja med';
 
   @override
-  String get releaseNotesV13Compare =>
-      'Blindtest mot varandra: jämför din statistik med en annan spelare på topplistan — kurvor dag för dag (poäng, rätta svar, totalt), per serie, frågetyp och plattform. Under Konto väljer du om andra får jämföra sig med dig.';
+  String get releaseNotesV14Archives =>
+      'Arkiv: i en länkad mapp öppnas en ZIP, 7z eller RAR (även solid RAR) som en mapp, och en ensam .gz eller .xz spelas direkt. Arkiv packas upp först när det är deras tur, och kommer tillbaka av sig själva efter att cachen har rensats.';
 
   @override
-  String get releaseNotesV13Remix =>
-      'Remixar: OC ReMix, AmigaRemix och RKO anger originalkompositören, leder till originalsoundtracket och spelar originallåten; OC ReMix-album får ett eget kort (medverkande, referenser).';
+  String get releaseNotesV14Covers =>
+      'Artistsida: visa allt, bara artistens egna spår eller bara covers gjorda av andra; originalkompositören som krediteras med ”Efter” leder till sin sida.';
 
   @override
-  String get releaseNotesV13Sid =>
-      'SID: covers som listas i STIL anger originalkompositören, delspår för delspår.';
+  String get releaseNotesV14Radio =>
+      'Radion fungerar likadant överallt — mappar, topplistor, sökresultat, listor: några spår i förväg, påfyllda under lyssningen, en slumpad post per fil eller album, med hänsyn till minsta längd för delspår.';
 
   @override
-  String get releaseNotesV13Live =>
-      'Live: uppdateras var 20:e sekund och så fort ditt spår byts, med ett val för att även se dina egna lyssningar.';
+  String get releaseNotesV14Fixes =>
+      'Åtgärdat: moduler från The Mod Archive efter adressbytet, SID-filterinställningen som nollställdes vid varje spår, SPC i oändlig loop som stannade vid sin taggade längd; europeisk portugisiska och enhetliga termer på flera språk.';
 
   @override
-  String get releaseNotesV13Playlists =>
-      'Synkade spellistor: när två enheter ändrar samma spellista samtidigt slås ändringarna ihop i stället för att skrivas över, utan dubbletter.';
-
-  @override
-  String get releaseNotesV13Search =>
-      'Sök: grupper och produktioner följer samlingsfiltret; statistiken räknar varje artist i en delad kreditering.';
-
-  @override
-  String get releaseNotesV13Desktop =>
-      'Dator: kompakta rader i kön och spårdetaljer i minispelaren.';
-
-  @override
-  String get releaseNotesV13ProjectM =>
-      'projectM: en inställning för att sluta visa presetens namn vid varje byte.';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      'Åtgärdat: MIDI-toner som bröts direkt efter anslaget, vissa tysta GBS-filer, FM-moduler (OPL) som höll en processorkärna upptagen, ett gränssnitt förskjutet ett halvt fönster på Linux med NVIDIA, spellisterader dolda under minispelaren, ”Visa album” från en rads meny.';
+  String get releaseNotesV14Platforms =>
+      'Android: en försiktigare ljudutgång för enheter som sprakade. Linux: svarta projectM-övergångar och en spelarbakgrund i platta band på vissa GPU:er (Steam Deck).';
 
   @override
   String get settingsRenderBackend => 'Renderingsmotor';
@@ -5519,7 +5503,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Live utelämnar normalt det du själv lyssnar på. Detta ändrar bara vad du ser, inte vad andra ser.';
 
   @override
-  String get shortcutVizInfo => 'Visa spårets och förinställningens namn';
+  String get shortcutVizInfo => 'Visa spårets och presetens namn';
 
   @override
   String get handoffTitle => 'Fortsätt där du slutade';
@@ -6357,4 +6341,13 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => 'Lägg din musik i mappen My Music';
+
+  @override
+  String get artistNoCovers => 'Utan covers';
+
+  @override
+  String get artistCovers => 'Covers';
+
+  @override
+  String get artistCoversOnly => 'Bara covers';
 }

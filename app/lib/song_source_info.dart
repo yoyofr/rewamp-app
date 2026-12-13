@@ -25,6 +25,7 @@ import 'track_options_sheet.dart'
     show
         PlayChoice,
         globalOnNavigateAlbum,
+        globalOnNavigateArtist,
         globalOnPlayNowSong,
         globalOnQueueAdd,
         showPlayChoiceSheet;
@@ -296,6 +297,44 @@ class SongSourceInfo extends StatelessWidget {
     );
   }
 
+  /// « After A, B »: each composer the catalogue knows opens his page. The
+  /// sentence stays the translated one — the names are spliced in where its
+  /// placeholder sits, whatever side of the word that is in a language.
+  Widget _afterLine(BuildContext context, List<String> names, TextStyle? style) {
+    final go = globalOnNavigateArtist;
+    const mark = '\u0001';
+    final parts = context.l10n.songAfterComposers(mark).split(mark);
+    final link = style?.copyWith(
+        decoration: TextDecoration.underline,
+        decorationColor: style.color?.withValues(alpha: 0.5));
+    return Text.rich(
+      TextSpan(style: style, children: [
+        TextSpan(text: parts.first),
+        for (var i = 0; i < names.length; i++) ...[
+          if (i > 0) const TextSpan(text: ', '),
+          if (go != null &&
+              ctrl.songOriginalComposerIds[names[i].toLowerCase()] != null)
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: InkWell(
+                onTap: () {
+                  final id =
+                      ctrl.songOriginalComposerIds[names[i].toLowerCase()];
+                  onLeavePlayer?.call();
+                  go(names[i], artistId: id);
+                },
+                child: Text(names[i], style: link),
+              ),
+            )
+          else
+            TextSpan(text: names[i]),
+        ],
+        if (parts.length > 1) TextSpan(text: parts.last),
+      ]),
+    );
+  }
+
   Widget _body(BuildContext context, OcremixInfo? info,
       List<SidSubsongCache>? stil, {RemixInfo? remix}) {
     final l10n = context.l10n;
@@ -330,7 +369,7 @@ class SongSourceInfo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (after.isNotEmpty) ...[
-          Text(l10n.songAfterComposers(after.join(', ')), style: small),
+          _afterLine(context, after, small),
           const SizedBox(height: 4),
         ],
         if (hasAlbums) ...[

@@ -108,7 +108,7 @@ struct Display {
 
 namespace {
 
-// Le même identifiant que le flatpak (docs/FLATPAK.md). ⚠️ Il regroupe aussi
+// Le même identifiant que le flatpak (app.rewamp.Rewamp). ⚠️ Il regroupe aussi
 // les fenêtres dans la barre des tâches: le changer après une sortie détache
 // les épinglages existants.
 constexpr wchar_t kAppUserModelId[] = L"app.rewamp.Rewamp";

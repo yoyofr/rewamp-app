@@ -89,7 +89,7 @@ static RewampDecoder* wonderswan_open(const char* path, RewampAudioFormat* outFo
 
     /* MUST run before anything advances the emulation: the capture hooks in
      * sound.c write m_voice_buff[] unconditionally and it is NULL until this
-     * call — the ordering constraint every plugin's open() must respect. */
+     * call. */
     m_genNumVoicesChannels = WS_VOICES;
     rewamp_channel_data_reset(WS_VOICES);
     rewamp_channel_data_set_ring_write_size(SOUND_BUFFER_SIZE_SAMPLE * 4 * 2);

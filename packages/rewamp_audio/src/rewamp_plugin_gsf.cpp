@@ -219,8 +219,8 @@ static RewampDecoder* gsf_open(const char* path, RewampAudioFormat* outFormat) {
 
     // Per-voice scope: Sound.cpp writes the 6 GBA channels into m_voice_buff[].
     // Ring MUST be >= ~2212 (rewamp_channel_buf_triggered's search window) or
-    // the scope's stabilization trigger silently never runs — see PLUGINS.md
-    // §2.3 (was bare SOUND_BUFFER_SIZE_SAMPLE=512, undersized, fixed 2026-07-07).
+    // the scope's stabilization trigger silently never runs
+    // (was bare SOUND_BUFFER_SIZE_SAMPLE=512, undersized, fixed 2026-07-07).
     rewamp_channel_data_reset(GSF_VOICES);
     rewamp_channel_data_set_ring_write_size(SOUND_BUFFER_SIZE_SAMPLE * 4 * 2);
     rewamp_channel_data_set_ring_circular(1);

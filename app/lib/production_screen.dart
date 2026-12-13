@@ -11,6 +11,7 @@ import 'load_error.dart';
 import 'l10n.dart';
 import 'note_markdown.dart' show openExternalLink;
 import 'player_controller.dart';
+import 'list_station.dart' show startRowsStation;
 import 'rewamp_db.dart';
 import 'play_start.dart';
 import 'radio_surprise_buttons.dart';
@@ -170,7 +171,7 @@ class _ProductionScreenState extends State<ProductionScreen> {
     final tracks = _tracks;
     final play = _playAlbum;
     if (tracks == null || tracks.isEmpty || play == null) return;
-    await play(context, List.of(tracks)..shuffle(Random()));
+    await startRowsStation(context, tracks, fallback: play);
   }
 
   Future<void> _playSurprise() async {

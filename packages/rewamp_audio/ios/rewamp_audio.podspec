@@ -1170,8 +1170,8 @@ Pod::Spec.new do |s|
 
   # --- NoiseTracker GS 1.x: Apple IIGS « FTA MODULEFILE » ------------------------
   # Enabled by default; opt out with REWAMP_WITH_NTGS=0. Our own player, written
-  # from the disassembly of the original program (docs/re/noisetracker_gs/
-  # NTGS_SPEC.md) — one C file, no library, no search path.
+  # from the disassembly of the original program — one C file, no library, no
+  # search path.
   if ENV['REWAMP_WITH_NTGS'] != '0'
     defines << 'REWAMP_WITH_NTGS=1'
 
@@ -1347,8 +1347,8 @@ Pod::Spec.new do |s|
 
   # --- SunVox: .sunvox (Alexander Zolotov's modular synth + tracker) -----------
   # iOS twin of the macOS block. NOTE: iOS podspec uses `defines`/`search_paths`,
-  # NOT macOS's `preprocessor`/`header_dirs` (mixing them up crashes pod
-  # install). Headless defines live inside each
+  # NOT macOS's `preprocessor`/`header_dirs` (mixing them up crashes pod install
+  # and leaves stale wrappers behind). Headless defines live inside each
   # generated wrapper; include dirs scoped per-file to Classes/sunvox_cores/* in
   # the app ios/Podfile. COLOR16BITS (not 32) on iOS, per the SDK Makefile. iOS
   # also compiles sound_ios.mm (the AudioToolbox/AVFoundation backend).

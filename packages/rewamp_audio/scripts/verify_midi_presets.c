@@ -1,7 +1,7 @@
 /* Oracle: joue un .mid par le VRAI greffon FluidLite (son TU inclus tel quel)
  * et imprime, à 5/12/25/40/60 s, le preset que FluidLite a réellement sur
  * chaque canal 2-10. Né du bug du canal 10 remis sur un PIANO par
- * fluid_synth_system_reset: la batterie d un
+ * fluid_synth_system_reset (corrigé dans fluid_chan.c): la batterie d un
  * fichier sans program change sur le 10 doit sortir sur un kit (bank 128).
  * Voir verify_midi_presets.sh. */
 #include "rewamp_plugin_midi.c"

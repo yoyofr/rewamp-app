@@ -20,7 +20,7 @@ import 'package:rewamp_audio/rewamp_audio.dart';
 /// would only disguise that.
 bool kVizGlOwnedBySelector = false;
 
-// ── Tuile HÉBERGÉE (docs/viz_layout_plan.md) ────────────────────────────────
+// ── Tuile HÉBERGÉE ──────────────────────────────────────────────────────────
 // Dans une disposition à plusieurs visualiseurs, UN hôte (VizLayoutView) tient
 // la texture et le rendu; chaque widget de mode est monté par-dessus SA tuile
 // avec `hosted: true` et ne garde que ce qui lui est propre: ses réglages, ses

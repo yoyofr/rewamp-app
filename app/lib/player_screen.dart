@@ -26,6 +26,7 @@ import 'info_text_keys.dart';
 import 'modarchive_info.dart';
 import 'song_source_info.dart';
 import 'l10n.dart';
+import 'local_ops.dart';
 import 'podium_badge.dart';
 import 'engine_choices.dart' show enginePluginLabel;
 import 'play_with_sheet.dart';
@@ -39,6 +40,7 @@ import 'screen_wakelock.dart';
 import 'user_settings.dart';
 import 'app_shortcuts.dart' show ShortcutTargets, PlayerShortcutTarget;
 import 'artwork_image.dart';
+import 'small_scale_gradient.dart';
 import 'artwork_palette.dart';
 import 'artwork_viewer.dart';
 import 'platform_artwork.dart' show platformAssetFor;
@@ -429,8 +431,8 @@ class _PlayerScreenState extends State<PlayerScreen>
     PlayerViewRequests.instance.removeListener(_onViewRequest);
     MiniWindow.instance.removeListener(_onMiniWindowChanged);
     // The visualizer goes with the sheet, so the display hold does too — the
-    // player is the ONLY place a viz is mounted (it is torn down at 0), which
-    // is what makes this the single release site.
+    // player is the ONLY place a viz is mounted (it is torn down at 0, and the
+    // global GL context allows only one), which is what makes this the single release site.
     if (_wakelockHeld) {
       _wakelockHeld = false;
       unawaited(ScreenWakelock.instance.release());
@@ -1062,18 +1064,20 @@ class _PlayerScreenState extends State<PlayerScreen>
           children: [
             Positioned.fill(
               child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(-0.9, -0.8),
-                      radius: 1.4,
-                      colors: [
-                        // +0.10: the base is deep now (see PlayerTint._tinted);
-                        // the old +0.06 was tuned for a pastel slab and reads
-                        // as flat on a dark one.
-                        shift(0.10, -8).withValues(alpha: 0.60 * glow),
-                        shift(0.10, -8).withValues(alpha: 0.0),
-                      ],
+                child: SmallScaleGradient(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(-0.9, -0.8),
+                        radius: 1.4,
+                        colors: [
+                          // +0.10: the base is deep now (see PlayerTint._tinted);
+                          // the old +0.06 was tuned for a pastel slab and reads
+                          // as flat on a dark one.
+                          shift(0.10, -8).withValues(alpha: 0.60 * glow),
+                          shift(0.10, -8).withValues(alpha: 0.0),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -1081,15 +1085,17 @@ class _PlayerScreenState extends State<PlayerScreen>
             ),
             Positioned.fill(
               child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0.9, 0.9),
-                      radius: 1.5,
-                      colors: [
-                        alt.withValues(alpha: 0.62 * glow),
-                        alt.withValues(alpha: 0.0),
-                      ],
+                child: SmallScaleGradient(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(0.9, 0.9),
+                        radius: 1.5,
+                        colors: [
+                          alt.withValues(alpha: 0.62 * glow),
+                          alt.withValues(alpha: 0.0),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -3756,9 +3762,26 @@ class QueuePanelState extends State<QueuePanel> {
                       semanticLabel: ctx.l10n.queueRadioRow),
                 ),
               Expanded(
-                child: ScrollingText(
-                    text: (e.subtitle ?? e.artist)!,
-                    style: textTheme.bodySmall),
+                // Archive en cours d'ouverture: la ligne de contexte dit où
+                // elle en est (copie, extraction) à la place de son nom.
+                child: e.pendingArchive
+                    ? ListenableBuilder(
+                        listenable: LocalOps.instance,
+                        builder: (ctx, _) {
+                          final phase = LocalOps.instance.openPhaseOf(e.title);
+                          return ScrollingText(
+                              text: phase == null
+                                  ? (e.subtitle ?? e.artist)!
+                                  : '${switch (phase) {
+                                      LocalOpPhase.copying =>
+                                        ctx.l10n.localOpsPhaseCopying,
+                                      _ => ctx.l10n.localOpsPhaseExtracting,
+                                    }}…',
+                              style: textTheme.bodySmall);
+                        })
+                    : ScrollingText(
+                        text: (e.subtitle ?? e.artist)!,
+                        style: textTheme.bodySmall),
               ),
             ])
           : null,
@@ -3887,6 +3910,24 @@ class QueuePanelState extends State<QueuePanel> {
   /// Keys a row and, outside edit mode, makes it swipe-to-remove.
   Widget _keyedRow(int i, QueueEntry e, Widget tile) {
     final cs = widget.cs;
+    // Archive pas encore dépliée: une barre court au bas de SA ligne tant
+    // qu'on la copie ou qu'on la déplie. Posée PAR-DESSUS la ligne — la liste
+    // a une hauteur de ligne fixe, rien ne peut s'y ajouter dessous.
+    if (e.pendingArchive) {
+      final row = tile;
+      tile = ListenableBuilder(
+        listenable: LocalOps.instance,
+        child: row,
+        builder: (ctx, child) => Stack(children: [
+          child!,
+          if (LocalOps.instance.openPhaseOf(e.title) != null)
+            const PositionedDirectional(
+              start: 0, end: 0, bottom: 0,
+              child: LinearProgressIndicator(minHeight: 2),
+            ),
+        ]),
+      );
+    }
     // Key the ITEM, never the position — see QueueEntry.id. Falls back to the
     // index only for the synthesized stand-in rows, which are never editable.
     final key = ValueKey(e.id ?? 'idx-$i');
@@ -4948,4 +4989,3 @@ class _LibraryToggleButtonState extends State<_LibraryToggleButton> {
 /// l'exclusion que l'arène aurait faite, dans le seul sens qui compte — le
 /// vertical, une fois revendiqué, garde le geste jusqu'au relâchement.
 bool _playerDismissDragActive = false;
-

@@ -110,10 +110,19 @@ if(TARGET rewamp_archive)
   target_include_directories(rewamp_extract PRIVATE "${REWAMP_SRC_DIR}")
   target_compile_definitions(rewamp_extract PRIVATE REWAMP_WITH_ARCHIVE=1)
   target_link_libraries(rewamp_extract PRIVATE rewamp_archive z)
+  # RAR (solides compris) par UnRAR: libarchive rend la 1re entrée d'un RAR
+  # solide puis s'arrête. Du C++ à exceptions ⇒ lien en C++ avec le même
+  # modèle d'exceptions que ses objets (drapeaux globaux ci-dessus).
+  if(TARGET rewamp_unrar)
+    target_compile_definitions(rewamp_extract PRIVATE REWAMP_WITH_UNRAR=1)
+    target_link_libraries(rewamp_extract PRIVATE rewamp_unrar)
+    set_target_properties(rewamp_extract PROPERTIES LINKER_LANGUAGE CXX)
+    target_link_options(rewamp_extract PRIVATE -fwasm-exceptions -sSUPPORT_LONGJMP=wasm)
+  endif()
   target_link_options(rewamp_extract PRIVATE
     -pthread -sPTHREAD_POOL_SIZE=0
     -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=16MB -sMAXIMUM_MEMORY=512MB -sSTACK_SIZE=1MB
     -sMODULARIZE=1 -sEXPORT_NAME=RewampExtract -sENVIRONMENT=worker,node
     -sEXPORTED_RUNTIME_METHODS=FS,ccall
-    -sEXPORTED_FUNCTIONS=_main,_rewamp_extract_to_js,_rewamp_extract_js_last_error)
+    -sEXPORTED_FUNCTIONS=_main,_rewamp_extract_to_js,_rewamp_extract_to_js_named,_rewamp_extract_js_last_error)
 endif()

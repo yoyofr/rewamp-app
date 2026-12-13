@@ -410,7 +410,7 @@ async function extractIsolated(archive, dest, drop) {
       // L'archive transférée est perdue avec le Worker: sans copie gardée, on ne peut que lever.
       chain = chain.then(undo).then(() => drop ? reject(new Error('dépliage interrompu')) : resolve(false));
     };
-    w.postMessage({ buf: bytes.buffer, off: bytes.byteOffset, len: bytes.byteLength }, [bytes.buffer]);
+    w.postMessage({ buf: bytes.buffer, off: bytes.byteOffset, len: bytes.byteLength, name: archive.split('/').pop() }, [bytes.buffer]);
   });
 }
 // Déplie `archive` dans `dest`: à part d'abord, dans le moteur en repli.
@@ -712,7 +712,7 @@ const handlers = {
     postMessage({ type: 'vizmode', mode: m.mode,
       preset: m.mode === 3 ? M.ccall('rewamp_projectm_preset_name', 'string', [], []) : '' });
   },
-  // Disposition: plusieurs visualiseurs dans le canvas (docs/viz_layout_plan.md).
+  // Disposition: plusieurs visualiseurs dans le canvas (1 à 4 tuiles).
   // `spec` = "mode:zone,…" (numéros); vide ou absent = retour au mode seul.
   async vizlayout(m) {
     vizLayout = m.spec || '';

@@ -69,8 +69,7 @@ extern void BAE_BuildMixerSlice(void* threadContext, void* pAudioBuffer,
 #define BAE_RING_SIZE  (SOUND_BUFFER_SIZE_SAMPLE * 4 * 2)   /* power of 2 */
 #define BAE_FP         MODIZER_OSCILLO_OFFSET_FIXEDPOINT
 
-/* Plugin-private state: NOT `struct RewampDecoder` (ODR: each plugin has its
- * own state type, see check_decoder_odr.sh). */
+/* Plugin-private state: NOT `struct RewampDecoder` (name shared by every plugin, ODR). */
 typedef struct {
     BAEMixer mixer;
     BAESong  song;

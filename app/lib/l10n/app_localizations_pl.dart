@@ -1210,10 +1210,10 @@ class AppLocalizationsPl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count subsongu',
-      many: '$count subsongów',
-      few: '$count subsongi',
-      one: '$count subsong',
+      other: '$count podutworu',
+      many: '$count podutworów',
+      few: '$count podutwory',
+      one: '$count podutwór',
     );
     return '$_temp0';
   }
@@ -1587,7 +1587,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get playerNoTrackInfo => 'Brak dostępnych informacji.';
 
   @override
-  String get playerViewSubsongs => 'Pokaż subsongi';
+  String get playerViewSubsongs => 'Pokaż podutwory';
 
   @override
   String get playerViewAlbum => 'Zobacz album';
@@ -5497,40 +5497,24 @@ class AppLocalizationsPl extends AppLocalizations {
       'Brak ostatnio słuchanych utworów do odtworzenia';
 
   @override
-  String get releaseNotesV13Compare =>
-      'Blind test jeden na jeden: porównaj swoje statystyki z innym graczem z rankingu — wykresy dzień po dniu (punkty, poprawne odpowiedzi, suma), według serii, typu pytania i platformy. W sekcji Konto zdecyduj, czy inni mogą się z tobą porównywać.';
+  String get releaseNotesV14Archives =>
+      'Archiwa: w połączonym folderze ZIP, 7z lub RAR (także solid RAR) otwiera się jak folder, a pojedynczy plik .gz lub .xz odtwarza się bezpośrednio. Archiwa są wypakowywane dopiero wtedy, gdy przychodzi ich kolej, i wracają same po wyczyszczeniu pamięci podręcznej.';
 
   @override
-  String get releaseNotesV13Remix =>
-      'Remiksy: OC ReMix, AmigaRemix i RKO podają oryginalnego kompozytora, prowadzą do oryginalnej ścieżki dźwiękowej i odtwarzają oryginalny utwór; albumy OC ReMix mają własną kartę (twórcy, odnośniki).';
+  String get releaseNotesV14Covers =>
+      'Strona wykonawcy: pokaż wszystko, tylko jego własne utwory lub tylko covery w wykonaniu innych; oryginalny kompozytor podany jako „Na podstawie utworów” prowadzi do swojej strony.';
 
   @override
-  String get releaseNotesV13Sid =>
-      'SID: covery wymienione w STIL podają oryginalnego kompozytora, podutwór po podutworze.';
+  String get releaseNotesV14Radio =>
+      'Radio działa wszędzie tak samo — foldery, listy przebojów, wyniki wyszukiwania, listy: kilka utworów naprzód, uzupełnianych w trakcie słuchania, jedna losowa pozycja na plik lub album, z poszanowaniem minimalnego czasu trwania podutworów.';
 
   @override
-  String get releaseNotesV13Live =>
-      'Na żywo: odświeżane co 20 sekund i gdy tylko zmieni się twój utwór, z opcją pokazania także twoich odtworzeń.';
+  String get releaseNotesV14Fixes =>
+      'Poprawiono: moduły z The Mod Archive po zmianie jego adresu, ustawienie filtra SID resetowane przy każdym utworze, pliki SPC w nieskończonej pętli zatrzymujące się po długości z tagu; europejski portugalski i ujednolicone terminy w kilku językach.';
 
   @override
-  String get releaseNotesV13Playlists =>
-      'Synchronizowane playlisty: gdy dwa urządzenia zmieniają tę samą playlistę jednocześnie, zmiany są scalane zamiast nadpisywane, bez duplikatów.';
-
-  @override
-  String get releaseNotesV13Search =>
-      'Wyszukiwanie: grupy i produkcje podążają za filtrem kolekcji; statystyki liczą każdego artystę wspólnego wpisu.';
-
-  @override
-  String get releaseNotesV13Desktop =>
-      'Komputer: zwarte wiersze kolejki i szczegóły utworu w miniodtwarzaczu.';
-
-  @override
-  String get releaseNotesV13ProjectM =>
-      'projectM: ustawienie, by nie pokazywać nazwy presetu przy każdej zmianie.';
-
-  @override
-  String get releaseNotesV13Fixes =>
-      'Poprawiono: nuty MIDI urywane zaraz po zagraniu, niektóre ciche pliki GBS, moduły FM (OPL) zajmujące rdzeń procesora, interfejs przesunięty o pół okna w Linuksie z NVIDIA, wiersze playlist ukryte pod miniodtwarzaczem, „Pokaż album” z menu wiersza.';
+  String get releaseNotesV14Platforms =>
+      'Android: ostrożniejsze wyjście audio dla urządzeń, które trzeszczały. Linux: czarne przejścia projectM i tło odtwarzacza w płaskich pasach na niektórych GPU (Steam Deck).';
 
   @override
   String get settingsRenderBackend => 'Silnik renderowania';
@@ -6554,4 +6538,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get iosDocumentsHint => 'Umieść swoją muzykę w folderze My Music';
+
+  @override
+  String get artistNoCovers => 'Bez coverów';
+
+  @override
+  String get artistCovers => 'Covery';
+
+  @override
+  String get artistCoversOnly => 'Tylko covery';
 }

@@ -149,7 +149,7 @@ class MiniWindow extends ChangeNotifier with WindowListener {
   /// XWayland (mesuré le 2026-09-26: rewamp reste au-dessus d'une fenêtre
   /// ouverte APRÈS elle, et repasse dessous une fois l'état retiré). Le
   /// backend est connu du plugin GTK avant tout affichage, donc la décision
-  /// se prend une fois, au démarrage. Voir docs/FLATPAK.md §5.
+  /// se prend une fois, au démarrage.
   static bool get alwaysOnTopSupported =>
       supported && (!Platform.isLinux || RewampAudio().linuxDisplayIsX11);
 

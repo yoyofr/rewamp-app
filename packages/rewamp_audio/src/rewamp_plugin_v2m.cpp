@@ -119,7 +119,7 @@ static RewampDecoder* v2m_open(const char* path, RewampAudioFormat* outFormat) {
     /* Anneaux du scope AVANT le premier rendu: le cœur y écrit en ligne dès la
      * première frame (v2core.cpp). L'anneau est circulaire, donc le lecteur
      * doit l'être aussi. Taille >= ~2212 exigée par la recherche de
-     * stabilisation du scope (PLUGINS.md §2.3). */
+     * stabilisation du scope. */
     m_genNumVoicesChannels = V2M_VOICES;
     rewamp_channel_data_reset(V2M_VOICES);
     rewamp_channel_data_set_ring_write_size(SOUND_BUFFER_SIZE_SAMPLE * 4 * 2);
