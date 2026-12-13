@@ -6,8 +6,8 @@
  * master d'aujourd'hui, mais master est passe en GPL-3.0-or-later alors que
  * la v2.0.0 est GPL-2.0-or-later: on vendore la version la plus PERMISSIVE
  * des deux, pour que cette table ne soit jamais ce qui empeche un jour une
- * distribution compatible GPL-2 (voir LICENSING.md, qui recense deja un
- * composant GPL-2.0-only).
+ * distribution compatible GPL-2 (le moteur embarque deja un composant
+ * GPL-2.0-only).
  *
  * Le texte de licence est a cote, dans COPYING. L'en-tete d'origine du
  * fichier suit, verbatim.

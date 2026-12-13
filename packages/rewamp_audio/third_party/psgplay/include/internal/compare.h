@@ -22,7 +22,7 @@
 #if defined(_MSC_VER) && !defined(__clang__)
 /* rewamp: MSVC n'a ni expressions-instructions ni __builtin_choose_expr. La
  * forme simple évalue ses arguments DEUX fois: vérifié sur tous les appels
- * compilés, aucun n'a d'effet de bord (docs/BUILD_WINDOWS.md §6.4). */
+ * compilés, aucun n'a d'effet de bord. */
 #define __careful_cmp(x, y, op) __cmp(x, y, op)
 #else
 #define __careful_cmp(x, y, op) \

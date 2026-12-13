@@ -2002,7 +2002,7 @@ void hvl_mixchunk( struct hvl_tune *ht, uint32 samples, int8 *buf1, int8 *buf2, 
           int64_t val=((j * (panl[i]+panr[i]))>>8)*6>>3;
           //val = (val*ht->ht_mixgain)>>8;
           // Ring size MUST match rewamp_plugin_hvl.cpp's set_ring_write_size —
-          // see PLUGINS.md §2.3 (undersized *2=1024 silently disabled the
+          // the ring is 4096 samples everywhere (undersized *2=1024 silently disabled the
           // scope's stabilization trigger; fixed to *4*2=4096, 2026-07-07).
           if (!(generic_mute_mask&(1<<i))) m_voice_buff[i][(m_voice_current_ptr[i]>>MODIZER_OSCILLO_OFFSET_FIXEDPOINT)&(SOUND_BUFFER_SIZE_SAMPLE*4*2-1)]=LIMIT8(val >> 6);
 

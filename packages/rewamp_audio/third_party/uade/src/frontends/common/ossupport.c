@@ -49,7 +49,7 @@
 
 #ifdef _WIN32
 /* rewamp: Windows n'a ni <libgen.h> ni socketpair(). Voir uade_dirname et
-   uade_arch_spawn ci-dessous; docs/BUILD_WINDOWS.md §6.3. */
+   uade_arch_spawn ci-dessous. */
 #include <io.h>
 #ifndef PATH_MAX
 #define PATH_MAX 260

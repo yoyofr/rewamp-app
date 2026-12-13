@@ -16,7 +16,8 @@
  *
  * The write head advances once per tick, for EVERY voice at once
  * (rewamp_xmp_capture_advance) — silent voices included, so the voices never
- * drift apart and the delayed store's window stays aligned (PLUGINS.md §2.2).
+ * drift apart and the delayed store's window, which every voice reads at the
+ * same absolute frame, stays aligned.
  */
 #ifndef REWAMP_XMP_CAPTURE_H
 #define REWAMP_XMP_CAPTURE_H
@@ -29,8 +30,9 @@
  * n'atteigne l'arbre libxmp (mêmes noms génériques que tout le monde). */
 #include "../../src/ModizerVoicesData.h"
 
-/* Ring geometry: the 4096-sample window every other engine uses (PLUGINS.md
- * §2.3 — smaller and the scope's stabilization trigger silently stops). */
+/* Ring geometry: the 4096-sample window every other engine uses (smaller and
+ * the scope's stabilization trigger, which needs ~2212 samples of history,
+ * silently stops). */
 #define RWXMP_RING_SIZE (SOUND_BUFFER_SIZE_SAMPLE * 4 * 2)
 #define RWXMP_RING_MASK (RWXMP_RING_SIZE - 1)
 

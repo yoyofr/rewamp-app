@@ -14,4 +14,5 @@ git submodule add https://github.com/OpenMPT/openmpt.git \
 git submodule update --init --recursive
 ```
 
-See `../PLUGINS.md` for how plugins are wired into the build per platform.
+Each library is compiled twice from these same sources: by `../cmake/rewamp.cmake`
+(Android, Linux, Windows) and by the iOS and macOS podspecs.

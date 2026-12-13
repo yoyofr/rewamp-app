@@ -1240,7 +1240,7 @@ void soundMix() {
     for (int jj=0;jj<6;jj++) {
         m_voice_buff[jj][m_voice_current_ptr[jj]>>MODIZER_OSCILLO_OFFSET_FIXEDPOINT]=LIMIT8((sndChanL[jj]+sndChanR[jj])>>9);
         m_voice_current_ptr[jj]+=1<<MODIZER_OSCILLO_OFFSET_FIXEDPOINT;
-        if ((m_voice_current_ptr[jj]>>MODIZER_OSCILLO_OFFSET_FIXEDPOINT)>=SOUND_BUFFER_SIZE_SAMPLE*4*2) m_voice_current_ptr[jj]-=(SOUND_BUFFER_SIZE_SAMPLE*4*2)<<MODIZER_OSCILLO_OFFSET_FIXEDPOINT;   // ring size must match rewamp_plugin_gsf.cpp — PLUGINS.md §2.3
+        if ((m_voice_current_ptr[jj]>>MODIZER_OSCILLO_OFFSET_FIXEDPOINT)>=SOUND_BUFFER_SIZE_SAMPLE*4*2) m_voice_current_ptr[jj]-=(SOUND_BUFFER_SIZE_SAMPLE*4*2)<<MODIZER_OSCILLO_OFFSET_FIXEDPOINT;   // ring size must match rewamp_plugin_gsf.cpp (4096 samples, as in every engine)
     }
     //TODO:  MODIZER changes end / YOYOFR
 }

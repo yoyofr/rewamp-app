@@ -6,7 +6,8 @@
 //   adpcm_*          adpcm-xq, aussi vendoré par Furnace
 //   mp3dec_*         minimp3, aussi dans libopenmpt et vgmstream
 //   g72x_init_state  vgmstream
-// À refaire à chaque resynchro (PLUGINS.md §6.5).
+// À refaire à chaque resynchro de miniBAE ou d'une de ces bibliothèques: `nm`
+// des symboles définis, intersecté avec ceux du reste du moteur.
 #ifndef REWAMP_MINIBAE_RENAME_H
 #define REWAMP_MINIBAE_RENAME_H
 #define adpcm_align_block_size bae_adpcm_align_block_size

@@ -1842,7 +1842,7 @@
 #endif
 
 /* --- liblzma lit CE config.h, pas le sien ---
-   ⚠️ Point non évident, et déjà noté dans CLAUDE.md pour Apple: l'ordre des
+   ⚠️ Point non évident (CocoaPods, Apple): l'ordre des
    chemins d'include met `third_party/libarchive` AVANT `third_party/liblzma`,
    donc les sources de liblzma résolvent `#include "config.h"` sur CELUI-CI. Les
    overrides liblzma doivent donc vivre ici — posés dans

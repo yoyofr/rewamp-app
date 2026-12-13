@@ -150,7 +150,7 @@ static void update_mixer(struct ayumi* ay,int ch) {
       // YOYOFR (rewamp): ring mask was missing entirely and the wraparound
       // (below, in ayumi_process) reset at bare SOUND_BUFFER_SIZE_SAMPLE
       // (512) instead of *4*2 (4096) -- same undersized-ring class as the
-      // SNDH/HVL/V2M/GSF sweep (PLUGINS.md §2.3): the scope's trigger
+      // SNDH/HVL/V2M/GSF engines fixed before it: the scope's trigger
       // stabilization search needs ~2212 samples of ring history, so it
       // silently never ran. Added the explicit mask defensively too.
       m_voice_currentChannel=ch*3+i;
