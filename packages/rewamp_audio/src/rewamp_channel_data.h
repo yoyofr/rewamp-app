@@ -143,6 +143,11 @@ void        rewamp_psf_tag_copy(char* dst, size_t dstCap, const char* value);
  * on Android. `out` is always NUL-terminated. */
 void        rewamp_latin1_to_utf8(const char* in, char* out, size_t outCap);
 
+/* DOS code page 437 → UTF-8 (rewamp_channel_data.c): the text of DOS-era
+ * formats (AdLib trackers, CHIPNSFX). Valid UTF-8 passes through unchanged.
+ * `out` is always NUL-terminated. */
+void        rewamp_cp437_to_utf8(const char* in, char* out, size_t outCap);
+
 /* rewamp_tags.c: append ID3 / Vorbis-comment / RIFF-INFO tags of a plain
  * audio file (mp3/flac/ogg/wav) to the track message. Used by the miniaudio
  * fallback, whose decoder does not expose metadata. */
@@ -163,6 +168,9 @@ void           rewamp_track_artwork_clear(void);
  * (rewamp_track_artwork_clear), comme le reste. */
 void rewamp_track_tag_set(const char* title, const char* artist,
                           const char* album);
+/* Artiste / album repris du message ⓘ quand rien ne les a posés (voir
+ * rewamp_tags.c). Appelé après un open() réussi. */
+void rewamp_tags_from_track_message(void);
 REWAMP_EXPORT const char* rewamp_tag_title(void);
 REWAMP_EXPORT const char* rewamp_tag_artist(void);
 REWAMP_EXPORT const char* rewamp_tag_album(void);

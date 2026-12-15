@@ -10,17 +10,28 @@
 extern "C" {
 #endif
 
-/* Ring buffer size in stereo frames — must be a power of two. 8192 et non
- * plus 2048: l'oscilloscope stéréo cherche son alignement par corrélation
- * (le même que celui des voies) sur 1700 échantillons EN PLUS des 512
- * affichés, le tout derrière un retard de lecture jusqu'à
- * REWAMP_WAVEFORM_MAX_LAG — 2048 ne couvrait pas les trois. */
-#define REWAMP_WAVEFORM_FRAMES 8192
+/* Ring buffer size in stereo frames — must be a power of two. L'oscilloscope
+ * stéréo cherche son alignement par corrélation (le même que celui des voies)
+ * sur 1700 échantillons EN PLUS des 512 affichés, le tout derrière un retard de
+ * lecture jusqu'à REWAMP_WAVEFORM_MAX_LAG et la latence de sortie jusqu'à
+ * REWAMP_WAVEFORM_MAX_LATENCY: 2048 ne couvrait pas les trois premiers, 8192
+ * pas la latence. */
+#define REWAMP_WAVEFORM_FRAMES 16384
 
 /* Retard maximal de la tête de lecture lissée sur la tête d'écriture
- * (rewamp_get_waveform). Valait FRAMES/2 = 1024: c'est une LATENCE d'affichage,
- * elle ne doit pas suivre la taille de l'anneau. */
-#define REWAMP_WAVEFORM_MAX_LAG 1024
+ * (rewamp_get_waveform, rewamp_read_head.h). C'est une BORNE, pas le retard
+ * réel: la tête suit l'écriture à moins d'un paquet de rappel audio près. Elle
+ * doit donc dépasser le plus gros paquet — ~2000 trames sous Android en profil
+ * « musique » (1.3.1); à 1024, la tête y était recalée à chaque paquet et
+ * l'oscilloscope sautait de nouveau. 4096 + la fenêtre de corrélation (1700)
+ * + l'affichage (512) tiennent dans FRAMES. */
+#define REWAMP_WAVEFORM_MAX_LAG 4096
+
+/* Latence de sortie retirée en plus (rewamp_output_latency_seconds, Android en
+ * profil « musique »: ~0,1 s et plus) pour que la fenêtre finisse sur ce qu'on
+ * ENTEND. FRAMES passe de 8192 à 16384 pour la loger: 4096 + 8192 + 1700 + 512
+ * tiennent dans l'anneau. */
+#define REWAMP_WAVEFORM_MAX_LATENCY 8192
 
 /*
  * Called from the audio thread (ds_read) each time the decoder produces PCM.

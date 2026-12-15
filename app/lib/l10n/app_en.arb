@@ -1557,6 +1557,8 @@
   "settingsArtworkTintSubtitle": "The player picks up the cover's dominant color",
   "settingsGlassEffectTitle": "Liquid glass effect",
   "settingsGlassEffectSubtitle": "Lens and blur on the bottom bars — turn off on slow devices",
+  "settingsSkipIntroTitle": "Skip the launch intro",
+  "settingsSkipIntroSubtitle": "Open straight into the app, without the animation",
   "settingsResetSection": "Reset this section",
   "settingsResetEngine": "Reset this engine",
   "settingsResetChoices": "Reset these choices",
@@ -3377,25 +3379,25 @@
   "sleepTimerOff": "Turn off",
   "sleepTimerEnded": "Sleep timer ended — playback paused",
   "sleepTimerNothingToPlay": "No recent listens to start from",
-  "releaseNotesV14Archives": "Archives: in a linked folder, a ZIP, 7z or RAR (solid RAR included) opens like a folder, and a lone .gz or .xz plays directly. Archives unpack only when their turn comes, and come back on their own after the cache is cleared.",
-  "@releaseNotesV14Archives": {
-    "description": "Release note: archives in a linked folder open like folders (solid RAR, lone .gz/.xz), unpack lazily"
+  "releaseNotesV15Notes": "Visualizers: a note struck again at the same pitch now shows as a new note in the notation, piano and pattern views (NES and its expansion chips).",
+  "@releaseNotesV15Notes": {
+    "description": "Release note: a note struck again at the same pitch shows as a new note in the note visualizers (NES and expansion chips)"
   },
-  "releaseNotesV14Covers": "Artist page: show every track, only the artist's own, or only covers by others; the original composer credited “after” is a link to their page.",
-  "@releaseNotesV14Covers": {
-    "description": "Release note: artist page covers filter (all / own / covers only), \"after\" composer is a link"
+  "releaseNotesV15Playlists": "M3U playlists: open one straight from the file browser; the album, artist and composer named in its header are shown, and a playlist of a single GBS track plays the right one.",
+  "@releaseNotesV15Playlists": {
+    "description": "Release note: M3U playlists open from the file browser, header album/artist/composer shown, single-track GBS playlist plays the right track"
   },
-  "releaseNotesV14Radio": "Radio works the same everywhere — folders, charts, search results, lists: a few tracks ahead, refilled as it plays, one random entry per file or album, respecting the minimum subsong length.",
-  "@releaseNotesV14Radio": {
-    "description": "Release note: radio is a rolling station everywhere, one random entry per file or album"
+  "releaseNotesV15Intro": "Settings → General: a new option skips the launch intro.",
+  "@releaseNotesV15Intro": {
+    "description": "Release note: new option in Settings > General to skip the launch intro"
   },
-  "releaseNotesV14Fixes": "Fixed: modules from The Mod Archive after its address change, the SID filter setting reset on every track, SPC files in infinite loop stopping at their tag length; European Portuguese and consistent terms in several languages.",
-  "@releaseNotesV14Fixes": {
-    "description": "Release note: list of fixes (The Mod Archive, SID filter, SPC loop, translations)"
+  "releaseNotesV15Fixes": "Fixed: the SID filter coming back after a rewind, accented letters in AdLib titles and authors, and the artist missing from the player for chip music files that name one.",
+  "@releaseNotesV15Fixes": {
+    "description": "Release note: list of fixes (SID filter after rewind, AdLib accented letters, artist missing from the player)"
   },
-  "releaseNotesV14Platforms": "Android: a more cautious audio output for devices that crackled. Linux: black projectM transitions and a player background in flat bands on some GPUs (Steam Deck).",
-  "@releaseNotesV14Platforms": {
-    "description": "Release note: Android audio output and Linux GPU rendering fixes"
+  "releaseNotesV15Platforms": "Android: notes and oscilloscopes in step with the sound and smooth again with Dolby Atmos; in linked folders, NSF and GBS files list all their tracks, .vgz files open, and songs from archives stay in playlists after the cache is cleared. Android and Linux: PSF sets whose library is named in a different case now play.",
+  "@releaseNotesV15Platforms": {
+    "description": "Release note: Android visualizer sync with Dolby Atmos, linked-folder fixes (NSF/GBS tracks, .vgz, archive songs in playlists); Android and Linux PSF library case"
   },
   "settingsRenderBackend": "Rendering engine",
   "@settingsRenderBackend": {

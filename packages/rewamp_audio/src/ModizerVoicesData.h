@@ -45,6 +45,12 @@ extern double            m_voice_current_rateratio;
 extern unsigned int      vgm_last_vol[SOUND_MAXVOICES_BUFFER_FX];
 extern unsigned int      vgm_last_note[SOUND_MAXVOICES_BUFFER_FX];
 extern unsigned char     vgm_last_instr[SOUND_MAXVOICES_BUFFER_FX];
+/* rewamp: per-voice ATTACK counter. A core bumps it when the chip restarts a
+ * note (key-on, envelope reset, trigger register write) — the one event the
+ * note visualizers cannot infer from pitch and volume when a note is
+ * re-struck at the same pitch and level. Only compared for change; 0 = the
+ * core says nothing, and the pitch/volume rules alone decide. */
+extern unsigned char     vgm_last_attack[SOUND_MAXVOICES_BUFFER_FX];
 extern unsigned int      vgm_last_sample_address[SOUND_MAXVOICES_BUFFER_FX];
 extern unsigned int      vgm_last_sample_address_inst[256];
 extern unsigned char     vgm_last_sample_address_lastupdate[SOUND_MAXVOICES_BUFFER_FX];

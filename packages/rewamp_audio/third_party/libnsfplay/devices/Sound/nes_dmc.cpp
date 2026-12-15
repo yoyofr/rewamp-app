@@ -41,6 +41,7 @@ namespace xgm
 
   NES_DMC::NES_DMC () : GETA_BITS (20)
   {
+    rewamp_trigger[0] = rewamp_trigger[1] = 0;
     SetClock (DEFAULT_CLOCK);
     SetRate (NSF_DEFAULT_RATE);
     SetPal (false);
@@ -94,6 +95,7 @@ namespace xgm
         trkinfo[0].freq = 0;
       trkinfo[0].tone = -1;
       trkinfo[0].output = out[0];
+      trkinfo[0].trigger = rewamp_trigger[0]; // REWAMP
       break;
     case 1:
       trkinfo[1].max_volume = 15;
@@ -104,6 +106,9 @@ namespace xgm
       trkinfo[1].freq = clock/double(wavlen_table[pal][trkinfo[1]._freq] * ((noise_tap&(1<<6)) ? 93 : 1))/64; //YOYOFR
       trkinfo[1].tone = noise_tap & (1<<6);
       trkinfo[1].output = out[1];
+      // REWAMP: real envelope level, and the retrigger counter.
+      trkinfo[1].level = envelope_disable ? noise_volume : envelope_counter;
+      trkinfo[1].trigger = rewamp_trigger[1];
       break;
     case 2:
       trkinfo[2].max_volume = 127;
@@ -671,6 +676,7 @@ namespace xgm
     case 0x400b:
       tri_freq = (tri_freq & 0xff) | ((val & 0x7) << 8) ;
       linear_counter_halt = true;
+      rewamp_trigger[0]++; // REWAMP: reloads the linear counter = new note
       if (enable[0])
       {
         length_counter[0] = length_table[(val >> 3) & 0x1f];
@@ -703,6 +709,7 @@ namespace xgm
         length_counter[1] = length_table[(val >> 3) & 0x1f];
       }
       envelope_write = true;
+      rewamp_trigger[1]++; // REWAMP: restarts the noise envelope
       break;
 
     // dmc

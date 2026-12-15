@@ -99,13 +99,16 @@ double rewamp_notes_played_display(void);
 
 /* Collects raw stored columns whose sample position is in [fromSample, toSample].
  * outHz   : count * voiceCount floats (per-voice note value, column-major).
+ * outAttack (optional): per-voice attack counter; a CHANGE between two
+ *           consecutive columns of a voice is a re-struck note, to be
+ *           split like a pitch step even at the same pitch and volume.
  * outPos  : count int64 sample positions.
  * Returns the number of columns written (≤ maxCols). Voice count via
  * rewamp_notes_voice_count(). Used by the GL renderer for smooth, absolutely-
  * positioned note blocks. */
 int rewamp_notes_collect(int64_t fromSample, int64_t toSample,
                          float* outHz, uint8_t* outVol, uint8_t* outInstr,
-                         int64_t* outPos, int maxCols);
+                         uint8_t* outAttack, int64_t* outPos, int maxCols);
 
 #ifdef __cplusplus
 }

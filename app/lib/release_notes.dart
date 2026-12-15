@@ -77,9 +77,18 @@ import 'user_settings.dart';
 /// Archive, filtre SID, boucle SPC, langues) et celles propres à Android et à
 /// Linux, à part pour que les stores les retirent (App Store sans Android ni
 /// Linux, Play sans Linux).
-const kReleaseNotesVersion = 14;
+///
+/// **15 = 1.3.2** (`1.3.2+27`, 2026-12-15). La 1.3.1 est PUBLIÉE (Play,
+/// Flathub), ses cinq puces sont vues et RETIRÉES. Cinq puces: notes refrappées
+/// dans les visualiseurs, playlists M3U ouvertes depuis le navigateur avec leur
+/// en-tête, option pour passer l'intro, corrections (filtre SID au rewind,
+/// accents AdLib, artiste du lecteur), puis Android et Linux à part
+/// (visualiseurs avec Dolby Atmos, dossiers liés, PSF). L'App Store n'ayant
+/// reçu ni la 1.3.0 ni la 1.3.1, ses notes ajoutent une ligne sur la 1.3.1;
+/// la note de l'app, elle, ne parle que de ce qui est neuf.
+const kReleaseNotesVersion = 15;
 
-const kReleaseNotesLabel = '1.3.1';
+const kReleaseNotesLabel = '1.3.2';
 
 /// Les points de la note, dans l'ordre d'affichage. Une note SYNTHÉTIQUE: ce
 /// que l'utilisateur verra changer, pas le journal des commits. Le dernier
@@ -87,11 +96,11 @@ const kReleaseNotesLabel = '1.3.1';
 /// délibérément en dernier et signalé, c'est la seule ligne qui demande
 /// quelque chose au lecteur plutôt que de lui annoncer un gain.
 List<String> releaseNotesBullets(AppLocalizations l10n) => [
-      l10n.releaseNotesV14Archives,
-      l10n.releaseNotesV14Covers,
-      l10n.releaseNotesV14Radio,
-      l10n.releaseNotesV14Fixes,
-      l10n.releaseNotesV14Platforms,
+      l10n.releaseNotesV15Notes,
+      l10n.releaseNotesV15Playlists,
+      l10n.releaseNotesV15Intro,
+      l10n.releaseNotesV15Fixes,
+      l10n.releaseNotesV15Platforms,
     ];
 
 /// L'écran lui-même: fond du splash, logo réduit, la note, un bouton.

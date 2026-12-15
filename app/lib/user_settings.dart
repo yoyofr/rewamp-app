@@ -161,6 +161,18 @@ class UserSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const _kSkipLaunchIntro = 'ui.skip_launch_intro';
+
+  /// Pas d'intro animée au lancement: l'app s'ouvre directement après l'écran
+  /// de démarrage du système (celui-là appartient à l'OS et reste). La note de
+  /// version s'affiche toujours. Lu au lancement seulement.
+  bool get skipLaunchIntro => _p.getBool(_kSkipLaunchIntro) ?? false;
+
+  set skipLaunchIntro(bool v) {
+    _p.setBool(_kSkipLaunchIntro, v);
+    notifyListeners();
+  }
+
   static const _kWindowAlwaysOnTop = 'ui.window_always_on_top';
 
   /// Fenêtre « toujours au premier plan » (bureau). Vaut pour la fenêtre
@@ -1007,6 +1019,7 @@ class UserSettings extends ChangeNotifier {
     'themeMode': _kThemeMode, 'artworkTintedPlayer': _kArtworkTintedPlayer,
     'notifyTrackChange': _kNotifyTrackChange, 'quizHome': _kQuizHome,
     'windowAlwaysOnTop': _kWindowAlwaysOnTop, 'glassEffect': _kGlassEffect,
+    'skipLaunchIntro': _kSkipLaunchIntro,
     'launchWindow': _kLaunchWindow, 'renderBackend': _kRenderBackend,
     // Visualisation
     'showVisualizer': _kShowVisualizer, 'vizArtworkOpacity': _kVizArtworkOpacity,
@@ -1171,7 +1184,7 @@ class UserSettings extends ChangeNotifier {
   /// setting), _kUserId, search/browse history.
   static const Map<String, List<String>> kSectionKeys = {
     'general': [_kThemeMode, _kArtworkTintedPlayer, _kWindowAlwaysOnTop,
-        _kLaunchWindow, _kRenderBackend, _kQuizHome],
+        _kLaunchWindow, _kRenderBackend, _kQuizHome, _kSkipLaunchIntro],
     'visualisation': [
       _kShowVisualizer, _kVizArtworkOpacity, _kVizMaxFps,
       _kVizVoiceGrid, _kVizVoiceNames, _kVizVoiceNameSource, _kVizLineThickness,

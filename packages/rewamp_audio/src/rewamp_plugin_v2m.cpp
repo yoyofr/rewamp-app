@@ -27,6 +27,7 @@
 #include "v2redux.h"
 
 #include <zlib.h>
+#include "rewamp_gzopen.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -69,7 +70,7 @@ static uint8_t* v2m_read_file(const char* path, unsigned int* outSize) {
         if (rawSize == 0 || rawSize > 64u * 1024 * 1024) return NULL;
         uint8_t* data = (uint8_t*)malloc(rawSize);
         if (!data) return NULL;
-        gzFile g = gzopen(path, "rb");
+        gzFile g = rewamp_gzopen(path, "rb");  // reaches Android linked folders
         if (!g) { free(data); return NULL; }
         const int got = gzread(g, data, rawSize);
         gzclose(g);

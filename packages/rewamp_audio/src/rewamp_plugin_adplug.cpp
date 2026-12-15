@@ -26,6 +26,14 @@
 #include "silentopl.h"
 
 #include <stdio.h>
+
+// DOS CP437 → UTF-8 (rewamp_cp437_to_utf8; UTF-8 valide inchangé).
+static std::string adplug_text(const std::string& in) {
+    if (in.empty()) return in;
+    std::string out(in.size() * 3 + 1, '\0');
+    rewamp_cp437_to_utf8(in.c_str(), &out[0], out.size());
+    return std::string(out.c_str());
+}
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -285,11 +293,14 @@ static RewampDecoder* adplug_open(const char* path, RewampAudioFormat* outFormat
         if (ss < 0 || (unsigned)ss >= nsub) ss = 0;
         unsigned long ms = meta->songlength(ss);
         totalFrames = (uint64_t)ms * (uint64_t)ADPLUG_RATE / 1000ULL;
-        mType = meta->gettype();  mTitle = meta->gettitle();
-        mAuthor = meta->getauthor();  mDesc = meta->getdesc();
+        // Les formats AdLib sont nés sous DOS: leur texte est en CP437
+        // (« Benjamin G\x82rardin » dans un .a2m), et AdPlug le rend brut.
+        mType = meta->gettype();  mTitle = adplug_text(meta->gettitle());
+        mAuthor = adplug_text(meta->getauthor());
+        mDesc = adplug_text(meta->getdesc());
         ninstr = meta->getinstruments();
         for (unsigned int i = 0; i < ninstr; i++) {
-            std::string in = meta->getinstrument(i);
+            std::string in = adplug_text(meta->getinstrument(i));
             if (!in.empty()) { instrs += in; instrs += '\n'; }
         }
         delete meta;

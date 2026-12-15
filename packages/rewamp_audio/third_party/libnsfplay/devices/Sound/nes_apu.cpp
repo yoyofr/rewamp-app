@@ -188,6 +188,7 @@ namespace xgm
     SetClock (DEFAULT_CLOCK);
     SetRate (NSF_DEFAULT_RATE);
     option[OPT_UNMUTE_ON_RESET] = true;
+    rewamp_trigger[0] = rewamp_trigger[1] = 0;
     option[OPT_PHASE_REFRESH] = true;
     option[OPT_NONLINEAR_MIXER] = true;
     option[OPT_DUTY_SWAP] = false;
@@ -297,6 +298,10 @@ namespace xgm
         (envelope_disable[trk] ? volume[trk] : (envelope_counter[trk] > 0));
     trkinfo[trk].tone = duty[trk];
     trkinfo[trk].max_volume = 15;
+    // REWAMP: volume above is the REGISTER (envelope period + flags) when
+    // the envelope runs; level is what the channel outputs.
+    trkinfo[trk].level = envelope_disable[trk] ? volume[trk] : envelope_counter[trk];
+    trkinfo[trk].trigger = rewamp_trigger[trk];
     return &trkinfo[trk];
   }
 
@@ -367,6 +372,7 @@ namespace xgm
         if (option[OPT_PHASE_REFRESH])
           sphase[ch] = 0;
         envelope_write[ch] = true;
+        rewamp_trigger[ch]++; // REWAMP: restarts the note (envelope + phase)
         if (enable[ch])
         {
           length_counter[ch] = length_table[(val >> 3) & 0x1f];

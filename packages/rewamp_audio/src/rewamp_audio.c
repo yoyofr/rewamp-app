@@ -14,6 +14,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <time.h>   /* clock_gettime — waveform read-head smoothing */
+#include "rewamp_read_head.h"
 #include <pthread.h> /* background seek thread — see rewamp_seek_seconds() */
 #ifdef __APPLE__
 #include <TargetConditionals.h>
@@ -290,47 +291,24 @@ unsigned rewamp_instrument_names_generation(void) { return rewamp_instrument_nam
 int64_t rewamp_get_voice_mute_mask(void) { return generic_mute_mask; }
 void    rewamp_set_voice_mute_mask(int64_t mask) { generic_mute_mask = mask; }
 
-void rewamp_get_waveform(float* leftOut, float* rightOut, int count) {
-    /* Smooth the read head. Audio callbacks write the ring in device-sized
-     * bursts — AAudio on Android can deliver ~2048 frames per callback, i.e.
-     * the WHOLE scope window — so reading at the raw write head makes the
-     * window teleport once per burst: the scope strobes between unrelated
-     * waveforms instead of scrolling (very visible at 120 Hz). Follow the
-     * head with a rate-estimating tracker paced by wall-clock time so the
-     * window advances continuously; clamps keep it within half a window of
-     * the freshest data (small-burst platforms are effectively unchanged). */
-    static int64_t         sm_pos = 0, last_target = 0;
-    static double          rate = 44100.0;
-    static struct timespec last = {0, 0};
-    struct timespec now;
-#ifdef _WIN32
-    timespec_get(&now, TIME_UTC);          /* MSVC has no clock_gettime */
-#else
-    clock_gettime(CLOCK_MONOTONIC, &now);  /* Android NDK lacks timespec_get */
-#endif
-    int64_t target = (int64_t)g_wf_pos;
-    if (last.tv_sec != 0) {
-        double dt = (double)(now.tv_sec - last.tv_sec)
-                  + (double)(now.tv_nsec - last.tv_nsec) / 1e9;
-        if (dt > 0.0 && dt < 1.0) {
-            if (target > last_target) {          /* estimate the real write rate */
-                double inst = (double)(target - last_target) / dt;
-                if (inst > 1000.0 && inst < 400000.0) rate = rate * 0.9 + inst * 0.1;
-            }
-            sm_pos += (int64_t)(dt * rate);
-        } else {
-            sm_pos = target;                     /* long gap (pause/seek) → snap */
-        }
-    } else {
-        sm_pos = target;
-    }
-    last = now;
-    last_target = target;
-    if (sm_pos > target) sm_pos = target;                       /* never ahead  */
-    if (target - sm_pos > REWAMP_WAVEFORM_MAX_LAG)             /* bounded lag  */
-        sm_pos = target - REWAMP_WAVEFORM_MAX_LAG;
+/* The output latency in waveform-ring frames (the ring runs at the engine
+ * rate, 44100), bounded by what the ring can hold behind the smoothed head
+ * and the scope's correlation window (rewamp_waveform.h). */
+static int64_t rewamp_waveform_latency_frames(void) {
+    int64_t f = (int64_t)(rewamp_output_latency_seconds() * 44100.0);
+    if (f < 0) f = 0;
+    if (f > REWAMP_WAVEFORM_MAX_LATENCY) f = REWAMP_WAVEFORM_MAX_LATENCY;
+    return f;
+}
 
-    int end   = (int)sm_pos;
+void rewamp_get_waveform(float* leftOut, float* rightOut, int count) {
+    /* Smooth the read head: the callbacks write the ring in device-sized
+     * bursts (~2000 frames on Android), and reading at the raw write head
+     * makes the window jump once per burst. See rewamp_read_head.h. */
+    static RewampReadHead head;
+    const int64_t sm_pos = rewamp_read_head_follow(&head, (int64_t)g_wf_pos,
+                                                   REWAMP_WAVEFORM_MAX_LAG);
+    int end   = (int)(sm_pos - rewamp_waveform_latency_frames());
     int start = end - count;
     for (int i = 0; i < count; i++) {
         int pos       = (start + i) & (REWAMP_WAVEFORM_FRAMES - 1);
@@ -350,7 +328,12 @@ int64_t rewamp_waveform_pos(void) { return (int64_t)g_wf_pos; }
 int rewamp_waveform_read_i8(int channel, int8_t* out, int n) {
     if (channel < 0 || channel > 1 || !out) return 0;
     const float* src = (channel == 0) ? g_wf_left : g_wf_right;
-    int end   = g_wf_pos;
+    /* Same smoothing as rewamp_get_waveform (rewamp_read_head.h): one head per
+     * channel, so two reads per frame do not share a time step. */
+    static RewampReadHead heads[2];
+    int end   = (int)(rewamp_read_head_follow(&heads[channel], (int64_t)g_wf_pos,
+                                              REWAMP_WAVEFORM_MAX_LAG)
+                      - rewamp_waveform_latency_frames());
     int avail = (end < REWAMP_WAVEFORM_FRAMES) ? end : REWAMP_WAVEFORM_FRAMES;
     if (n > avail) n = avail;
     if (n <= 0) return 0;
@@ -692,6 +675,71 @@ int64_t rewamp_device_max_busy_us(void) { return g_dev_max_busy_us; }
 int64_t rewamp_device_late_count(void) { return g_dev_late_callbacks; }
 int64_t rewamp_device_max_gap_us(void) { return g_dev_max_gap_us; }
 
+/* ── Output latency (what the visualizers must wait for) ─────────────────────
+ * The visualizers follow the CONSUMER position — the last frame ds_read handed
+ * to the device. What is HEARD is that frame minus everything the output path
+ * still holds: the device buffer, and on Android's media path (1.3.1: system
+ * effects such as Dolby Atmos) the mixer and the effect chain behind it —
+ * 100 ms and more, where the low-latency path held a few ms. Uncompensated,
+ * the notes and scopes ran visibly AHEAD of the sound.
+ *
+ * Android/AAudio measures it exactly: AAudioStream_getTimestamp gives the
+ * frame being presented at the hardware and when; AAudioStream_getFramesWritten
+ * how far we are. Measured from the callback (the stream is alive there, and
+ * AAudio's getters are callback-safe), every 250 ms, smoothed. Elsewhere 0:
+ * those paths keep small buffers and were never reported out of sync. */
+static volatile double g_out_latency_sec = 0.0;
+
+double rewamp_output_latency_seconds(void) { return g_out_latency_sec; }
+
+#if defined(__ANDROID__)
+#include <dlfcn.h>
+typedef int32_t (*rw_aa_timestamp_fn)(void* stream, int32_t clockid,
+                                      int64_t* framePosition, int64_t* timeNanos);
+typedef int64_t (*rw_aa_frames_written_fn)(void* stream);
+
+static void rewamp_measure_output_latency(ma_device* dev, ma_uint32 frameCount) {
+    static rw_aa_timestamp_fn      fTs = NULL;
+    static rw_aa_frames_written_fn fFw = NULL;
+    static int                     tried = 0;
+    static int64_t                 nextUs = 0;
+    if (dev == NULL || dev->pContext == NULL ||
+        dev->pContext->backend != ma_backend_aaudio) return;
+    if (!tried) {
+        tried = 1;
+        /* Already loaded by miniaudio: NOLOAD takes the same handle. */
+        void* lib = dlopen("libaaudio.so", RTLD_NOW | RTLD_NOLOAD);
+        if (lib == NULL) lib = dlopen("libaaudio.so", RTLD_NOW);
+        if (lib != NULL) {
+            fTs = (rw_aa_timestamp_fn)dlsym(lib, "AAudioStream_getTimestamp");
+            fFw = (rw_aa_frames_written_fn)dlsym(lib, "AAudioStream_getFramesWritten");
+        }
+    }
+    if (fTs == NULL || fFw == NULL) return;
+    void* stream = (void*)dev->aaudio.pStreamPlayback;
+    const double sr = (double)dev->playback.internalSampleRate;
+    if (stream == NULL || sr <= 0.0) return;
+
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    const int64_t nowNs = (int64_t)t.tv_sec * 1000000000LL + t.tv_nsec;
+    if (nowNs / 1000 < nextUs) return;
+    nextUs = nowNs / 1000 + 250000;
+
+    int64_t presentedPos = 0, presentedNs = 0;
+    if (fTs(stream, CLOCK_MONOTONIC, &presentedPos, &presentedNs) != 0) return;
+    const int64_t written = fFw(stream);
+    /* The frames this callback fills go out after `written`: the consumer
+     * position ds_read is about to publish is the LAST of them. */
+    const double playingNow = (double)presentedPos
+                            + (double)(nowNs - presentedNs) * 1e-9 * sr;
+    const double lat = ((double)written + (double)frameCount - playingNow) / sr;
+    if (lat < 0.0 || lat > 1.0) return;                 /* glitch / route change */
+    g_out_latency_sec = g_out_latency_sec > 0.0
+                      ? g_out_latency_sec * 0.7 + lat * 0.3 : lat;
+}
+#endif
+
 static void rewamp_device_callback(ma_device* pDevice, void* pOutput,
                                    const void* pInput, ma_uint32 frameCount) {
     (void)pDevice; (void)pInput;
@@ -706,6 +754,9 @@ static void rewamp_device_callback(ma_device* pDevice, void* pOutput,
         if (g_dev_period_us > 0 && gap > g_dev_period_us * 2) g_dev_late_callbacks++;
     }
 
+#if defined(__ANDROID__)
+    rewamp_measure_output_latency(pDevice, frameCount);
+#endif
     ma_engine_read_pcm_frames(&g_engine, pOutput, frameCount, NULL);
 
     struct timespec t2;
@@ -1276,6 +1327,9 @@ static int rewamp_open_track(const char* path, RewampOpenedTrack* out) {
              * plugin's own tags. Uses cleanPath (no ?subsong= suffix) — the
              * real on-disk file. */
             rewamp_tags_append_info(cleanPath);
+            // Les tags structurés manquants se déduisent de ce que le greffon
+            // a écrit dans le panneau ⓘ (Author/Composer/Game…).
+            rewamp_tags_from_track_message();
             // A plugin can VETO native loop per-file in its open() (e.g.
             // vgmstream/libvgm on a stream with no loop point — its native
             // loop_count is a no-op there, so the generic Dart loop must take

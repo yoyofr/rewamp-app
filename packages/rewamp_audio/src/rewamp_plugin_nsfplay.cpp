@@ -409,7 +409,11 @@ static void nsfplay_capture_voices(RewampDecoder* dec) {
             vgm_last_vol[ch]  = 0;
             continue;
         }
-        int  vol    = ti->GetVolume();
+        // GetLevel, not GetVolume: on the APU square/noise channels GetVolume
+        // returns the REGISTER (envelope period + flag bits) while the envelope
+        // runs — constant, so a decaying note never showed its decay nor the
+        // jump back up when re-struck (and 255*31/15 overflowed the 0-255 range).
+        int  vol    = ti->GetLevel();
         int  maxVol = ti->GetMaxVolume();
         bool keyOn  = ti->GetKeyStatus();
         // Only report a note while the channel is actually sounding; otherwise
@@ -417,6 +421,10 @@ static void nsfplay_capture_voices(RewampDecoder* dec) {
         bool sounding = keyOn && vol > 0;
         vgm_last_note[ch] = sounding ? (unsigned int)ti->GetFreqHz() : 0;
         vgm_last_vol[ch]  = (maxVol > 0 && sounding) ? (unsigned int)(255 * vol / maxVol) : 0;
+        // A note re-struck at the same pitch and level (a $4003/$4007, $400B or
+        // $400F write) changes neither: the trigger counter is the only trace,
+        // and the note visualizers split on its change (ModizerVoicesData.h).
+        vgm_last_attack[ch] = (unsigned char)ti->GetTrigger();
     }
 }
 

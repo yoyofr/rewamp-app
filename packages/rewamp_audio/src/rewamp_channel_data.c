@@ -1,4 +1,7 @@
 #include "rewamp_channel_data.h"
+#include "rewamp_read_head.h"
+#include "rewamp_notes.h"
+#include "rewamp_audio.h"
 #include "ModizerVoicesData.h"
 #include "rewamp_waveform.h"
 
@@ -41,6 +44,7 @@ double            m_voice_current_rateratio  = 1.0;
 unsigned int      vgm_last_vol[SOUND_MAXVOICES_BUFFER_FX];
 unsigned int      vgm_last_note[SOUND_MAXVOICES_BUFFER_FX];
 unsigned char     vgm_last_instr[SOUND_MAXVOICES_BUFFER_FX];
+unsigned char     vgm_last_attack[SOUND_MAXVOICES_BUFFER_FX];
 unsigned int      vgm_last_sample_address[SOUND_MAXVOICES_BUFFER_FX];
 unsigned int      vgm_last_sample_address_inst[256];
 unsigned char     vgm_last_sample_address_lastupdate[SOUND_MAXVOICES_BUFFER_FX];
@@ -229,6 +233,7 @@ void rewamp_channel_data_reset(int channelCount) {
     memset(vgm_last_vol, 0, sizeof(vgm_last_vol));
     memset(vgm_last_note, 0, sizeof(vgm_last_note));
     memset(vgm_last_instr, 0, sizeof(vgm_last_instr));
+    memset(vgm_last_attack, 0, sizeof(vgm_last_attack));
     /* Attribution des voix N64 (lazyusf) par ADRESSE d'échantillon: sans
      * remise à zéro, le morceau suivant héritait des slots du précédent, et
      * « voix 1 » ne désignait pas la même voix d'une écoute à l'autre. */
@@ -284,6 +289,7 @@ void rewamp_channel_data_clear(void) {
         vgm_last_vol[i]   = 0;
         vgm_last_note[i]  = 0;
         vgm_last_instr[i] = 0;
+        vgm_last_attack[i] = 0;
     }
     memset(g_trigger_template, 0, sizeof(g_trigger_template));
     // Leave g_channel_count unchanged: oscilloscope stays visible but shows
@@ -380,7 +386,16 @@ static int ring_read(int ch, int8_t* out, int n) {
      * the large delayed ring → voice oscilloscope stays synced to the audio
      * even though the decoder runs ~2s ahead. */
     if (g_delayed_active && g_dring[ch]) {
-        int64_t end = g_consumer_pos;
+        /* The consumer position advances once per audio callback — ~45 ms
+         * on Android's media path — so it is followed smoothly rather than
+         * read raw (rewamp_read_head.h). One head for all voices: each read
+         * advances it by the time since the previous one, so a frame that
+         * reads every voice keeps them aligned. */
+        static RewampReadHead head;
+        int64_t end = rewamp_read_head_follow(&head, g_consumer_pos, 8192);
+        /* Minus what the output path still holds (rewamp_audio.h): the
+         * window ends at what is HEARD. The ring holds ~3 s, plenty. */
+        end -= (int64_t)(rewamp_output_latency_seconds() * rewamp_notes_rate());
         if (n > DRING_SAMPLES) n = DRING_SAMPLES;
         if (n > end) n = (int)end;
         if (n <= 0) return 0;
@@ -789,6 +804,54 @@ void rewamp_latin1_to_utf8(const char* in, char* out, size_t outCap) {
             if (w + 2 >= outCap) break;
             out[w++] = (char)(0xC0 | (c >> 6));
             out[w++] = (char)(0x80 | (c & 0x3F));
+        }
+    }
+    out[w] = '\0';
+}
+
+/* ── DOS CP437 → UTF-8 ─────────────────────────────────────────────────────── */
+
+/* Le texte des formats nés sous DOS (AdLib: A2M, RAD, HSC…; .chp CHIPNSFX):
+ * 0x82 = é (« Benjamin Gérardin »), 0x81 = ü, 0xA2 = ó — pas Latin-1, où ces
+ * octets sont des contrôles C1 sans glyphe. Un texte déjà en UTF-8 valide
+ * passe tel quel. */
+static const unsigned short kCp437Hi[128] = {
+    0x00C7,0x00FC,0x00E9,0x00E2,0x00E4,0x00E0,0x00E5,0x00E7,0x00EA,0x00EB,0x00E8,0x00EF,0x00EE,0x00EC,0x00C4,0x00C5,
+    0x00C9,0x00E6,0x00C6,0x00F4,0x00F6,0x00F2,0x00FB,0x00F9,0x00FF,0x00D6,0x00DC,0x00A2,0x00A3,0x00A5,0x20A7,0x0192,
+    0x00E1,0x00ED,0x00F3,0x00FA,0x00F1,0x00D1,0x00AA,0x00BA,0x00BF,0x2310,0x00AC,0x00BD,0x00BC,0x00A1,0x00AB,0x00BB,
+    0x2591,0x2592,0x2593,0x2502,0x2524,0x2561,0x2562,0x2556,0x2555,0x2563,0x2551,0x2557,0x255D,0x255C,0x255B,0x2510,
+    0x2514,0x2534,0x252C,0x251C,0x2500,0x253C,0x255E,0x255F,0x255A,0x2554,0x2569,0x2566,0x2560,0x2550,0x256C,0x2567,
+    0x2568,0x2564,0x2565,0x2559,0x2558,0x2552,0x2553,0x256B,0x256A,0x2518,0x250C,0x2588,0x2584,0x258C,0x2590,0x2580,
+    0x03B1,0x00DF,0x0393,0x03C0,0x03A3,0x03C3,0x00B5,0x03C4,0x03A6,0x0398,0x03A9,0x03B4,0x221E,0x03C6,0x03B5,0x2229,
+    0x2261,0x00B1,0x2265,0x2264,0x2320,0x2321,0x00F7,0x2248,0x00B0,0x2219,0x00B7,0x221A,0x207F,0x00B2,0x25A0,0x00A0,
+};
+
+void rewamp_cp437_to_utf8(const char* in, char* out, size_t outCap) {
+    if (!out || outCap == 0) return;
+    if (!in) { out[0] = '\0'; return; }
+    const size_t inLen = strlen(in);
+    if (rewamp_is_utf8((const unsigned char*)in, inLen)) {
+        size_t n = inLen < outCap - 1 ? inLen : outCap - 1;
+        memcpy(out, in, n);
+        out[n] = '\0';
+        return;
+    }
+    size_t w = 0;
+    for (size_t i = 0; i < inLen; i++) {
+        const unsigned char c = (unsigned char)in[i];
+        const unsigned u = c < 0x80 ? c : kCp437Hi[c - 0x80];
+        if (u < 0x80) {
+            if (w + 1 >= outCap) break;
+            out[w++] = (char)u;
+        } else if (u < 0x800) {
+            if (w + 2 >= outCap) break;
+            out[w++] = (char)(0xC0 | (u >> 6));
+            out[w++] = (char)(0x80 | (u & 0x3F));
+        } else {
+            if (w + 3 >= outCap) break;
+            out[w++] = (char)(0xE0 | (u >> 12));
+            out[w++] = (char)(0x80 | ((u >> 6) & 0x3F));
+            out[w++] = (char)(0x80 | (u & 0x3F));
         }
     }
     out[w] = '\0';

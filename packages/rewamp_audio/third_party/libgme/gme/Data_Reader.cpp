@@ -25,6 +25,9 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA */
 #include <zlib.h>
 #include <stdlib.h>
 #include <errno.h>
+#ifdef __ANDROID__
+#include "rewamp_gzopen.h"
+#endif
 static const unsigned char gz_magic[2] = {0x1f, 0x8b}; /* gzip magic header */
 #endif /* HAVE_ZLIB_H */
 
@@ -350,7 +353,13 @@ blargg_err_t Std_File_Reader::open( const char* path )
 	// zlib transparently handles uncompressed data if magic header
 	// not present but we still need to grab size
 	RETURN_ERR( get_gzip_eof( path, &size_ ) );
+#ifdef __ANDROID__
+	// rewamp: gzopen() cannot reach a file of an Android linked folder (see
+	// rewamp_gzopen.h); a multi-track NSF/GBS/… there probed as zero tracks.
+	file_ = rewamp_gzopen( path, "rb" );
+#else
 	file_ = gzopen( path, "rb" );
+#endif
 #else
 	file_ = fopen( path, "rb" );
 #endif

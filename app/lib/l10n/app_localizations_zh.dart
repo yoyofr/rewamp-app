@@ -2305,6 +2305,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsGlassEffectSubtitle => '底部栏的透镜与模糊——设备较慢时请关闭';
 
   @override
+  String get settingsSkipIntroTitle => '跳过启动动画';
+
+  @override
+  String get settingsSkipIntroSubtitle => '直接打开应用，不播放动画';
+
+  @override
   String get settingsResetSection => '重置此部分';
 
   @override
@@ -5125,24 +5131,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sleepTimerNothingToPlay => '没有可开始播放的最近收听记录';
 
   @override
-  String get releaseNotesV14Archives =>
-      '归档：在已链接的文件夹中，ZIP、7z 或 RAR（包括固实 RAR）会像文件夹一样打开，单独的 .gz 或 .xz 可直接播放。归档只在轮到它时才解压，清除缓存后也会自动恢复。';
+  String get releaseNotesV15Notes =>
+      '可视化：在同一音高上再次弹奏的音符，现在会在乐谱、钢琴和模式视图中显示为新音符（NES 及其扩展芯片）。';
 
   @override
-  String get releaseNotesV14Covers =>
-      '艺术家页面：可显示全部曲目、仅显示艺术家本人的曲目，或仅显示他人的翻唱；以“原曲作者”标注的原作曲者可链接到其页面。';
+  String get releaseNotesV15Playlists =>
+      'M3U 播放列表：可直接从文件浏览器打开；会显示其头部注明的专辑、艺术家和作曲者，只含一首 GBS 曲目的播放列表会播放正确的曲目。';
 
   @override
-  String get releaseNotesV14Radio =>
-      '电台在各处的工作方式都相同——文件夹、排行榜、搜索结果、列表：提前准备几首曲目，边听边补充，每个文件或专辑只随机选取一个条目，并遵守子曲目的最短时长。';
+  String get releaseNotesV15Intro => '设置 → 通用：新增跳过启动动画的选项。';
 
   @override
-  String get releaseNotesV14Fixes =>
-      '已修复：The Mod Archive 更换地址后的模块、每首曲目都被重置的 SID 滤波器设置、无限循环时在标签时长处停止的 SPC；新增欧洲葡萄牙语，并统一了多种语言中的术语。';
+  String get releaseNotesV15Fixes =>
+      '已修复：倒回开头后 SID 滤波器又被开启、AdLib 标题和作者中的带重音字母，以及注明了艺术家的芯片音乐文件在播放器中不显示艺术家的问题。';
 
   @override
-  String get releaseNotesV14Platforms =>
-      'Android：为出现爆音的设备采用更稳妥的音频输出。Linux：部分 GPU（Steam Deck）上 projectM 过渡画面变黑、播放器背景呈平坦色带的问题。';
+  String get releaseNotesV15Platforms =>
+      'Android：开启 Dolby Atmos 时，音符和示波器与声音同步并再次流畅；在已链接的文件夹中，NSF 和 GBS 文件会列出全部曲目，.vgz 文件可以打开，清除缓存后归档中的曲目仍保留在播放列表中。Android 和 Linux：库文件名大小写不同的 PSF 合集现在可以播放。';
 
   @override
   String get settingsRenderBackend => '渲染引擎';

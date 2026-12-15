@@ -66,6 +66,21 @@ bool NES_FME7::Write (xgm::UINT32 adr, xgm::UINT32 val, xgm::UINT32 id)
   }
   if (adr == 0xE000)
   {
+    // REWAMP: the AY has no key-on. A note starts when its tone is switched
+    // on in the mixer ($07, bit clear = enabled), and an envelope note is
+    // re-struck by a write to the envelope shape ($0D), which restarts the
+    // envelope of every channel in envelope mode (volume bit 4).
+    if (psg)
+    {
+      const xgm::UINT32 r = psg->adr & 0x1f;
+      for (int c = 0; c < 3; c++)
+      {
+        if (r == 0x07 && !(val & (1 << c)) && (psg->reg[0x07] & (1 << c)))
+          trkinfo[c].trigger++;
+        if (r == 0x0d && (psg->reg[0x08 + c] & 0x10))
+          trkinfo[c].trigger++;
+      }
+    }
     if (psg)
       PSG_writeIO (psg, 1, val);
     return true;

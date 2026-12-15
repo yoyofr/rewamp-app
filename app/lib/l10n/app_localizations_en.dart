@@ -2386,6 +2386,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Lens and blur on the bottom bars — turn off on slow devices';
 
   @override
+  String get settingsSkipIntroTitle => 'Skip the launch intro';
+
+  @override
+  String get settingsSkipIntroSubtitle =>
+      'Open straight into the app, without the animation';
+
+  @override
   String get settingsResetSection => 'Reset this section';
 
   @override
@@ -5339,24 +5346,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sleepTimerNothingToPlay => 'No recent listens to start from';
 
   @override
-  String get releaseNotesV14Archives =>
-      'Archives: in a linked folder, a ZIP, 7z or RAR (solid RAR included) opens like a folder, and a lone .gz or .xz plays directly. Archives unpack only when their turn comes, and come back on their own after the cache is cleared.';
+  String get releaseNotesV15Notes =>
+      'Visualizers: a note struck again at the same pitch now shows as a new note in the notation, piano and pattern views (NES and its expansion chips).';
 
   @override
-  String get releaseNotesV14Covers =>
-      'Artist page: show every track, only the artist\'s own, or only covers by others; the original composer credited “after” is a link to their page.';
+  String get releaseNotesV15Playlists =>
+      'M3U playlists: open one straight from the file browser; the album, artist and composer named in its header are shown, and a playlist of a single GBS track plays the right one.';
 
   @override
-  String get releaseNotesV14Radio =>
-      'Radio works the same everywhere — folders, charts, search results, lists: a few tracks ahead, refilled as it plays, one random entry per file or album, respecting the minimum subsong length.';
+  String get releaseNotesV15Intro =>
+      'Settings → General: a new option skips the launch intro.';
 
   @override
-  String get releaseNotesV14Fixes =>
-      'Fixed: modules from The Mod Archive after its address change, the SID filter setting reset on every track, SPC files in infinite loop stopping at their tag length; European Portuguese and consistent terms in several languages.';
+  String get releaseNotesV15Fixes =>
+      'Fixed: the SID filter coming back after a rewind, accented letters in AdLib titles and authors, and the artist missing from the player for chip music files that name one.';
 
   @override
-  String get releaseNotesV14Platforms =>
-      'Android: a more cautious audio output for devices that crackled. Linux: black projectM transitions and a player background in flat bands on some GPUs (Steam Deck).';
+  String get releaseNotesV15Platforms =>
+      'Android: notes and oscilloscopes in step with the sound and smooth again with Dolby Atmos; in linked folders, NSF and GBS files list all their tracks, .vgz files open, and songs from archives stay in playlists after the cache is cleared. Android and Linux: PSF sets whose library is named in a different case now play.';
 
   @override
   String get settingsRenderBackend => 'Rendering engine';

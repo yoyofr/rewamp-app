@@ -29,6 +29,11 @@ namespace xgm
     virtual bool GetKeyStatus()=0;
     // トーン番号
     virtual INT32 GetTone()=0;
+    // REWAMP: retrigger counter (bumped when the channel's note is
+    // restarted, even at the same pitch and volume) and the volume the
+    // channel really outputs now (GetVolume may return a register).
+    virtual UINT32 GetTrigger(){ return 0; }
+    virtual INT32 GetLevel(){ return GetVolume(); }
 
     // 周波数をノート番号に変換．0x60がo4c 0は無効
     static int GetNote(double freq)
@@ -112,7 +117,13 @@ namespace xgm
     double freq;
     bool key;
     INT32 tone;
+    UINT32 trigger; // REWAMP, see ITrackInfo::GetTrigger
+    INT32 level;    // REWAMP, -1 = same as volume
+    TrackInfoBasic() : output(0), volume(0), max_volume(0), _freq(0), freq(0),
+      key(false), tone(0), trigger(0), level(-1) {}
     virtual IDeviceInfo *Clone(){ return new TrackInfoBasic(*this); }
+    virtual UINT32 GetTrigger(){ return trigger; }
+    virtual INT32 GetLevel(){ return level < 0 ? volume : level; }
     virtual INT32 GetOutput(){ return output; }
     virtual double GetFreqHz(){ return freq; }
     virtual UINT32 GetFreq(){ return _freq; }

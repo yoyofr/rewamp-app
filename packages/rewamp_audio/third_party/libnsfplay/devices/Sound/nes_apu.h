@@ -66,6 +66,7 @@ namespace xgm
     void sweep_sqr (int ch); // calculates target sweep frequency
     INT32 calc_sqr (int ch, UINT32 clocks);
     TrackInfoBasic trkinfo[2];
+    UINT32 rewamp_trigger[2]; // REWAMP: bumped on each $4003/$4007 write
 
   public:
       NES_APU ();

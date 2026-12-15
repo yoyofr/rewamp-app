@@ -90,4 +90,25 @@ SWJ-BANC2A.wsr::WSR,2,BGM #02,1:00,,10
     expect(RewampDb.parseM3uToSubsongs(arc, '/tmp').map((s) => s.subsongIdx).toList(), [1, 2],
         reason: 'base 1: ne JAMAIS retirer 1, sinon la 1re ligne vise AW=0 (mort)');
   });
+
+  // Rip joshw GBS (Balloon Kid): un M3U PAR PISTE. « 02 Intro.m3u » ne nomme
+  // que la chanson 1, base 0 — la règle du minimum en concluait « base 1 » et
+  // jouait la chanson 0 (Main Theme) à la place de l'Intro.
+  test('un M3U GBS d\'une seule piste garde son numéro (base 0)', () {
+    const m3u = 'DMG-BT-USA.gbs::GBS,1,Intro - Hirokazu Tanaka,0:13,,5\r\n';
+    final subs = RewampDb.parseM3uToSubsongs(m3u, '/tmp');
+    expect(subs.single.subsongIdx, 1);
+  });
+
+  test('un M3U GBS d\'album reste en base 0', () {
+    const m3u = 'g.gbs::GBS,0,Main,1:22,,10\ng.gbs::GBS,8,Alice,0:07,,5\n';
+    final subs = RewampDb.parseM3uToSubsongs(m3u, '/tmp');
+    expect(subs.map((s) => s.subsongIdx).toList(), [0, 8]);
+  });
+
+  test('un M3U NSF d\'une seule piste reste une position base 1', () {
+    const m3u = 'game.nsf::NSF,2,Stage 1,60\n';
+    final subs = RewampDb.parseM3uToSubsongs(m3u, '/tmp');
+    expect(subs.single.subsongIdx, 1);
+  });
 }

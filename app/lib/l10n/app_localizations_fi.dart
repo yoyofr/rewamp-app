@@ -2399,6 +2399,13 @@ class AppLocalizationsFi extends AppLocalizations {
       'Linssi ja sumennus alapalkeissa — poista käytöstä hitailla laitteilla';
 
   @override
+  String get settingsSkipIntroTitle => 'Ohita käynnistysintro';
+
+  @override
+  String get settingsSkipIntroSubtitle =>
+      'Avaa sovellus suoraan ilman animaatiota';
+
+  @override
   String get settingsResetSection => 'Nollaa tämä osio';
 
   @override
@@ -5372,24 +5379,24 @@ class AppLocalizationsFi extends AppLocalizations {
       'Ei viimeaikaisia kuunteluja, joista aloittaa';
 
   @override
-  String get releaseNotesV14Archives =>
-      'Arkistot: linkitetyssä kansiossa ZIP, 7z tai RAR (myös kiinteä RAR) avautuu kuin kansio, ja yksittäinen .gz tai .xz soi suoraan. Arkistot puretaan vasta, kun on niiden vuoro, ja ne palaavat itsestään välimuistin tyhjentämisen jälkeen.';
+  String get releaseNotesV15Notes =>
+      'Visualisoinnit: samalla sävelkorkeudella uudelleen soitettu nuotti näkyy nyt uutena nuottina nuottinäkymässä, pianossa ja pattern-näkymässä (NES ja sen laajennuspiirit).';
 
   @override
-  String get releaseNotesV14Covers =>
-      'Artistisivu: näytä kaikki kappaleet, vain artistin omat tai vain muiden tekemät coverit; ”Alkuperäinen sävellys” -merkinnällä mainittu säveltäjä vie omalle sivulleen.';
+  String get releaseNotesV15Playlists =>
+      'M3U-soittolistat: ne avautuvat suoraan tiedostoselaimesta; niiden otsakkeen albumi, artisti ja säveltäjä näytetään, ja yhden GBS-kappaleen soittolista soittaa oikean kappaleen.';
 
   @override
-  String get releaseNotesV14Radio =>
-      'Radio toimii kaikkialla samoin — kansiot, listat, hakutulokset, luettelot: muutama kappale etukäteen, täydentyen kuuntelun edetessä, yksi satunnainen kohde tiedostoa tai albumia kohden, alikappaleiden vähimmäiskestoa noudattaen.';
+  String get releaseNotesV15Intro =>
+      'Asetukset → Yleiset: uusi valinta ohittaa käynnistysintron.';
 
   @override
-  String get releaseNotesV14Fixes =>
-      'Korjattu: The Mod Archiven moduulit sen osoitteenmuutoksen jälkeen, joka kappaleella nollautunut SID-suodattimen asetus, ikuisessa silmukassa soivat SPC-tiedostot, jotka pysähtyivät tagin kestoon; eurooppalainen portugali ja yhtenäistetyt termit useilla kielillä.';
+  String get releaseNotesV15Fixes =>
+      'Korjattu: takaisinkelauksen jälkeen palannut SID-suodatin, aksentilliset kirjaimet AdLib-kappaleiden nimissä ja tekijöissä sekä soittimesta puuttunut artisti chiptune-tiedostoissa, jotka sen ilmoittavat.';
 
   @override
-  String get releaseNotesV14Platforms =>
-      'Android: varovaisempi äänilähtö laitteille, joissa ääni rätisi. Linux: mustat projectM-siirtymät ja soittimen tausta tasaisina raitoina joillakin GPU:illa (Steam Deck).';
+  String get releaseNotesV15Platforms =>
+      'Android: nuotit ja oskilloskoopit tahdissa äänen kanssa ja taas sujuvia Dolby Atmosin kanssa; linkitetyissä kansioissa NSF- ja GBS-tiedostot näyttävät kaikki kappaleensa, .vgz-tiedostot avautuvat ja arkistojen kappaleet pysyvät soittolistoilla välimuistin tyhjentämisen jälkeen. Android ja Linux: PSF-sarjat, joiden kirjaston nimessä on eri kirjainkoko, soivat nyt.';
 
   @override
   String get settingsRenderBackend => 'Renderöintimoottori';

@@ -1,0 +1,28 @@
+diff --git a/utils/FileLoader.c b/utils/FileLoader.c
+index 397b0b0..29faa47 100644
+--- a/utils/FileLoader.c
++++ b/utils/FileLoader.c
+@@ -2,6 +2,9 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <zlib.h>
++#ifdef __ANDROID__
++#include "rewamp_gzopen.h"
++#endif
+ 
+ #include "../common_def.h"
+ #include "FileLoader.h"
+@@ -119,7 +122,13 @@ static UINT8 FileLoader_dopen(void *context)
+ 			loader->hLoad.hFileGZ = gzopen_w(loader->fileNameW, "rb");
+ 		else
+ #endif
++#ifdef __ANDROID__
++			// rewamp: gzopen() cannot reach a file of an Android linked folder
++			// (see rewamp_gzopen.h); every .vgz there failed to open.
++			loader->hLoad.hFileGZ = rewamp_gzopen(loader->fileName, "rb");
++#else
+ 			loader->hLoad.hFileGZ = gzopen(loader->fileName, "rb");
++#endif
+ 		if (loader->hLoad.hFileGZ == NULL)
+ 			return 0x01;	// TODO: separate error code for "invalid .gz file"
+ 		loader->modeCompr = FLMODE_CMP_GZ;

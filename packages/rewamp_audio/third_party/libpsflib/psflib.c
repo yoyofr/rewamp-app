@@ -377,6 +377,38 @@ static psf_tag * process_tags( char * buffer )
     return tags;
 }
 
+#ifndef _WIN32
+#include <dirent.h>
+
+/* rewamp: full path (base_path + the directory entry's real name) of the
+   entry of `base_path` whose name equals `name` ignoring case, or NULL.
+   Caller frees. `base_path` ends with its separator, or is empty for the
+   current directory. */
+static char * psf_find_ci( const char * base_path, const char * name )
+{
+    DIR * dir = opendir( *base_path ? base_path : "." );
+    struct dirent * ent;
+    char * result = NULL;
+    if ( !dir ) return NULL;
+    while ( ( ent = readdir( dir ) ) != NULL )
+    {
+        if ( strcasecmp( ent->d_name, name ) == 0 )
+        {
+            size_t n = strlen( base_path ) + strlen( ent->d_name ) + 1;
+            result = (char *) malloc( n );
+            if ( result )
+            {
+                strcpy( result, base_path );
+                strcat( result, ent->d_name );
+            }
+            break;
+        }
+    }
+    closedir( dir );
+    return result;
+}
+#endif
+
 static int psf_load_internal( psf_load_state * state, const char * file_name )
 {
     psf_tag * tags = NULL;
@@ -420,6 +452,28 @@ static int psf_load_internal( psf_load_state * state, const char * file_name )
 #endif
 
     file = state->file_callbacks->fopen( full_path );
+
+#ifndef _WIN32
+    /* rewamp: the `_lib` tag is often spelled in another case than the file
+       shipped next to it (Tokimeki Memorial 2 rip: `_lib=driver2.psflib`,
+       file `Driver2.psflib`). A case-insensitive filesystem (Windows, macOS
+       by default) hides it; Android and Linux refuse the whole track. Retry
+       with the directory entry whose name matches, ignoring case. */
+    if ( !file && !strpbrk( file_name, state->file_callbacks->path_separators ) )
+    {
+        char * found = psf_find_ci( state->base_path, file_name );
+        if ( found )
+        {
+            file = state->file_callbacks->fopen( found );
+            if ( file )
+            {
+                free( full_path );
+                full_path = found;
+            }
+            else free( found );
+        }
+    }
+#endif
 
     /* rewamp: pour le panneau ⓘ. Cette fonction ouvre le PSF principal ET
        chaque `_lib` référencé (elle recurse), donc c'est le seul endroit qui

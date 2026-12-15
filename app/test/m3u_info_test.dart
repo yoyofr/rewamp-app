@@ -178,4 +178,35 @@ jeu.nsf
     expect(t.artist, 'Peter McConnell, Michael Z. Land, Clint Bajakian');
     expect(t.metaAlbum, 'Un autre album');
   });
+
+  // Rip joshw (Balloon Kid, GBS): uniquement des tags `# @TAG valeur`, fins de
+  // ligne CRLF. `@ARTIST` y est le développeur/éditeur, `@COMPOSER` le
+  // compositeur; `@TITLE` est le nom du jeu, donc l'album.
+  test('joshw @ tags: album from @TITLE, artist from @COMPOSER', () {
+    const joshw = '# @TITLE       Balloon Kid\r\n'
+        '# @ARTIST      Pax Softnica, Nintendo\r\n'
+        '# @COMPOSER    Hirokazu Tanaka\r\n'
+        '# @DATE        1990-10\r\n'
+        '# @RIPPER      Scott Worley\r\n'
+        '\r\n'
+        'DMG-BT-USA.gbs::GBS,0,Main Theme,1:22,,10\r\n';
+    final info = parseM3uInfo(joshw);
+    expect(info.album, 'Balloon Kid');
+    expect(info.artists, ['Hirokazu Tanaka']);
+    expect(info.fields, isEmpty);
+  });
+
+  test('@ALBUM wins over @TITLE; @ARTIST only without a composer', () {
+    final info = parseM3uInfo('# @ALBUM  The OST\n# @TITLE  The Game\n'
+        '# @ARTIST  Some Studio\nx.nsf::NSF,1,A,,,\n');
+    expect(info.album, 'The OST');
+    expect(info.artists, ['Some Studio']);
+  });
+
+  test('#EXTALB / #EXTART keep precedence over @ tags', () {
+    final info = parseM3uInfo('#EXTALB:Real Album\n#EXTART:Real Artist\n'
+        '# @TITLE  Game\n# @COMPOSER  Someone\nx.nsf\n');
+    expect(info.album, 'Real Album');
+    expect(info.artists, ['Real Artist']);
+  });
 }

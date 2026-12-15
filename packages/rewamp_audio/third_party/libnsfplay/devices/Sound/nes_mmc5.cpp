@@ -297,6 +297,7 @@ namespace xgm
       if (option[OPT_PHASE_REFRESH])
         sphase[ch] = 0;
       envelope_write[ch] = true;
+      trkinfo[ch].trigger++; // REWAMP: restarts the note, as on the APU
       if (enable[ch])
       {
         length_counter[ch] = length_table[(val >> 3) & 0x1f];
@@ -409,6 +410,8 @@ namespace xgm
         trkinfo[trk].max_volume = 15;
         trkinfo[trk].volume = volume[trk]+(envelope_disable[trk]?0:0x10);
         trkinfo[trk].key = (envelope_disable[trk]?(volume[trk]>0): (envelope_counter[trk]>0));
+        // REWAMP: volume above is the register while the envelope runs.
+        trkinfo[trk].level = envelope_disable[trk] ? volume[trk] : envelope_counter[trk];
         trkinfo[trk].tone = duty[trk];
     }
     else // pcm

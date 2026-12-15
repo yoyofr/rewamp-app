@@ -242,6 +242,9 @@ namespace xgm
           count14 = 0; // reset saw
         }
         phase[ch] = 0;
+        // REWAMP: the channel is switched on with its phase reset = a new
+        // note; VRC6 has no other note start (a period write does not reset).
+        if ((val >> 7) & 1) trkinfo[ch].trigger++;
       }
       enable[ch] = (val >> 7) & 1;
       break;

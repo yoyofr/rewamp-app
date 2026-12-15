@@ -37,3 +37,33 @@ Oracle: `scripts/verify_playback_speed.sh` (mode NOTES et mode longueur).
 joshw/Knurek: `0:06.559`, `0:12.800`). L'amont ne lisait que l'apostrophe
 NEZplug (`0:06'55`, centièmes) et s'arrêtait au point: temps ET fondu
 tronqués à la seconde (fin du morceau coupée jusqu'à 999 ms).
+
+## 4. Notes refrappées et vrai volume (2026-12-14)
+
+But: une note refrappée à la MÊME hauteur et au MÊME volume ne changeait rien
+de ce que lisent les visualiseurs (fréquence, volume) — notation, piano et
+motifs la montraient comme une seule note tenue.
+
+- `devices/devinfo.h`: `ITrackInfo::GetTrigger()` (compteur de frappes, 0 par
+  défaut) et `GetLevel()` (volume réellement joué, `GetVolume()` par défaut);
+  `TrackInfoBasic` porte `trigger` et `level` et reçoit un constructeur (ses
+  champs n'étaient pas initialisés).
+- Compteur incrémenté à l'événement matériel qui redémarre une note:
+  - APU (`nes_apu.cpp`): écriture `$4003`/`$4007` (enveloppe + phase);
+  - triangle / bruit (`nes_dmc.cpp`): `$400B` (rechargement du compteur
+    linéaire) / `$400F` (enveloppe);
+  - MMC5 (`nes_mmc5.cpp`): `$5003`/`$5007`, comme l'APU;
+  - VRC6 (`nes_vrc6.cpp`): bit d'activation qui passe à 1 (remise à zéro de
+    phase; une écriture de période ne redémarre rien);
+  - VRC7 (`nes_vrc7.cpp`): key-on (bit 4 de `$20`-`$28`) qui passe à 1;
+  - 5B (`nes_fme7.cpp`): ton activé dans le mixeur (`$07`), ou écriture de la
+    forme d'enveloppe (`$0D`) pour les voies en mode enveloppe.
+- `level`: sur les carrés APU/MMC5 et le bruit, `volume` vaut le REGISTRE
+  (période d'enveloppe + drapeaux) quand l'enveloppe tourne — constant; `level`
+  rend `envelope_counter`.
+- Pas de compteur pour le FDS ni le N163: aucune de ces puces n'a d'événement
+  de note (ni key-on ni remise à zéro d'enveloppe à la frappe); leur volume
+  suffit, comme avant.
+
+Le greffon (`rewamp_plugin_nsfplay.cpp`) publie `GetTrigger()` dans
+`vgm_last_attack[]` et `GetLevel()` dans `vgm_last_vol[]`.

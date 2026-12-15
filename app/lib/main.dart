@@ -510,7 +510,13 @@ class _SplashGateState extends State<SplashGate> {
   SplashEffect? _labEffect, _labLast;
   int _labRun = 0;
 
-  late bool _introDone = widget.skipIntro || _lab;
+  /// Réglages → Général: l'utilisateur ne veut pas d'intro. Lu UNE fois, au
+  /// montage (le changer en cours de session vaut pour le prochain lancement).
+  /// Seule l'intro saute: la note de version, elle, s'affiche quand même — ce
+  /// n'est pas une animation, c'est ce qui a changé.
+  late final bool _noIntro = UserSettings.instance.skipLaunchIntro;
+
+  late bool _introDone = widget.skipIntro || _noIntro || _lab;
 
   /// Lu UNE fois, au montage: marquer la note comme vue changerait la réponse
   /// en cours de route et la ferait disparaître avant le fondu.
@@ -531,7 +537,7 @@ class _SplashGateState extends State<SplashGate> {
     // avant le lancement n'atteint jamais Dart (le système livre le geste à la
     // fenêtre qui a pris son `down`), donc le seul moment où l'appui est
     // livrable est pendant que le soleil est à l'écran.
-    if (widget.skipIntro || _lab) {
+    if (widget.skipIntro || _noIntro || _lab) {
       stopLaunchTouchProbe();
     } else {
       listenLaunchTouch(_onLaunchTouch);

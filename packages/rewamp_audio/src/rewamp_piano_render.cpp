@@ -159,6 +159,7 @@ static GLuint   g_pk_lvao = 0, g_pk_lvbo = 0;
 static float   g_pk_hz[PK_MAXCOLS * PK_VOICES];
 static uint8_t g_pk_vol[PK_MAXCOLS * PK_VOICES];
 static uint8_t g_pk_instr[PK_MAXCOLS * PK_VOICES];
+static uint8_t g_pk_attack[PK_MAXCOLS * PK_VOICES];
 static int64_t g_pk_pos[PK_MAXCOLS];
 
 /* ── key table (mode-independent) ────────────────────────────────────────── */
@@ -1052,7 +1053,8 @@ static void pk_particles_step(const PkLayout* L, float dt, float keyWpx) {
  * La règle de la notation (rewamp_notes_render.cpp), une seule fois ici pour
  * les barres ET les rebonds de touche: note coupée, autre demi-ton (hystérésis
  * ±0,75 autour du demi-ton de départ `sem0`), autre instrument, volume qui
- * REMONTE (réattaque), trou dans la capture. */
+ * REMONTE (réattaque), compteur d'attaque du moteur qui CHANGE (note refrappée
+ * au même demi-ton et au même volume), trou dans la capture. */
 static inline int pk_run_breaks(int c, int vc, int v, float sem0) {
     const int nidx = c * vc + v, cidx = (c - 1) * vc + v;
     const float nhz = g_pk_hz[nidx];
@@ -1060,6 +1062,7 @@ static inline int pk_run_breaks(int c, int vc, int v, float sem0) {
     if (fabsf(12.0f * log2f(nhz / 440.0f) - sem0) > 0.75f) return 1;
     if (g_pk_instr[nidx] != g_pk_instr[cidx]) return 1;
     if (g_pk_vol[nidx] > g_pk_vol[cidx] + 2) return 1;
+    if (g_pk_attack[nidx] != g_pk_attack[cidx]) return 1;   /* re-struck */
     if ((double)(g_pk_pos[c] - g_pk_pos[c - 1]) > 512.0 * 3.0) return 1;
     return 0;
 }
@@ -1095,7 +1098,8 @@ REWAMP_EXPORT void rewamp_pianoviz_render(void) {
     wstart -= ((wstart % kWinQuantum) + kWinQuantum) % kWinQuantum;
     int n = (vc > 0)
         ? rewamp_notes_collect(wstart, playedI + future,
-                               g_pk_hz, g_pk_vol, g_pk_instr, g_pk_pos, PK_MAXCOLS)
+                               g_pk_hz, g_pk_vol, g_pk_instr, g_pk_attack,
+                               g_pk_pos, PK_MAXCOLS)
         : 0;
 
     rewamp_gl_bind_target();

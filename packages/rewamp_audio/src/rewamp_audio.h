@@ -676,6 +676,11 @@ REWAMP_EXPORT void        rewamp_opnmidi_clear_path_banks(void);
 REWAMP_EXPORT int         rewamp_openmpt_active_instruments(uint8_t* out, int maxOut);
 REWAMP_EXPORT const char* rewamp_sid_md5(const char* path);
 
+/* Seconds between the last frame handed to the output device and what is
+ * heard now (Android/AAudio measured, 0 elsewhere). Internal: the visualizers
+ * subtract it from the consumer position. */
+double rewamp_output_latency_seconds(void);
+
 #ifdef __cplusplus
 }
 #endif

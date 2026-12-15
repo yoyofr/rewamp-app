@@ -764,6 +764,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         value: _settings.glassEffect,
         onChanged: (v) => _settings.glassEffect = v,
       ),
+      SwitchListTile(
+        secondary: const _ResetDot('skipLaunchIntro'),
+        title: Text(l10n.settingsSkipIntroTitle),
+        subtitle: Text(l10n.settingsSkipIntroSubtitle),
+        value: _settings.skipLaunchIntro,
+        onChanged: (v) => _settings.skipLaunchIntro = v,
+      ),
       ListTile(
         leading: const Icon(Icons.swap_vert),
         title: Text(l10n.homeSectionsOrderSettings),

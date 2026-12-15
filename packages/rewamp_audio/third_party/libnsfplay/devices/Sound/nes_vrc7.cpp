@@ -119,6 +119,13 @@ namespace xgm
     }
     if (adr == 0x9030)
     {
+      // REWAMP: key-on rising (bit 4 of $20-$28) starts a note — the only way
+      // the OPLL re-strikes one, even at the same pitch and level.
+      {
+        const UINT32 r = opll->adr & 0x3f;
+        if (r >= 0x20 && r < 0x29 && (val & 0x10) && !(opll->reg[r] & 0x10))
+          trkinfo[r - 0x20].trigger++;
+      }
       OPLL_writeIO (opll, 1, val);
       return true;
     }

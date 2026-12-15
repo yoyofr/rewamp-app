@@ -84,6 +84,7 @@ namespace xgm
     int length_counter[2]; // 0=tri, 1=noise
 
     TrackInfoBasic trkinfo[3];
+    UINT32 rewamp_trigger[2]; // REWAMP: $400B (triangle) / $400F (noise) writes
 
     // frame sequencer
     NES_APU* apu; // apu is clocked by DMC's frame sequencer

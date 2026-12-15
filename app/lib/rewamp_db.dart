@@ -9978,6 +9978,20 @@ class RewampDb {
     'wsr',
   };
 
+  /// Formats dont un rip joshw numérote les chansons à partir de ZÉRO
+  /// (position dans le fichier, base 0) — à ne jamais « normaliser ».
+  ///
+  /// La règle générique devine la base sur le MINIMUM de la liste (« 0 présent
+  /// ⇒ base 0, sinon base 1 »), ce qui ne vaut que si la liste couvre tout le
+  /// fichier. Les rips GBS livrent un M3U PAR PISTE (« 02 Intro.m3u » ne
+  /// contient que `DMG-BT-USA.gbs::GBS,1,Intro,…`): minimum 1, conclu « base
+  /// 1 », et l'Intro jouait le Main Theme — décalé d'un cran sur chacun de ces
+  /// M3U. Même trou dans une tracklist d'album qui omettrait la chanson 0.
+  /// NSF, lui, est en base 1 et garde la règle générique.
+  ///
+  /// ⚠️ Mêmes deux endroits que [kAbsoluteSongNumberExts].
+  static const kZeroBasedSongNumberExts = {'gbs'};
+
   static List<SubsongInfo> parseM3uToSubsongs(String m3u, String dir) {
     final lines  = m3u.split(RegExp(r'\r?\n'));
     String? pendingTitle;
@@ -10072,7 +10086,8 @@ class RewampDb {
     // Numéro ABSOLU du driver ⇒ on ne retire rien (voir
     // kAbsoluteSongNumberExts). Sinon c'est une position: 1-based ⇒ −1.
     final firstExt = p.extension(raw.first.path).replaceFirst('.', '').toLowerCase();
-    final offset   = kAbsoluteSongNumberExts.contains(firstExt)
+    final offset   = kAbsoluteSongNumberExts.contains(firstExt) ||
+            kZeroBasedSongNumberExts.contains(firstExt)
         ? 0
         : (minRaw == 0 ? 0 : 1);
 
@@ -10545,8 +10560,9 @@ class RewampDb {
     // Numéro ABSOLU du driver (famille KSS, NEZ) → on ne retire jamais rien;
     // le serveur republie le numéro du M3U, donc la MÊME règle que
     // parseM3uToSubsongs (voir kAbsoluteSongNumberExts).
-    final isAbsolute =
-        kAbsoluteSongNumberExts.contains(container.formatExt.toLowerCase());
+    final fmt = container.formatExt.toLowerCase();
+    final isAbsolute = kAbsoluteSongNumberExts.contains(fmt) ||
+        kZeroBasedSongNumberExts.contains(fmt);
     // ⚠️ Ce repérage du 1-based lit le MINIMUM de la liste, donc il n'a de sens
     // que si la liste couvre le FICHIER. Une tracklist d'UNE entrée ne dit rien
     // de sa base: zxart publie le même conteneur .ay une fois par tune, et

@@ -2401,6 +2401,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Lens en vervaging op de onderste balken — uitschakelen op trage apparaten';
 
   @override
+  String get settingsSkipIntroTitle => 'Intro bij het starten overslaan';
+
+  @override
+  String get settingsSkipIntroSubtitle =>
+      'De app direct openen, zonder de animatie';
+
+  @override
   String get settingsResetSection => 'Deze sectie resetten';
 
   @override
@@ -5377,24 +5384,24 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen recent beluisterde nummers om mee te beginnen';
 
   @override
-  String get releaseNotesV14Archives =>
-      'Archieven: in een gekoppelde map opent een ZIP, 7z of RAR (ook solid RAR) als een map, en een losse .gz of .xz speelt direct af. Archieven worden pas uitgepakt als ze aan de beurt zijn, en komen vanzelf terug nadat de cache is gewist.';
+  String get releaseNotesV15Notes =>
+      'Visualisaties: een noot die op dezelfde toonhoogte opnieuw wordt aangeslagen, verschijnt nu als een nieuwe noot in de notatie, piano- en patroonweergave (NES en zijn uitbreidingschips).';
 
   @override
-  String get releaseNotesV14Covers =>
-      'Artiestenpagina: alles tonen, alleen de eigen nummers of alleen covers door anderen; de oorspronkelijke componist die met „Naar” wordt vermeld, leidt naar zijn pagina.';
+  String get releaseNotesV15Playlists =>
+      'M3U-afspeellijsten: ze openen rechtstreeks vanuit de bestandsbrowser; album, artiest en componist uit hun kop worden getoond, en een afspeellijst met één GBS-nummer speelt het juiste.';
 
   @override
-  String get releaseNotesV14Radio =>
-      'De radio werkt overal hetzelfde — mappen, charts, zoekresultaten, lijsten: een paar nummers vooruit, aangevuld tijdens het luisteren, één willekeurig item per bestand of album, met respect voor de minimale duur van subsongs.';
+  String get releaseNotesV15Intro =>
+      'Instellingen → Algemeen: een nieuwe optie slaat de intro bij het starten over.';
 
   @override
-  String get releaseNotesV14Fixes =>
-      'Opgelost: modules van The Mod Archive na de adreswijziging, de SID-filterinstelling die bij elk nummer werd gereset, SPC\'s in oneindige lus die stopten op de lengte uit hun tag; Europees Portugees en geharmoniseerde termen in meerdere talen.';
+  String get releaseNotesV15Fixes =>
+      'Opgelost: het SID-filter dat na terugspoelen terugkwam, letters met accenten in AdLib-titels en -auteurs, en de ontbrekende artiest in de speler bij chipmuziekbestanden die er een noemen.';
 
   @override
-  String get releaseNotesV14Platforms =>
-      'Android: een voorzichtigere audio-uitvoer voor apparaten die kraakten. Linux: zwarte projectM-overgangen en een spelerachtergrond in vlakke banden op sommige GPU\'s (Steam Deck).';
+  String get releaseNotesV15Platforms =>
+      'Android: noten en oscilloscopen synchroon met het geluid en weer vloeiend met Dolby Atmos; in gekoppelde mappen tonen NSF- en GBS-bestanden al hun nummers, openen .vgz-bestanden, en blijven nummers uit archieven in afspeellijsten na het legen van de cache. Android en Linux: PSF-sets waarvan de bibliotheek met andere hoofdletters is benoemd, spelen nu af.';
 
   @override
   String get settingsRenderBackend => 'Render-engine';

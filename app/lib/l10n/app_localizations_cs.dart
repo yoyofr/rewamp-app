@@ -2463,6 +2463,13 @@ class AppLocalizationsCs extends AppLocalizations {
       'Čočka a rozostření dolních lišt — na pomalých zařízeních vypněte';
 
   @override
+  String get settingsSkipIntroTitle => 'Přeskočit úvodní animaci';
+
+  @override
+  String get settingsSkipIntroSubtitle =>
+      'Otevřít aplikaci rovnou, bez animace';
+
+  @override
   String get settingsResetSection => 'Resetovat tuto sekci';
 
   @override
@@ -5476,24 +5483,24 @@ class AppLocalizationsCs extends AppLocalizations {
       'Žádné nedávno přehrávané skladby k zahájení';
 
   @override
-  String get releaseNotesV14Archives =>
-      'Archivy: v propojené složce se ZIP, 7z nebo RAR (včetně solidního RAR) otevře jako složka a samotný .gz nebo .xz se přehraje přímo. Archivy se rozbalují, až když na ně přijde řada, a po vymazání mezipaměti se vrátí samy.';
+  String get releaseNotesV15Notes =>
+      'Vizualizace: nota znovu udeřená ve stejné výšce se nyní zobrazí jako nová nota v notaci, na klavíru i v zobrazení patternů (NES a jeho rozšiřující čipy).';
 
   @override
-  String get releaseNotesV14Covers =>
-      'Stránka interpreta: zobrazit vše, jen jeho vlastní skladby, nebo jen covery od jiných; původní skladatel uvedený „Podle díla“ odkazuje na svou stránku.';
+  String get releaseNotesV15Playlists =>
+      'Playlisty M3U: otevřou se přímo z prohlížeče souborů; zobrazí se album, interpret a skladatel z jejich hlavičky a playlist s jedinou skladbou GBS přehraje tu správnou.';
 
   @override
-  String get releaseNotesV14Radio =>
-      'Rádio funguje všude stejně — složky, žebříčky, výsledky hledání, seznamy: pár skladeb dopředu, doplňovaných během poslechu, jedna náhodná položka na soubor či album, s ohledem na minimální délku subsongů.';
+  String get releaseNotesV15Intro =>
+      'Nastavení → Obecné: nová volba přeskočí úvodní animaci.';
 
   @override
-  String get releaseNotesV14Fixes =>
-      'Opraveno: moduly z The Mod Archive po změně jeho adresy, nastavení filtru SID resetované u každé skladby, SPC v nekonečné smyčce zastavené na délce svého tagu; evropská portugalština a sjednocené výrazy v několika jazycích.';
+  String get releaseNotesV15Fixes =>
+      'Opraveno: filtr SID, který se vracel po přetočení na začátek, písmena s diakritikou v názvech a autorech AdLib a chybějící interpret v přehrávači u souborů chiptune, které ho uvádějí.';
 
   @override
-  String get releaseNotesV14Platforms =>
-      'Android: opatrnější zvukový výstup pro zařízení, která praskala. Linux: černé přechody projectM a pozadí přehrávače v plochých pruzích na některých GPU (Steam Deck).';
+  String get releaseNotesV15Platforms =>
+      'Android: noty a osciloskopy v souladu se zvukem a opět plynulé s Dolby Atmos; v propojených složkách soubory NSF a GBS ukazují všechny skladby, soubory .vgz se otevírají a skladby z archivů zůstávají v playlistech i po vymazání mezipaměti. Android a Linux: hrají sady PSF, jejichž knihovna je pojmenována jinou velikostí písmen.';
 
   @override
   String get settingsRenderBackend => 'Vykreslovací jádro';

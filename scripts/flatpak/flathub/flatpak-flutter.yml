@@ -82,7 +82,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/yoyofr/rewamp-app.git
-        tag: v1.3.0
+        tag: v1.3.1
       - type: git
         url: https://github.com/flutter/flutter.git
         tag: 3.50.2

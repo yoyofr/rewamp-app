@@ -2314,6 +2314,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsGlassEffectSubtitle => '下部バーのレンズとぼかし — 動作が遅い端末ではオフに';
 
   @override
+  String get settingsSkipIntroTitle => '起動時のイントロをスキップ';
+
+  @override
+  String get settingsSkipIntroSubtitle => 'アニメーションなしで直接アプリを開きます';
+
+  @override
   String get settingsResetSection => 'このセクションをリセット';
 
   @override
@@ -5162,24 +5168,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sleepTimerNothingToPlay => '最近再生した曲がありません';
 
   @override
-  String get releaseNotesV14Archives =>
-      'アーカイブ：リンクしたフォルダ内の ZIP、7z、RAR（ソリッド RAR を含む）はフォルダのように開き、単独の .gz や .xz はそのまま再生できます。アーカイブは順番が来たときにだけ展開され、キャッシュを消去しても自動的に元に戻ります。';
+  String get releaseNotesV15Notes =>
+      'ビジュアライザー：同じ高さで弾き直された音が、譜面・ピアノ・パターン表示で新しい音符として表示されるようになりました（NES と拡張音源）。';
 
   @override
-  String get releaseNotesV14Covers =>
-      'アーティストページ：すべての曲、本人の曲のみ、または他の人によるカバーのみを表示できます。「原曲」として表示される作曲者からその人のページへ移動できます。';
+  String get releaseNotesV15Playlists =>
+      'M3U プレイリスト：ファイルブラウザから直接開けます。ヘッダーに書かれたアルバム・アーティスト・作曲者を表示し、GBS の 1 曲だけのプレイリストは正しい曲を再生します。';
 
   @override
-  String get releaseNotesV14Radio =>
-      'ラジオはどこでも同じように動作します — フォルダ、チャート、検索結果、リスト：数曲を先読みし、聴きながら補充し、ファイルやアルバムごとにランダムに 1 曲だけ選び、サブソングの最短の長さを守ります。';
+  String get releaseNotesV15Intro => '設定 → 一般：起動時のイントロをスキップするオプションを追加。';
 
   @override
-  String get releaseNotesV14Fixes =>
-      '修正：アドレス変更後の The Mod Archive のモジュール、曲ごとにリセットされていた SID フィルター設定、無限ループ時にタグの長さで止まっていた SPC。ヨーロッパ・ポルトガル語の追加と、複数の言語での用語の統一。';
+  String get releaseNotesV15Fixes =>
+      '修正：巻き戻し後に SID フィルターが元に戻る問題、AdLib のタイトルと作者のアクセント付き文字、名前を持つチップチューンファイルでプレーヤーにアーティストが表示されない問題。';
 
   @override
-  String get releaseNotesV14Platforms =>
-      'Android：音割れしていた端末向けに、より慎重なオーディオ出力に。Linux：一部の GPU（Steam Deck）で projectM のトランジションが黒くなり、プレーヤーの背景が平坦な帯状になる問題を修正。';
+  String get releaseNotesV15Platforms =>
+      'Android：Dolby Atmos 使用時も、音符とオシロスコープが音と同期し、再び滑らかに動きます。リンクしたフォルダでは、NSF と GBS がすべての曲を表示し、.vgz が開け、キャッシュを消去してもアーカイブ内の曲がプレイリストに残ります。Android と Linux：ライブラリ名の大文字・小文字が異なる PSF セットを再生できるようになりました。';
 
   @override
   String get settingsRenderBackend => 'レンダリングエンジン';

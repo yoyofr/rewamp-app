@@ -2398,6 +2398,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Lente e sfocatura sulle barre inferiori — da disattivare sui dispositivi lenti';
 
   @override
+  String get settingsSkipIntroTitle => 'Salta l\'intro all\'avvio';
+
+  @override
+  String get settingsSkipIntroSubtitle =>
+      'Apri direttamente l\'app, senza l\'animazione';
+
+  @override
   String get settingsResetSection => 'Ripristina questa sezione';
 
   @override
@@ -5377,24 +5384,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sleepTimerNothingToPlay => 'Nessun ascolto recente da cui partire';
 
   @override
-  String get releaseNotesV14Archives =>
-      'Archivi: in una cartella collegata, uno ZIP, 7z o RAR (RAR solido compreso) si apre come una cartella, e un .gz o .xz singolo si riproduce direttamente. Gli archivi si estraggono solo quando arriva il loro turno, e tornano da soli dopo aver svuotato la cache.';
+  String get releaseNotesV15Notes =>
+      'Visualizzatori: una nota ribattuta alla stessa altezza ora appare come una nuova nota in notazione, piano e pattern (NES e i suoi chip di espansione).';
 
   @override
-  String get releaseNotesV14Covers =>
-      'Pagina dell\'artista: mostra tutto, solo i suoi brani o solo le cover fatte da altri; il compositore originale accreditato con «Dall\'opera di» porta alla sua pagina.';
+  String get releaseNotesV15Playlists =>
+      'Playlist M3U: si aprono direttamente dal browser dei file; vengono mostrati album, artista e compositore indicati nell\'intestazione, e una playlist di un solo brano GBS riproduce quello giusto.';
 
   @override
-  String get releaseNotesV14Radio =>
-      'La radio funziona allo stesso modo ovunque — cartelle, classifiche, risultati di ricerca, elenchi: qualche brano in anticipo, rabboccato durante l\'ascolto, una sola voce casuale per file o album, rispettando la durata minima dei sottobrani.';
+  String get releaseNotesV15Intro =>
+      'Impostazioni → Generali: una nuova opzione salta l\'intro all\'avvio.';
 
   @override
-  String get releaseNotesV14Fixes =>
-      'Corretti: i moduli di The Mod Archive dopo il cambio di indirizzo, l\'impostazione del filtro SID azzerata a ogni brano, gli SPC in loop infinito fermati alla durata del loro tag; portoghese europeo e termini uniformati in diverse lingue.';
+  String get releaseNotesV15Fixes =>
+      'Corretti: il filtro SID che tornava attivo dopo il riavvolgimento, le lettere accentate nei titoli e negli autori AdLib e l\'artista mancante nel player per i file di musica chiptune che lo indicano.';
 
   @override
-  String get releaseNotesV14Platforms =>
-      'Android: un\'uscita audio più prudente per i dispositivi che crepitavano. Linux: transizioni di projectM nere e sfondo del player a bande piatte su alcune GPU (Steam Deck).';
+  String get releaseNotesV15Platforms =>
+      'Android: note e oscilloscopi in sincrono con il suono e di nuovo fluidi con Dolby Atmos; nelle cartelle collegate i file NSF e GBS mostrano tutte le loro tracce, i .vgz si aprono e i brani provenienti da archivi restano nelle playlist dopo lo svuotamento della cache. Android e Linux: ora si riproducono i set PSF la cui libreria ha maiuscole e minuscole diverse.';
 
   @override
   String get settingsRenderBackend => 'Motore di rendering';

@@ -12,6 +12,7 @@ import 'package:rewamp_audio/rewamp_audio.dart' show SubsongInfo;
 import 'cli_options.dart';
 import 'formats.dart';
 import 'local_db.dart' show LocalDb, TrackRecord;
+import 'm3u_info.dart' show parseM3uInfo;
 import 'local_import.dart' show androidPickerStartDir;
 import 'opened_files.dart';
 import 'player_controller.dart';
@@ -928,6 +929,17 @@ Future<List<TrackRecord>> _tracksForLocalPathInner(
       final content = await RewampDb.readM3uText(File(path));
       final subs    = RewampDb.parseM3uToSubsongs(content, File(path).parent.path);
       if (subs.isNotEmpty) {
+        // L'EN-TÊTE du M3U ouvert: artiste et album (`# @ARTIST`, `# @TITLE`,
+        // `#EXTART:`…). Le complément de l'entonnoir (_fillFromM3uHeader)
+        // cherche le M3U VOISIN d'un fichier audio, donc rien quand le chemin
+        // ouvert est le M3U lui-même: ouvert par son `.gbs` un rip avait son
+        // artiste, ouvert par son M3U il ne l'avait pas. Et l'album ne
+        // retombait sur le nom du fichier (« DMG-BT-USA ») qu'à défaut de
+        // celui-ci.
+        final head = parseM3uInfo(content);
+        final headArtist =
+            head.artists.isEmpty ? null : head.artists.join(', ');
+        final headAlbum = (head.album ?? '').trim().isNotEmpty ? head.album : null;
         // La ligne DÉJÀ EN BASE d'abord, comme pour un fichier simple: un M3U
         // livré DANS un album téléchargé nomme ses entrées « 1 », « 2 »… et
         // n'a pour album que SON PROPRE NOM. Persisté tel quel, ça remplaçait
@@ -962,7 +974,10 @@ Future<List<TrackRecord>> _tracksForLocalPathInner(
                   // un album que faute de mieux.
                   metaAlbum: (known.metaAlbum ?? '').isNotEmpty
                       ? known.metaAlbum
-                      : base,
+                      : headAlbum ?? base,
+                  artist: (known.artist ?? '').isNotEmpty
+                      ? known.artist
+                      : headArtist,
                 );
               }
               return TrackRecord(
@@ -971,7 +986,8 @@ Future<List<TrackRecord>> _tracksForLocalPathInner(
                 entryPath:  '',
                 subsongIdx: s.subsongIdx,
                 title:      title,
-                metaAlbum:  base,
+                artist:     headArtist,
+                metaAlbum:  headAlbum ?? base,
                 durationS:  dur,
                 formatExt:  s.filePath.split('.').last.toLowerCase(),
                 source:     'local',
@@ -1168,6 +1184,39 @@ bool isDeferredArchiveTrack(TrackRecord t) =>
     t.entryPath.isEmpty && (t.onlineId ?? '').isEmpty &&
     isLocalArchivePath(t.filePath);
 
+bool _isPlaylistPath(String path) {
+  final e = p.extension(path).toLowerCase();
+  return e == '.m3u' || e == '.m3u8';
+}
+
+/// Ce qu'une ouverture filtrée garde de [paths] (voir [tracksForLocalPaths]).
+///
+/// Un DOSSIER n'est pas jugé ici: il est parcouru plus loin, et c'est son
+/// CONTENU qui est filtré. Une PLAYLIST (`.m3u`, `.m3u8`) n'est pas une piste,
+/// et [isBulkQueueCandidate] l'écarte à raison: c'est aussi le filtre du
+/// parcours d'un dossier, où les M3U d'un rip (un par piste, plus celui de
+/// l'album) mettraient chaque sous-chanson autant de fois en file. Mais une
+/// playlist DÉSIGNÉE — touchée dans le navigateur local, déposée, ouverte par
+/// le sélecteur — est une demande claire: elle est gardée quand le lot ne
+/// contient QUE des playlists. Sinon elle finissait en « Rien de jouable »
+/// avant même d'être dépliée. Dans un lot mêlé, les fichiers jouent et les
+/// playlists s'écartent, comme avant: elles désignent en général ces mêmes
+/// fichiers.
+List<String> keptOpenPaths(
+  List<String> paths, {
+  required bool Function(String) isDirectory,
+  bool Function(String)? canPlay,
+}) {
+  final kept = [
+    for (final path in paths)
+      if (isDirectory(path) || isBulkQueueCandidate(path, canPlay: canPlay))
+        path,
+  ];
+  if (kept.isNotEmpty) return kept;
+  final playlists = paths.where(_isPlaylistPath).toList();
+  return playlists.length == paths.length ? playlists : kept;
+}
+
 /// [tracksForLocalPath] over several paths, concatenated in the given order.
 ///
 /// Order is the caller's: a Finder multi-selection arrives in the order the
@@ -1191,13 +1240,9 @@ Future<List<TrackRecord>> tracksForLocalPaths(
   // et allait jusqu'à faire apparaître la feuille « Lire maintenant ».
   final filter = filterCandidates ?? paths.length > 1;
   final kept = filter
-      ? paths
-          .where((path) =>
-              // Un DOSSIER n'est pas jugé ici: il est parcouru plus bas, et
-              // c'est son CONTENU qui est filtré.
-              FileSystemEntity.isDirectorySync(path) ||
-              isBulkQueueCandidate(path, canPlay: controller.audio.canPlay))
-          .toList()
+      ? keptOpenPaths(paths,
+          isDirectory: FileSystemEntity.isDirectorySync,
+          canPlay: controller.audio.canPlay)
       : paths;
   if (kept.isEmpty && paths.isNotEmpty) {
     report?.call(LocalOpenNotice.nothingPlayable);

@@ -2406,6 +2406,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Linse und Unschärfe auf den unteren Leisten — auf langsamen Geräten ausschalten';
 
   @override
+  String get settingsSkipIntroTitle => 'Start-Intro überspringen';
+
+  @override
+  String get settingsSkipIntroSubtitle =>
+      'Die App direkt öffnen, ohne die Animation';
+
+  @override
   String get settingsResetSection => 'Diesen Abschnitt zurücksetzen';
 
   @override
@@ -5392,24 +5399,24 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine kürzlich gehörten Titel zum Starten';
 
   @override
-  String get releaseNotesV14Archives =>
-      'Archive: In einem verknüpften Ordner öffnet sich ein ZIP, 7z oder RAR (auch Solid-RAR) wie ein Ordner, und eine einzelne .gz- oder .xz-Datei wird direkt abgespielt. Archive werden erst entpackt, wenn sie an der Reihe sind, und kommen nach dem Leeren des Cache von selbst zurück.';
+  String get releaseNotesV15Notes =>
+      'Visualisierungen: Eine in gleicher Tonhöhe erneut angeschlagene Note erscheint jetzt als neue Note in Notation, Klavier und Pattern-Ansicht (NES und seine Erweiterungschips).';
 
   @override
-  String get releaseNotesV14Covers =>
-      'Künstlerseite: alle Stücke zeigen, nur die eigenen oder nur Cover von anderen; der mit „Nach“ genannte Originalkomponist führt zu seiner Seite.';
+  String get releaseNotesV15Playlists =>
+      'M3U-Playlists: Sie öffnen sich direkt im Dateibrowser; Album, Künstler und Komponist aus ihrem Kopf werden angezeigt, und eine Playlist mit einem einzelnen GBS-Stück spielt das richtige.';
 
   @override
-  String get releaseNotesV14Radio =>
-      'Das Radio funktioniert überall gleich — Ordner, Charts, Suchergebnisse, Listen: ein paar Stücke im Voraus, während des Hörens aufgefüllt, ein zufälliger Eintrag pro Datei oder Album, unter Beachtung der Mindestlänge der Subsongs.';
+  String get releaseNotesV15Intro =>
+      'Einstellungen → Allgemein: Eine neue Option überspringt das Start-Intro.';
 
   @override
-  String get releaseNotesV14Fixes =>
-      'Behoben: Module von The Mod Archive nach dessen Adresswechsel, die SID-Filtereinstellung, die bei jedem Stück zurückgesetzt wurde, SPC-Dateien in Endlosschleife, die bei ihrer Tag-Länge stoppten; europäisches Portugiesisch und vereinheitlichte Begriffe in mehreren Sprachen.';
+  String get releaseNotesV15Fixes =>
+      'Behoben: der SID-Filter, der nach dem Zurückspulen wiederkam, Buchstaben mit Akzent in AdLib-Titeln und -Autoren sowie der fehlende Künstler im Player bei Chipmusik-Dateien, die einen nennen.';
 
   @override
-  String get releaseNotesV14Platforms =>
-      'Android: eine vorsichtigere Audioausgabe für Geräte, die knisterten. Linux: schwarze projectM-Übergänge und ein Player-Hintergrund in flachen Streifen auf manchen GPUs (Steam Deck).';
+  String get releaseNotesV15Platforms =>
+      'Android: Noten und Oszilloskope synchron zum Ton und wieder flüssig mit Dolby Atmos; in verknüpften Ordnern zeigen NSF- und GBS-Dateien alle Stücke, .vgz-Dateien öffnen sich, und Stücke aus Archiven bleiben nach dem Leeren des Caches in den Playlists. Android und Linux: PSF-Sets, deren Bibliothek in anderer Groß-/Kleinschreibung benannt ist, werden jetzt abgespielt.';
 
   @override
   String get settingsRenderBackend => 'Rendering-Engine';

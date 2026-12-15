@@ -37,6 +37,7 @@ static GLuint g_nv_vbo  = 0;
 static float   g_nv_hz[NV_MAXCOLS * NV_VOICES];
 static uint8_t g_nv_vol[NV_MAXCOLS * NV_VOICES];
 static uint8_t g_nv_instr[NV_MAXCOLS * NV_VOICES];
+static uint8_t g_nv_attack[NV_MAXCOLS * NV_VOICES];
 static int64_t g_nv_pos[NV_MAXCOLS];
 
 /* One note block (merged run). Collected from all voices, then sorted by screen
@@ -325,7 +326,8 @@ REWAMP_EXPORT void rewamp_noteviz_render(void) {
     wstart -= ((wstart % kWinQuantum) + kWinQuantum) % kWinQuantum;
     int n = (vc > 0)
         ? rewamp_notes_collect(wstart, playedI + halfS,
-                               g_nv_hz, g_nv_vol, g_nv_instr, g_nv_pos, NV_MAXCOLS)
+                               g_nv_hz, g_nv_vol, g_nv_instr, g_nv_attack,
+                               g_nv_pos, NV_MAXCOLS)
         : 0;
 
     rewamp_gl_bind_target();
@@ -437,6 +439,7 @@ REWAMP_EXPORT void rewamp_noteviz_render(void) {
                 if (fabsf(12.0f * log2f(nhz / 440.0f) - sem0) > 0.75f) break; // pitch change
                 if (g_nv_instr[nidx] != g_nv_instr[cidx]) break;          // instrument change
                 if (g_nv_vol[nidx] > g_nv_vol[cidx] + 2) break;           // re-attack (vol up)
+                if (g_nv_attack[nidx] != g_nv_attack[cidx]) break;        // re-struck (core says so)
                 if ((double)(g_nv_pos[ce + 1] - g_nv_pos[ce]) > stepEst * 3.0) break;
                 ce++;
             }

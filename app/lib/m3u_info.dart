@@ -11,10 +11,12 @@
 ///
 ///  * **les directives du M3U étendu**, `#DIRECTIVE:valeur` — `#PLAYLIST`,
 ///    `#EXTALB`, `#EXTART`, `#EXTGENRE`, `#EXTIMG`. Séparateur `:`.
-///  * **les tags vgmstream/joshw**, `# @TAG valeur` — `@ALBUM`, `@ARTIST`,
-///    `@COMPOSER`, `@DATE`. Séparateur ESPACE. Déjà lus ailleurs
-///    (`_m3uGlobalTag`, `_parseM3uArtists`, `_parseM3uYear`), on ne les
-///    redéfinit pas ici.
+///  * **les tags vgmstream/joshw**, `# @TAG valeur` — `@ALBUM`, `@TITLE`,
+///    `@ARTIST`, `@COMPOSER`, `@DATE`. Séparateur ESPACE. Lus ici pour
+///    l'album (`@ALBUM`, sinon `@TITLE`, qui chez joshw est le nom du JEU) et
+///    l'artiste (`@COMPOSER` d'abord: chez joshw `@ARTIST` est le développeur
+///    ou l'éditeur — « Pax Softnica, Nintendo » —, pas qui a écrit la
+///    musique). L'année reste à `_parseM3uYear`.
 ///
 /// …plus un troisième, libre: un bloc de commentaires `# Clé: valeur` que les
 /// ripeurs écrivent à la main (Game, Developer, Publisher, Release, Composer(s),
@@ -102,6 +104,9 @@ final _kDirective = RegExp(
     r'^#(PLAYLIST|EXTALB|EXTART|EXTGENRE|EXTIMG)\s*:\s*(.*)$',
     caseSensitive: false);
 
+/// `# @TAG valeur` (vgmstream, joshw): tag en majuscules, séparateur ESPACE.
+final _kAtTag = RegExp(r'^#\s*@([A-Za-z]+)\s+(.+)$');
+
 /// `# Clé: valeur`.
 ///
 /// ⚠️ `(?!/)` après le `:` — sans lui une URL NUE en commentaire
@@ -117,6 +122,7 @@ M3uInfo parseM3uInfo(String text) {
   String? playlist, album, genre, image;
   var artists = const <String>[];
   final fields = <M3uField>[];
+  final atTags = <String, String>{};
 
   for (final raw in text.split(RegExp(r'\r?\n'))) {
     final line = raw.trimRight();
@@ -124,6 +130,13 @@ M3uInfo parseM3uInfo(String text) {
     if (!line.startsWith('#')) break;            // 1re piste: l'en-tête finit
     if (line.startsWith('#EXTINF')) break;       // idem, par la directive
     if (line.toUpperCase().startsWith('#EXTM3U')) continue;
+
+    final at = _kAtTag.firstMatch(line);
+    if (at != null) {
+      final v = at.group(2)!.trim();
+      if (v.isNotEmpty) atTags.putIfAbsent(at.group(1)!.toUpperCase(), () => v);
+      continue;
+    }
 
     final d = _kDirective.firstMatch(line);
     if (d != null) {
@@ -162,6 +175,10 @@ M3uInfo parseM3uInfo(String text) {
 
   // Les compositeurs du bloc libre valent `#EXTART` quand celui-ci manque —
   // c'est la forme que prennent la plupart des rips écrits à la main.
+  // `@COMPOSER` passe avant eux, `@ARTIST` après (développeur chez joshw).
+  if (artists.isEmpty && atTags['COMPOSER'] != null) {
+    artists = splitM3uArtists(atTags['COMPOSER']!);
+  }
   if (artists.isEmpty) {
     for (final f in fields) {
       if (_kComposerKeys.contains(f.key.toLowerCase())) {
@@ -170,6 +187,10 @@ M3uInfo parseM3uInfo(String text) {
       }
     }
   }
+  if (artists.isEmpty && atTags['ARTIST'] != null) {
+    artists = splitM3uArtists(atTags['ARTIST']!);
+  }
+  album ??= atTags['ALBUM'] ?? atTags['TITLE'];
 
   return M3uInfo(
     playlist: playlist,

@@ -2392,6 +2392,13 @@ class AppLocalizationsNo extends AppLocalizations {
       'Linse og uskarphet på de nedre feltene — slå av på trege enheter';
 
   @override
+  String get settingsSkipIntroTitle => 'Hopp over introen ved oppstart';
+
+  @override
+  String get settingsSkipIntroSubtitle =>
+      'Åpne appen direkte, uten animasjonen';
+
+  @override
   String get settingsResetSection => 'Nullstill denne seksjonen';
 
   @override
@@ -5355,24 +5362,24 @@ class AppLocalizationsNo extends AppLocalizations {
       'Ingen nylig avspilte spor å starte med';
 
   @override
-  String get releaseNotesV14Archives =>
-      'Arkiver: i en koblet mappe åpnes en ZIP, 7z eller RAR (også solid RAR) som en mappe, og en enkelt .gz eller .xz spilles direkte. Arkiver pakkes bare ut når det er deres tur, og kommer tilbake av seg selv etter at hurtigbufferen er tømt.';
+  String get releaseNotesV15Notes =>
+      'Visualiseringer: en tone som anslås igjen på samme tonehøyde vises nå som en ny tone i notevisning, piano og mønstervisning (NES og utvidelsesbrikkene).';
 
   @override
-  String get releaseNotesV14Covers =>
-      'Artistside: vis alle spor, bare artistens egne eller bare covere laget av andre; den opprinnelige komponisten som krediteres med «Etter», lenker til sin side.';
+  String get releaseNotesV15Playlists =>
+      'M3U-spillelister: de åpnes rett fra filutforskeren; album, artist og komponist fra hodet vises, og en spilleliste med ett enkelt GBS-spor spiller riktig spor.';
 
   @override
-  String get releaseNotesV14Radio =>
-      'Radioen fungerer likt overalt — mapper, topplister, søkeresultater, lister: noen få spor i forveien, fylt på underveis, én tilfeldig oppføring per fil eller album, og minstelengden for delspor overholdes.';
+  String get releaseNotesV15Intro =>
+      'Innstillinger → Generelt: et nytt valg hopper over introen ved oppstart.';
 
   @override
-  String get releaseNotesV14Fixes =>
-      'Rettet: moduler fra The Mod Archive etter adressebyttet, SID-filterinnstillingen som ble nullstilt for hvert spor, SPC i uendelig løkke som stoppet ved taggens lengde; europeisk portugisisk og ensartede begreper på flere språk.';
+  String get releaseNotesV15Fixes =>
+      'Rettet: SID-filteret som kom tilbake etter tilbakespoling, bokstaver med aksent i AdLib-titler og -forfattere, og manglende artist i spilleren for chipmusikkfiler som oppgir en.';
 
   @override
-  String get releaseNotesV14Platforms =>
-      'Android: en mer forsiktig lydutgang for enheter som knitret. Linux: svarte projectM-overganger og en spillerbakgrunn i flate bånd på enkelte GPU-er (Steam Deck).';
+  String get releaseNotesV15Platforms =>
+      'Android: toner og oscilloskop i takt med lyden og jevne igjen med Dolby Atmos; i koblede mapper viser NSF- og GBS-filer alle sporene sine, .vgz-filer åpnes, og låter fra arkiver blir værende i spillelister etter at hurtigbufferen er tømt. Android og Linux: PSF-sett der biblioteket har andre store og små bokstaver, spilles nå.';
 
   @override
   String get settingsRenderBackend => 'Gjengivelsesmotor';

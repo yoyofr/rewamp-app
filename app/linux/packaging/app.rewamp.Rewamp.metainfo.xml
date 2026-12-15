@@ -481,6 +481,16 @@
   </screenshots>
 
   <releases>
+    <release version="1.3.2" date="2026-12-15">
+      <description>
+        <ul>
+          <li>Visualizers: a note struck again at the same pitch now shows as a new note in the notation, piano and pattern views (NES and its expansion chips)</li>
+          <li>M3U playlists open straight from the file browser; the album, artist and composer named in their header are shown</li>
+          <li>Settings, General: a new option skips the launch intro</li>
+          <li>Fixed: PSF sets whose library is named in a different case, the SID filter coming back after a rewind, accented letters in AdLib titles and authors, the artist missing from the player for chip music files that name one</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.3.1" date="2026-12-13">
       <description>
         <ul>

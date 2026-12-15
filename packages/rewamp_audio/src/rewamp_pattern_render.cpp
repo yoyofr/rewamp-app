@@ -1098,6 +1098,7 @@ REWAMP_EXPORT double rewamp_patternviz_future_seconds(void) {
 static float*   g_pv_syn_hz    = NULL;
 static uint8_t* g_pv_syn_vol   = NULL;
 static uint8_t* g_pv_syn_instr = NULL;
+static uint8_t* g_pv_syn_attack = NULL;
 static int64_t* g_pv_syn_pos   = NULL;
 
 static int pv_tessellate_synth(int firstG, int nRows, int vc, double sr) {
@@ -1114,8 +1115,10 @@ static int pv_tessellate_synth(int firstG, int nRows, int vc, double sr) {
         g_pv_syn_hz    = (float*)  malloc((size_t)PV_SYN_COLS * PV_MAXCH * sizeof(float));
         g_pv_syn_vol   = (uint8_t*)malloc((size_t)PV_SYN_COLS * PV_MAXCH);
         g_pv_syn_instr = (uint8_t*)malloc((size_t)PV_SYN_COLS * PV_MAXCH);
+        g_pv_syn_attack = (uint8_t*)malloc((size_t)PV_SYN_COLS * PV_MAXCH);
         g_pv_syn_pos   = (int64_t*)malloc((size_t)PV_SYN_COLS * sizeof(int64_t));
-        if (!g_pv_syn_hz || !g_pv_syn_vol || !g_pv_syn_instr || !g_pv_syn_pos) return 0;
+        if (!g_pv_syn_hz || !g_pv_syn_vol || !g_pv_syn_instr || !g_pv_syn_attack ||
+            !g_pv_syn_pos) return 0;
     }
     if (firstG < 0) firstG = 0;
     if (nRows <= 0) return 0;
@@ -1125,7 +1128,8 @@ static int pv_tessellate_synth(int firstG, int nRows, int vc, double sr) {
     const double rowSamples = sr / PV_SYN_ROWS_PER_S;
     const int ncols = rewamp_notes_collect(
         (int64_t)(firstG * rowSamples), (int64_t)((firstG + nRows) * rowSamples),
-        g_pv_syn_hz, g_pv_syn_vol, g_pv_syn_instr, g_pv_syn_pos, PV_SYN_COLS);
+        g_pv_syn_hz, g_pv_syn_vol, g_pv_syn_instr, g_pv_syn_attack, g_pv_syn_pos,
+        PV_SYN_COLS);
 
     float* v = g_pv_verts;
     int nv = 0;
@@ -1159,7 +1163,8 @@ static int pv_tessellate_synth(int firstG, int nRows, int vc, double sr) {
      * blocks this grid missed. Per-voice state advances per COLUMN; the first
      * trigger inside a row is what the row prints. */
     float heldBin[PV_MAXCH]; int heldInstr[PV_MAXCH], prevVol[PV_MAXCH], active[PV_MAXCH];
-    for (int ch = 0; ch < nch; ch++) { active[ch] = 0; prevVol[ch] = 0; heldBin[ch] = 0; heldInstr[ch] = -1; }
+    int prevAttack[PV_MAXCH];
+    for (int ch = 0; ch < nch; ch++) { active[ch] = 0; prevVol[ch] = 0; heldBin[ch] = 0; heldInstr[ch] = -1; prevAttack[ch] = -1; }
     int col = 0;
     for (int i = 0; i < nRows; i++) {
         if (i <= PV_WIN_ROWS_MAX) g_pv_row_v[i] = nv;   /* voir g_pv_row_v */
@@ -1181,11 +1186,13 @@ static int pv_tessellate_synth(int firstG, int nRows, int vc, double sr) {
                 if (hz >= 1.0f) {
                     const int instr = g_pv_syn_instr[col * vc + ch];
                     const int vol   = g_pv_syn_vol[col * vc + ch];
+                    const int atk   = g_pv_syn_attack[col * vc + ch];
                     const float raw = 12.0f * log2f(hz / 440.0f);
                     const int trigger = !active[ch]
                            || fabsf(raw - heldBin[ch]) > 0.75f   /* pitch step */
                            || instr != heldInstr[ch]             /* instrument change */
-                           || vol > prevVol[ch] + 2;             /* re-attack (vol up) */
+                           || vol > prevVol[ch] + 2              /* re-attack (vol up) */
+                           || (prevAttack[ch] >= 0 && atk != prevAttack[ch]); /* re-struck */
                     if (trigger) {
                         heldBin[ch] = roundf(raw); heldInstr[ch] = instr; active[ch] = 1;
                         if (!trig[ch]) {
@@ -1196,6 +1203,7 @@ static int pv_tessellate_synth(int firstG, int nRows, int vc, double sr) {
                         }
                     }
                     prevVol[ch] = vol;
+                    prevAttack[ch] = atk;
                 } else {
                     active[ch] = 0; prevVol[ch] = 0;   /* note off releases the hold */
                 }

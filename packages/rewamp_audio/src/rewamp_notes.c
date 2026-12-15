@@ -18,6 +18,9 @@
 static float            g_hz[NOTE_COLS][NOTE_VOICES];
 static uint8_t          g_vol[NOTE_COLS][NOTE_VOICES];
 static uint8_t          g_instr[NOTE_COLS][NOTE_VOICES];
+/* vgm_last_attack[] at capture time: a change between two columns of a voice
+ * is a re-struck note (see ModizerVoicesData.h). */
+static uint8_t          g_attack[NOTE_COLS][NOTE_VOICES];
 static int64_t          g_pos[NOTE_COLS];
 static volatile int64_t g_head = 0;     /* monotonic column counter */
 static int              g_vc   = 0;     /* voice count */
@@ -104,6 +107,7 @@ void rewamp_notes_reset(int voiceCount) {
     memset(g_hz, 0, sizeof(g_hz));
     memset(g_vol, 0, sizeof(g_vol));
     memset(g_instr, 0, sizeof(g_instr));
+    memset(g_attack, 0, sizeof(g_attack));
     memset(g_pos, 0, sizeof(g_pos));
     grid_reset();
 }
@@ -118,6 +122,7 @@ void rewamp_notes_capture(int64_t producerSamplePos) {
         if (ins == 0) ins = g_grid_instr[i];   /* échantillon lu dans la grille */
         g_vol[slot][i]   = (uint8_t)(vl  > 255 ? 255 : vl);
         g_instr[slot][i] = (uint8_t)(ins > 255 ? 255 : ins);
+        g_attack[slot][i] = vgm_last_attack[i];
     }
     g_pos[slot] = producerSamplePos;
     g_head++;
@@ -164,6 +169,7 @@ void rewamp_notes_new_epoch(int voiceCount, int sampleRate) {
             memset(&g_hz[s][old],    0, n * sizeof(float));
             memset(&g_vol[s][old],   0, n);
             memset(&g_instr[s][old], 0, n);
+            memset(&g_attack[s][old], 0, n);
         }
     }
     g_vc = voiceCount;
@@ -190,9 +196,13 @@ int64_t rewamp_notes_played(void) { return g_played; }
  * between audio callbacks. Clamped so a stalled/paused stream can't run away. */
 double rewamp_notes_played_interp(int sampleRate) {
     (void)sampleRate;           /* uses the track's real rate (set at load) */
+    /* What is HEARD is behind what was handed to the device by the output
+     * latency (rewamp_output_latency_seconds: Android's media path, ~0.1 s
+     * and more): without it the notes ran ahead of the sound. */
+    const double heard = (double)g_played - rewamp_output_latency_seconds() * g_rate;
     /* Paused: the true position is final — extrapolating the wall clock past
      * it made the notation scroll on after the pause button. */
-    if (g_paused || g_clock_held) return (double)g_played;
+    if (g_paused || g_clock_held) return heard > 0.0 ? heard : 0.0;
     double dt = now_sec() - g_played_t;
     if (dt < 0)    dt = 0;
     /* Cap must exceed the platform's consumer-update cadence: Android/AAudio
@@ -200,7 +210,8 @@ double rewamp_notes_played_interp(int sampleRate) {
      * froze the target every cycle and the renderer's correction dragged the
      * scroll backwards (sawtooth judder). */
     if (dt > 0.25) dt = 0.25;
-    return (double)g_played + dt * g_rate;
+    const double p = heard + dt * g_rate;
+    return p > 0.0 ? p : 0.0;
 }
 
 /* Display playhead, SHARED by every visualizer that scrolls with the music.
@@ -441,7 +452,7 @@ int rewamp_notes_voice_instruments(int32_t* out, int max) {
 
 int rewamp_notes_collect(int64_t fromSample, int64_t toSample,
                          float* outHz, uint8_t* outVol, uint8_t* outInstr,
-                         int64_t* outPos, int maxCols) {
+                         uint8_t* outAttack, int64_t* outPos, int maxCols) {
     const int vc = g_vc;
     if (vc <= 0 || !outHz || !outPos || maxCols <= 0) return 0;
     const int64_t head = g_head;
@@ -457,6 +468,7 @@ int rewamp_notes_collect(int64_t fromSample, int64_t toSample,
             outHz[count * vc + v]              = g_hz[slot][v];
             if (outVol)   outVol[count * vc + v]   = g_vol[slot][v];
             if (outInstr) outInstr[count * vc + v] = g_instr[slot][v];
+            if (outAttack) outAttack[count * vc + v] = g_attack[slot][v];
         }
         count++;
     }

@@ -7896,12 +7896,24 @@ class LocalDb extends ChangeNotifier {
       if (relPath != null && relPath.isNotEmpty)
         joinPortable((await _appBaseDir()).path, relPath),
     ]) {
-      if (!await File(cand).exists()) continue;
+      if (!await _playlistFileReachable(cand)) continue;
       final t = await adoptAt(cand);
       if (t != null) return t;
     }
     return siblingFile();
   }
+
+  /// Une entrée de playlist reste liée à son morceau tant qu'une LECTURE peut
+  /// le rendre: fichier sur le disque, lu en place (racine SAF), ou membre
+  /// d'archive d'un dossier lié dont le cache a été vidé — la lecture le
+  /// re-déplie (`RewampDb.reExtractForMissingLocalPath`). Un `File.exists`
+  /// seul marquait « manquante » toute une playlist faite depuis des archives
+  /// dès qu'Android vidait le cache (rewamp-app#1), alors que la bibliothèque
+  /// et les récents, eux, les gardaient jouables.
+  Future<bool> _playlistFileReachable(String path) async =>
+      path.isNotEmpty &&
+      (await LocalRoots.instance.existsHere(path) ||
+          LocalRoots.instance.isRestorableArchiveMember(path));
 
   /// Entries of a playlist, in order — missing ones INCLUDED.
   ///
@@ -7926,7 +7938,7 @@ class LocalDb extends ChangeNotifier {
             where: 'id = ?', whereArgs: [trackId], limit: 1);
         if (t.isNotEmpty) {
           final rec = TrackRecord.fromMap(t.first);
-          if (await File(rec.filePath).exists()) track = rec;
+          if (await _playlistFileReachable(rec.filePath)) track = rec;
         }
       }
       track ??= await _resolvePlaylistEntry(row);

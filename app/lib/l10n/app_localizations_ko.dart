@@ -2314,6 +2314,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsGlassEffectSubtitle => '하단 바의 렌즈와 블러 — 느린 기기에서는 끄세요';
 
   @override
+  String get settingsSkipIntroTitle => '시작 인트로 건너뛰기';
+
+  @override
+  String get settingsSkipIntroSubtitle => '애니메이션 없이 바로 앱을 엽니다';
+
+  @override
   String get settingsResetSection => '이 섹션 재설정';
 
   @override
@@ -5160,24 +5166,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sleepTimerNothingToPlay => '시작할 최근 재생 기록이 없습니다';
 
   @override
-  String get releaseNotesV14Archives =>
-      '아카이브: 연결된 폴더 안의 ZIP, 7z, RAR(솔리드 RAR 포함)은 폴더처럼 열리고, 단독 .gz나 .xz 파일은 바로 재생됩니다. 아카이브는 차례가 왔을 때만 압축이 풀리며, 캐시를 비운 뒤에도 저절로 되돌아옵니다.';
+  String get releaseNotesV15Notes =>
+      '비주얼라이저: 같은 음높이로 다시 친 음이 이제 악보, 피아노, 패턴 보기에서 새 음표로 표시됩니다(NES와 확장 칩).';
 
   @override
-  String get releaseNotesV14Covers =>
-      '아티스트 페이지: 모든 곡, 아티스트 본인의 곡만, 또는 다른 사람이 만든 커버만 표시할 수 있습니다. ‘원곡’으로 표시된 원작 작곡가를 누르면 그의 페이지로 이동합니다.';
+  String get releaseNotesV15Playlists =>
+      'M3U 재생목록: 파일 브라우저에서 바로 열 수 있습니다. 헤더에 적힌 앨범, 아티스트, 작곡가가 표시되며, GBS 곡 하나만 담긴 재생목록은 올바른 곡을 재생합니다.';
 
   @override
-  String get releaseNotesV14Radio =>
-      '라디오는 어디서나 똑같이 동작합니다 — 폴더, 차트, 검색 결과, 목록: 몇 곡을 미리 준비하고 듣는 동안 채워 나가며, 파일이나 앨범마다 무작위로 한 곡만 고르고, 서브송의 최소 길이를 지킵니다.';
+  String get releaseNotesV15Intro => '설정 → 일반: 시작 인트로를 건너뛰는 새 옵션.';
 
   @override
-  String get releaseNotesV14Fixes =>
-      '수정됨: 주소가 바뀐 뒤의 The Mod Archive 모듈, 곡마다 초기화되던 SID 필터 설정, 무한 반복 중 태그 길이에서 멈추던 SPC. 유럽 포르투갈어 추가 및 여러 언어의 용어 통일.';
+  String get releaseNotesV15Fixes =>
+      '수정됨: 처음으로 되감은 뒤 다시 켜지던 SID 필터, AdLib 제목과 작성자의 악센트 문자, 아티스트를 명시한 칩튠 파일에서 플레이어에 아티스트가 표시되지 않던 문제.';
 
   @override
-  String get releaseNotesV14Platforms =>
-      'Android: 지직거리던 기기를 위해 더 신중한 오디오 출력. Linux: 일부 GPU(Steam Deck)에서 검게 나오던 projectM 전환과 평평한 띠 모양으로 보이던 플레이어 배경.';
+  String get releaseNotesV15Platforms =>
+      'Android: Dolby Atmos에서도 음표와 오실로스코프가 소리와 맞고 다시 부드럽게 움직입니다. 연결된 폴더에서 NSF와 GBS 파일이 모든 곡을 보여 주고, .vgz 파일이 열리며, 캐시를 비운 뒤에도 아카이브의 곡이 재생목록에 남습니다. Android와 Linux: 라이브러리 이름의 대소문자가 다른 PSF 세트도 재생됩니다.';
 
   @override
   String get settingsRenderBackend => '렌더링 엔진';

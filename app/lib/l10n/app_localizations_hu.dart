@@ -2400,6 +2400,13 @@ class AppLocalizationsHu extends AppLocalizations {
       'Lencse és elmosás az alsó sávokon — lassú eszközön kapcsold ki';
 
   @override
+  String get settingsSkipIntroTitle => 'Indítási intró kihagyása';
+
+  @override
+  String get settingsSkipIntroSubtitle =>
+      'Az alkalmazás azonnal megnyílik, animáció nélkül';
+
+  @override
   String get settingsResetSection => 'Szakasz visszaállítása';
 
   @override
@@ -5368,24 +5375,24 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nincs legutóbbi hallgatás, amivel kezdeni lehetne';
 
   @override
-  String get releaseNotesV14Archives =>
-      'Archívumok: csatolt mappában a ZIP, 7z vagy RAR (a tömör RAR is) mappaként nyílik meg, egy önálló .gz vagy .xz pedig közvetlenül lejátszható. Az archívumok csak akkor bomlanak ki, amikor sorra kerülnek, és a gyorsítótár ürítése után maguktól visszatérnek.';
+  String get releaseNotesV15Notes =>
+      'Vizualizációk: az azonos hangmagasságon újra megütött hang mostantól új hangként jelenik meg a kottában, a zongorán és a pattern nézetben (NES és bővítőchipjei).';
 
   @override
-  String get releaseNotesV14Covers =>
-      'Előadói oldal: minden szám, csak az előadó saját számai, vagy csak mások feldolgozásai; az „Eredeti szerző” jelöléssel feltüntetett zeneszerző a saját oldalára visz.';
+  String get releaseNotesV15Playlists =>
+      'M3U lejátszási listák: közvetlenül a fájlböngészőből nyithatók meg; megjelenik a fejlécükben szereplő album, előadó és zeneszerző, és az egyetlen GBS-számot tartalmazó lista a helyes számot játssza.';
 
   @override
-  String get releaseNotesV14Radio =>
-      'A rádió mindenhol ugyanúgy működik — mappák, slágerlisták, keresési találatok, listák: néhány szám előre, hallgatás közben feltöltve, fájlonként vagy albumonként egyetlen véletlenszerű tétel, az alszámok legrövidebb hosszát betartva.';
+  String get releaseNotesV15Intro =>
+      'Beállítások → Általános: egy új beállítással kihagyható az indítási intró.';
 
   @override
-  String get releaseNotesV14Fixes =>
-      'Javítva: a The Mod Archive moduljai a címváltozás után, a minden számnál visszaálló SID-szűrő beállítás, a végtelen ciklusban szóló SPC-k, amelyek a tagjükben szereplő hossznál leálltak; európai portugál és egységesített kifejezések több nyelven.';
+  String get releaseNotesV15Fixes =>
+      'Javítva: a visszatekerés után visszakapcsoló SID-szűrő, az ékezetes betűk az AdLib címekben és szerzőkben, valamint a lejátszóból hiányzó előadó azoknál a chiptune-fájloknál, amelyek megnevezik.';
 
   @override
-  String get releaseNotesV14Platforms =>
-      'Android: óvatosabb hangkimenet a recsegő eszközökhöz. Linux: fekete projectM-átmenetek és sávosan, egyszínű foltokban megjelenő lejátszóháttér egyes GPU-kon (Steam Deck).';
+  String get releaseNotesV15Platforms =>
+      'Android: a hangjegyek és az oszcilloszkópok szinkronban a hanggal, és Dolby Atmosszal is újra folyamatosak; csatolt mappákban az NSF- és GBS-fájlok minden számukat mutatják, a .vgz-fájlok megnyílnak, és az archívumokból származó számok a gyorsítótár ürítése után is a listákban maradnak. Android és Linux: lejátszhatók azok a PSF-készletek, amelyek könyvtárának neve eltérő kis- és nagybetűs.';
 
   @override
   String get settingsRenderBackend => 'Renderelőmotor';

@@ -3898,6 +3898,18 @@ abstract class AppLocalizations {
   /// **'Lens and blur on the bottom bars — turn off on slow devices'**
   String get settingsGlassEffectSubtitle;
 
+  /// No description provided for @settingsSkipIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the launch intro'**
+  String get settingsSkipIntroTitle;
+
+  /// No description provided for @settingsSkipIntroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open straight into the app, without the animation'**
+  String get settingsSkipIntroSubtitle;
+
   /// No description provided for @settingsResetSection.
   ///
   /// In en, this message translates to:
@@ -8824,35 +8836,35 @@ abstract class AppLocalizations {
   /// **'No recent listens to start from'**
   String get sleepTimerNothingToPlay;
 
-  /// Release note: archives in a linked folder open like folders (solid RAR, lone .gz/.xz), unpack lazily
+  /// Release note: a note struck again at the same pitch shows as a new note in the note visualizers (NES and expansion chips)
   ///
   /// In en, this message translates to:
-  /// **'Archives: in a linked folder, a ZIP, 7z or RAR (solid RAR included) opens like a folder, and a lone .gz or .xz plays directly. Archives unpack only when their turn comes, and come back on their own after the cache is cleared.'**
-  String get releaseNotesV14Archives;
+  /// **'Visualizers: a note struck again at the same pitch now shows as a new note in the notation, piano and pattern views (NES and its expansion chips).'**
+  String get releaseNotesV15Notes;
 
-  /// Release note: artist page covers filter (all / own / covers only), "after" composer is a link
+  /// Release note: M3U playlists open from the file browser, header album/artist/composer shown, single-track GBS playlist plays the right track
   ///
   /// In en, this message translates to:
-  /// **'Artist page: show every track, only the artist\'s own, or only covers by others; the original composer credited “after” is a link to their page.'**
-  String get releaseNotesV14Covers;
+  /// **'M3U playlists: open one straight from the file browser; the album, artist and composer named in its header are shown, and a playlist of a single GBS track plays the right one.'**
+  String get releaseNotesV15Playlists;
 
-  /// Release note: radio is a rolling station everywhere, one random entry per file or album
+  /// Release note: new option in Settings > General to skip the launch intro
   ///
   /// In en, this message translates to:
-  /// **'Radio works the same everywhere — folders, charts, search results, lists: a few tracks ahead, refilled as it plays, one random entry per file or album, respecting the minimum subsong length.'**
-  String get releaseNotesV14Radio;
+  /// **'Settings → General: a new option skips the launch intro.'**
+  String get releaseNotesV15Intro;
 
-  /// Release note: list of fixes (The Mod Archive, SID filter, SPC loop, translations)
+  /// Release note: list of fixes (SID filter after rewind, AdLib accented letters, artist missing from the player)
   ///
   /// In en, this message translates to:
-  /// **'Fixed: modules from The Mod Archive after its address change, the SID filter setting reset on every track, SPC files in infinite loop stopping at their tag length; European Portuguese and consistent terms in several languages.'**
-  String get releaseNotesV14Fixes;
+  /// **'Fixed: the SID filter coming back after a rewind, accented letters in AdLib titles and authors, and the artist missing from the player for chip music files that name one.'**
+  String get releaseNotesV15Fixes;
 
-  /// Release note: Android audio output and Linux GPU rendering fixes
+  /// Release note: Android visualizer sync with Dolby Atmos, linked-folder fixes (NSF/GBS tracks, .vgz, archive songs in playlists); Android and Linux PSF library case
   ///
   /// In en, this message translates to:
-  /// **'Android: a more cautious audio output for devices that crackled. Linux: black projectM transitions and a player background in flat bands on some GPUs (Steam Deck).'**
-  String get releaseNotesV14Platforms;
+  /// **'Android: notes and oscilloscopes in step with the sound and smooth again with Dolby Atmos; in linked folders, NSF and GBS files list all their tracks, .vgz files open, and songs from archives stay in playlists after the cache is cleared. Android and Linux: PSF sets whose library is named in a different case now play.'**
+  String get releaseNotesV15Platforms;
 
   /// Settings (macOS): rendering engine choice (Impeller / Skia)
   ///

@@ -49,6 +49,48 @@ void rewamp_track_tag_set(const char* title, const char* artist,
     if (album  != NULL) snprintf(g_tag_album,  sizeof(g_tag_album),  "%s", album);
 }
 
+/* Ce que le panneau ⓘ dit déjà, repris en tags STRUCTURÉS quand le greffon
+ * ne les a pas posés lui-même (rewamp_track_tag_set) et qu'aucun conteneur
+ * ID3/Vorbis/RIFF ne l'a fait. Les greffons de puces écrivent l'auteur dans le
+ * message, sous leur propre libellé (« Author » pour libgme, gbsplay, ASAP,
+ * AdPlug, Furnace, zxtune; « Artist » pour la famille PSF; « Composer » pour
+ * PMD et psgplay), et seul `append_tag` alimentait les tags: le lecteur n'avait
+ * donc pas d'artiste à montrer pour un .gbs ou un .nsf alors que ⓘ le
+ * montrait. Artiste: Artist, puis Composer, puis Author. Album: Album, puis
+ * Game (le nom du jeu d'un rip). Le titre n'est PAS repris: « Song »/« Title »
+ * d'un conteneur à sous-chansons nomme souvent le fichier, pas la piste. */
+static void trim_trailing(char* s);
+
+static int msg_field(const char* msg, const char* label, char* out, size_t n) {
+    size_t ll = strlen(label);
+    for (const char* line = msg; line && *line; ) {
+        const char* eol = strchr(line, '\n');
+        size_t len = eol ? (size_t)(eol - line) : strlen(line);
+        if (len > ll + 2 && !strncmp(line, label, ll) && line[ll] == ':' &&
+            line[ll + 1] == ' ') {
+            size_t c = len - ll - 2;
+            if (c >= n) c = n - 1;
+            memcpy(out, line + ll + 2, c);
+            out[c] = '\0';
+            trim_trailing(out);
+            if (out[0]) return 1;
+        }
+        line = eol ? eol + 1 : NULL;
+    }
+    return 0;
+}
+
+void rewamp_tags_from_track_message(void) {
+    const char* msg = rewamp_track_message();
+    if (!msg || !msg[0]) return;
+    static const char* const kArtist[] = { "Artist", "Composer", "Author" };
+    static const char* const kAlbum[]  = { "Album", "Game" };
+    for (size_t i = 0; !g_tag_artist[0] && i < 3; i++)
+        msg_field(msg, kArtist[i], g_tag_artist, sizeof(g_tag_artist));
+    for (size_t i = 0; !g_tag_album[0] && i < 2; i++)
+        msg_field(msg, kAlbum[i], g_tag_album, sizeof(g_tag_album));
+}
+
 const char* rewamp_tag_title(void)  { return g_tag_title; }
 const char* rewamp_tag_artist(void) { return g_tag_artist; }
 const char* rewamp_tag_album(void)  { return g_tag_album; }

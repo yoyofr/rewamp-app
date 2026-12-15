@@ -174,6 +174,8 @@ static int sid_probe(const char* ext, const uint8_t* header, size_t headerSize) 
     return extMatch ? 60 : 0;
 }
 
+static void sid_apply_filter_switch(RewampDecoder* dec);
+
 static RewampDecoder* sid_open(const char* path, RewampAudioFormat* outFormat) {
     // Strip ?subsong=N suffix to get the real file path.
     char  cleanPath[4096];
@@ -351,10 +353,7 @@ static RewampDecoder* sid_open(const char* path, RewampAudioFormat* outFormat) {
      * for a chip that is not there. Set before load(), "filter off" was lost
      * on every track: each one started with the filter back ON, and only
      * toggling the setting mid-song applied it — until the next track. */
-    {
-        bool fon = rewamp_get_engine_param("sid", "filter", 1) > 0.5;
-        for (unsigned int c = 0; c < 3; c++) dec->engine->filter(c, fon);
-    }
+    sid_apply_filter_switch(dec);
 
     // Info panel: PSID header strings (title / author / released) + MUS
     // comments + chip layout. STIL data is appended by the Dart layer (it
@@ -395,6 +394,17 @@ static RewampDecoder* sid_open(const char* path, RewampAudioFormat* outFormat) {
         outFormat->sampleRate = SID_RENDER_RATE;
     }
     return dec;
+}
+
+/* SID filter on/off on all three possible chips. Player::filter() acts on the
+ * chips that EXIST, and every engine->load() re-creates them with the filter
+ * back ON — so this runs after EACH load: open(), the backward seek (rewind
+ * reloads the tune from the start: "filter off" came back ON there,
+ * rewamp-app#13) and a live settings change. */
+static void sid_apply_filter_switch(RewampDecoder* dec) {
+    if (!dec || !dec->engine) return;
+    bool fon = rewamp_get_engine_param("sid", "filter", 1) > 0.5;
+    for (unsigned int c = 0; c < 3; c++) dec->engine->filter(c, fon);
 }
 
 // Push generic_mute_mask into sidplayfp's per-voice mute state. NOTE: despite
@@ -543,6 +553,8 @@ static void sid_seek(RewampDecoder* dec, uint64_t frameIndex) {
         // the user's mutes or the fast-forward below (and playback after it)
         // runs with everything audible.
         sid_sync_mute(dec, true);
+        // Same for the filter switch: load() brought it back ON.
+        sid_apply_filter_switch(dec);
         dec->framePos = 0;
         dec->songPos  = 0.0;
         sid_apply_ratio(sp);      // le rechargement repart avec la même vitesse
@@ -611,10 +623,7 @@ static void sid_param_changed(RewampDecoder* dec, const char* key) {
     if (!dec) return;
     if (dec->builder)
         sid_apply_builder_params(dec->builder, dec->engineChoice, dec->author);
-    if (dec->engine) {
-        bool fon = rewamp_get_engine_param("sid", "filter", 1) > 0.5;
-        for (unsigned int c = 0; c < 3; c++) dec->engine->filter(c, fon);
-    }
+    sid_apply_filter_switch(dec);
 }
 
 static const RewampPluginVTable g_sid_vtable = {
