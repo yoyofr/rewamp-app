@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'shell_insets.dart';
 import 'package:flutter/material.dart';
 
@@ -13,9 +15,78 @@ import 'playlist_options.dart';
 import 'playlist_sync.dart';
 import 'rewamp_db.dart' show OnPlayLocalAlbum, RewampDb, SearchResult;
 import 'scrolling_text.dart';
+import 'list_station.dart' show globalStartItemsStation;
+import 'radio_surprise_buttons.dart';
 import 'play_start.dart';
 import 'track_options_sheet.dart'
     show showPlayChoiceSheet, PlayChoice, globalOnQueueAdd, globalOnPlayNowSong;
+
+/// What actually gets QUEUED: every entry that can play, including the ones
+/// whose file is not on this device yet.
+///
+/// Queueing only the downloaded ones (what this screen used to hand over)
+/// made a 6-entry playlist with 3 files on disk read "1/3", and the three
+/// others were never fetched — the queue had never heard of them. A
+/// restorable entry becomes a synthetic row carrying its catalogue id, and
+/// the queue's own play path re-downloads on a missing file that has one
+/// (`_playAt`'s `_LocalItem` branch in app_shell). Only an entry with
+/// nothing to resolve — a file of the user's own, gone from this device — is
+/// left out: no id, no download, it would just fail at its turn.
+List<TrackRecord> playlistQueueTracks(List<PlaylistEntry> entries) => [
+      for (final e in entries)
+        if (e.track case final t?)
+          t
+        else if (e.isRestorable)
+          _syntheticTrack(e),
+    ];
+
+/// A queue row for an entry that has no local file. It is deliberately NOT
+/// written to the database: `PlaylistEntry.isMissing` is "no track row", so
+/// persisting one would make the entry look present while its file is still
+/// absent — greyed rows would un-grey and the "fetch missing" batch would
+/// find nothing to do. Queue persistence already handles rows with no DB id
+/// (it falls back to the serialized record on restore).
+TrackRecord _syntheticTrack(PlaylistEntry e) => TrackRecord(
+      id:         'playlist-entry:${e.rowId}',
+      // The entry's file NAME before its title: the queue resolves a row
+      // that has no file by the basename of this path, and for a track of an
+      // archive album the title (the album's, on an entry that came from the
+      // account) names nothing inside the archive.
+      filePath:   e.filePath ?? e.relPath ?? e.fileName ?? e.displayTitle,
+      entryPath:  e.entryPath,
+      subsongIdx: e.subsongIdx,
+      title:      e.title,
+      artist:     e.artist,
+      metaAlbum:  e.album,
+      // Since migration 38 the entry carries it, so a queued-but-not-yet
+      // downloaded track reaches the player with its album already known.
+      albumId:    e.albumId,
+      durationS:  e.durationS,
+      formatExt:  e.formatExt,
+      source:     'online',
+      onlineId:   e.songId,
+      isFavorite: false,
+      inLibrary:  false,
+      playCount:  0,
+    );
+
+/// Tout lire / Radio / Surprise sur les pistes d'une playlist — [tracks]
+/// tel que la file les prendrait ([playlistQueueTracks]). Radio = une
+/// station sur ces pistes (globalStartItemsStation), Surprise = UNE piste au
+/// hasard, jouée seule. Partagé avec la playlist Favoris.
+Widget playlistLaunchButtons(BuildContext context, List<TrackRecord> tracks,
+    OnPlayLocalAlbum? onPlay) {
+  final can = onPlay != null && tracks.isNotEmpty;
+  return RadioSurpriseButtons(
+    onPlayAll: can ? () => onPlay(context, List.of(tracks)) : null,
+    onRadio: (tracks.isEmpty || globalStartItemsStation == null)
+        ? null
+        : () => globalStartItemsStation!(context, List<Object>.of(tracks)),
+    onSurprise: can
+        ? () => onPlay(context, [tracks[Random().nextInt(tracks.length)]])
+        : null,
+  );
+}
 
 /// Tracks of one user playlist: play-all header + positioned start on tap,
 /// per-row removal.
@@ -88,54 +159,8 @@ class _LocalPlaylistScreenState extends State<LocalPlaylistScreen> {
     await _removeEntries(go);
   }
 
-  /// What actually gets QUEUED: every entry that can play, including the ones
-  /// whose file is not on this device yet.
-  ///
-  /// Queueing only the downloaded ones (what this screen used to hand over)
-  /// made a 6-entry playlist with 3 files on disk read "1/3", and the three
-  /// others were never fetched — the queue had never heard of them. A
-  /// restorable entry becomes a synthetic row carrying its catalogue id, and
-  /// the queue's own play path re-downloads on a missing file that has one
-  /// (`_playAt`'s `_LocalItem` branch in app_shell). Only an entry with
-  /// nothing to resolve — a file of the user's own, gone from this device — is
-  /// left out: no id, no download, it would just fail at its turn.
-  List<TrackRecord> get _queueTracks => [
-        for (final e in _entries)
-          if (e.track case final t?)
-            t
-          else if (e.isRestorable)
-            _syntheticTrack(e),
-      ];
-
-  /// A queue row for an entry that has no local file. It is deliberately NOT
-  /// written to the database: `PlaylistEntry.isMissing` is "no track row", so
-  /// persisting one would make the entry look present while its file is still
-  /// absent — greyed rows would un-grey and the "fetch missing" batch would
-  /// find nothing to do. Queue persistence already handles rows with no DB id
-  /// (it falls back to the serialized record on restore).
-  TrackRecord _syntheticTrack(PlaylistEntry e) => TrackRecord(
-        id:         'playlist-entry:${e.rowId}',
-        // The entry's file NAME before its title: the queue resolves a row
-        // that has no file by the basename of this path, and for a track of an
-        // archive album the title (the album's, on an entry that came from the
-        // account) names nothing inside the archive.
-        filePath:   e.filePath ?? e.relPath ?? e.fileName ?? e.displayTitle,
-        entryPath:  e.entryPath,
-        subsongIdx: e.subsongIdx,
-        title:      e.title,
-        artist:     e.artist,
-        metaAlbum:  e.album,
-        // Since migration 38 the entry carries it, so a queued-but-not-yet
-        // downloaded track reaches the player with its album already known.
-        albumId:    e.albumId,
-        durationS:  e.durationS,
-        formatExt:  e.formatExt,
-        source:     'online',
-        onlineId:   e.songId,
-        isFavorite: false,
-        inLibrary:  false,
-        playCount:  0,
-      );
+  /// What actually gets QUEUED: see [playlistQueueTracks].
+  List<TrackRecord> get _queueTracks => playlistQueueTracks(_entries);
 
   int get _missingCount => _entries.where((e) => e.isMissing).length;
 
@@ -396,14 +421,10 @@ class _LocalPlaylistScreenState extends State<LocalPlaylistScreen> {
                       // En édition « tout lire » n'a pas sa place: le geste
                       // en cours porte sur une sélection, pas sur la lecture.
                       if (!_editing)
-                        FilledButton.icon(
-                          onPressed: (widget.onPlayLocalAlbum == null ||
-                                  _queueTracks.isEmpty)
-                              ? null
-                              : () => widget.onPlayLocalAlbum!(
-                                  context, _queueTracks),
-                          icon: const Icon(Icons.play_arrow),
-                          label: Text(l10n.commonPlayAll),
+                        playlistLaunchButtons(
+                          context,
+                          _queueTracks,
+                          widget.onPlayLocalAlbum,
                         ),
                       Expanded(
                         child: Column(

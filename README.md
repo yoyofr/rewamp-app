@@ -16,7 +16,7 @@ Several playback engines customization are reusing the work I've done previously
 
 ## Main features
 
-- **1260 file extensions, 50 decoding engines** — Amiga MOD, C64 SID, NSF, SPC,
+- **1260 file extensions, 51 decoding engines** — Amiga MOD, C64 SID, NSF, FamiTracker, SPC,
   GBS, PSF, VGM, SNDH, ZX Spectrum AY, PC-98, X68000, game streams (Wwise,
   FSB…). Real chip emulation, not renderings: a 6502 runs the NSF driver, a
   68000 runs the Amiga replayers.
@@ -310,19 +310,19 @@ apart from the engines and libraries it bundles. Recomputed at every snapshot.
 [ LANGUAGES BREAKDOWN — lines of code ]
 
                     Rewamp      Bundled        Total
-C                   13,233    1,902,621    1,915,854
-C/C++ Header         2,337    1,423,259    1,425,596
-C++                 24,844    1,051,530    1,076,374
-Dart               116,958            0      116,958
+C                   13,254    1,904,154    1,917,408
+C/C++ Header         2,337    1,448,004    1,450,341
+C++                 25,374    1,067,530    1,092,904
+Dart               117,243            0      117,243
 Assembly                 0       36,627       36,627
 Objective-C++          775        3,044        3,819
 Swift                1,940            0        1,940
 GLSL                   837          989        1,826
 Kotlin                 825            0          825
 Objective-C             26            0           26
-Others              10,817      264,608      275,425
+Others              10,888      264,608      275,496
 
-TOTAL              172,592    4,682,678    4,855,270
+TOTAL              173,499    4,724,956    4,898,455
 ```
 <!-- CODE STATS END -->
 

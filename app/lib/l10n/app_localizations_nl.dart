@@ -785,8 +785,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get engineDescKss => 'MSX-chiptunes (KSS/MGS/BGM/MPK/MBM/OPX)';
 
   @override
-  String get engineDescFurnace =>
-      'Multi-chip chiptunes .fur / FamiTracker .ftm';
+  String get engineDescFurnace => 'Multi-chip chiptunes .fur / DefleMask .dmf';
+
+  @override
+  String get engineDescDnft =>
+      'FamiTracker .ftm / .0cc / .dnm — de engine van de tracker zelf';
 
   @override
   String get engineDescZxtune =>
@@ -3095,6 +3098,17 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uitfaden aan het eind van een nummer als het bestand er geen opgeeft (een .m3u of NSFe kan een eigen instellen). Het telt mee in de lengte. Uit = harde stop.';
 
   @override
+  String get settingsGmeFadeHelp =>
+      'Uitfaden aan het einde van een nummer, als het bestand er geen opgeeft (een NSFe, een .m3u of een SPC-tag kan een eigen instellen). Het komt na de lengte van het nummer; een bestand zonder lengte speelt 2:30. Uit = hard stoppen. Geldt vanaf het volgende geladen nummer.';
+
+  @override
+  String get settingsNezFadeHelp =>
+      'Uitfaden aan het einde van een nummer. HES- en SGC-bestanden hebben geen lengte: een nummer duurt zo lang als de catalogus aangeeft, anders Afspelen → Standaardduur, uitfaden inbegrepen. Uit = hard stoppen. Geldt vanaf het volgende geladen nummer.';
+
+  @override
+  String get settingsEngineNezSubtitle => 'HES, SGC — uitfaden aan het einde';
+
+  @override
   String get settingsLowpassFilter => 'Laagdoorlaatfilter';
 
   @override
@@ -5384,6 +5398,18 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen recent beluisterde nummers om mee te beginnen';
 
   @override
+  String get releaseNotesV15Famitracker =>
+      'FamiTracker-modules (.ftm, .0cc, .dnm) spelen nu met de engine van Dn-FamiTracker zelf — het geluid dat de componist hoorde — met hun nummers, stemmen, patronen en native snelheid. Furnace blijft beschikbaar via ‘Afspelen met…’.';
+
+  @override
+  String get releaseNotesV15Radio =>
+      'Afspeellijsten: knoppen Radio en Verrassing op elke lijst, en op het overzicht om uit alle lijsten tegelijk te spelen.';
+
+  @override
+  String get releaseNotesV15Fades =>
+      'Instellingen → Engines: kies hoe lang NSF-muziek via Game Music Emu uitfadet, en HES/SGC-muziek via NEZplug fadet nu uit in plaats van abrupt te stoppen.';
+
+  @override
   String get releaseNotesV15Notes =>
       'Visualisaties: een noot die op dezelfde toonhoogte opnieuw wordt aangeslagen, verschijnt nu als een nieuwe noot in de notatie, piano- en patroonweergave (NES en zijn uitbreidingschips).';
 
@@ -5397,7 +5423,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get releaseNotesV15Fixes =>
-      'Opgelost: het SID-filter dat na terugspoelen terugkwam, letters met accenten in AdLib-titels en -auteurs, en de ontbrekende artiest in de speler bij chipmuziekbestanden die er een noemen.';
+      'Opgelost: favorieten die zichzelf na een synchronisatie ongedaan maakten, de Square 2-oscilloscoop van GBA-muziek (GSF) die ook het Wave-kanaal liet zien, het SID-filter dat na terugspoelen terugkwam, letters met accenten in AdLib-titels en -auteurs, en de ontbrekende artiest in de speler bij chipmuziekbestanden die er een noemen.';
+
+  @override
+  String get releaseNotesV15EngineFixes =>
+      'Ook opgelost: GBA-oscilloscopen lopen gelijk met het geluid, NES-samples (DPCM) worden niet meer afgekapt in de oscilloscoop van VGM-bestanden, en Furnace-nummers spelen niet meer te traag of met verkeerde toonhoogteglijders als de Furnace-tracker op dezelfde computer staat.';
 
   @override
   String get releaseNotesV15Platforms =>

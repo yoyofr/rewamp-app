@@ -35,8 +35,18 @@ const kXmpExts = <String>{
   'muse',   // MUSE container
 };
 
-/// Furnace (DivEngine) native + the FamiTracker family it imports.
-const kFurnaceExts = <String>{ 'fur', 'ftm', '0cc', 'dnm', 'eft' };
+/// Furnace (DivEngine): its own .fur and E-FamiTracker .eft, which
+/// Dn-FamiTracker does not read. It also plays DefleMask .dmf, recognised by
+/// its magic under zlib: the extension is X-Tracker's too and stays in
+/// kTrackerExts (a const set cannot hold it twice). FamiTracker .ftm, .0cc and
+/// .dnm belong to kDnftExts: Furnace still imports them, but only as a
+/// "Play with…" choice.
+const kFurnaceExts = <String>{ 'fur', 'eft' };
+
+/// FamiTracker (.ftm), 0CC-FamiTracker (.0cc) and Dn-FamiTracker (.dnm),
+/// played by Dn-FamiTracker's own engine — the default for these files;
+/// Furnace (above) imports them too and stays a "Play with…" choice.
+const kDnftExts = <String>{ 'ftm', '0cc', 'dnm' };
 
 /// libzxtune ZX Spectrum / AY chiptunes (+ .chp via libchpconv).
 const kZxtuneExts = <String>{
@@ -278,13 +288,15 @@ const kPlainAudioExts = <String>{
 
 /// Palier 0 — formats dont rewamp rend les PATTERNS nativement, c'est-à-dire
 /// exactement les moteurs qui exposent un curseur de pattern (`pattern_cursor`
-/// dans `rewamp_plugin.h`): libopenmpt, libxmp, Furnace, SunVox, TIATracker.
+/// dans `rewamp_plugin.h`): libopenmpt, libxmp, Furnace, Dn-FamiTracker, SunVox,
+/// TIATracker.
 /// Ce sont eux qu'un choix entre plusieurs fichiers doit préférer: ils donnent
 /// la vue patterns ET les voix, donc la version la plus riche du même morceau.
 final kPatternExts = <String>{
   ...kTrackerExts,
   ...kXmpExts,
   ...kFurnaceExts,
+  ...kDnftExts,
   ...kSunvoxExts,
   ...kTiaTrackerExts,
 };
@@ -335,6 +347,7 @@ final kAllDecoderExts = <String>{
   ...kLibpt3Exts,
   ...kOrganyaExts,
   ...kMinibaeExts,
+  ...kDnftExts,
   ...kPxtoneExts,
   ...kPmdExts,
   ...kMdxExts,

@@ -91,9 +91,17 @@ bool FurnacePlayer::init(int rate) {
   engine->setAudio(DIV_AUDIO_DUMMY);
 
   // Provide a minimal config: sample rate and buffer size.
-  // prePreInit() reads/writes a config file; calling it here lets the engine
-  // set up its internal config path without requiring an existing file.
-  engine->prePreInit();
+  // rewamp: NOT prePreInit(), which loads the user's own furnace.cfg when a
+  // Furnace is installed on the machine (Windows, Linux outside flatpak).
+  // initAudioBackend() reads the output rate from the config, so its
+  // `audioRate` (often 48000) overrode ours: the song rendered at that rate
+  // into our 44.1 kHz stream and played slow. And its `noDMFCompat` turned
+  // off the DefleMask compatibility flags (pitch slides). An empty config
+  // gives the stock defaults; the rate is also set there explicitly.
+  engine->useEmptyConf();
+  engine->setConf("audioRate", rate);
+  engine->setConf("audioBufSize", 1024);
+  engine->setConf("audioChans", 2);
 
   // Propagate the desired sample rate before init() reads the config.
   engine->getAudioDescWant().rate    = static_cast<double>(rate);

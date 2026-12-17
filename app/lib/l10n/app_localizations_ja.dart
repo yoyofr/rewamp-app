@@ -765,7 +765,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get engineDescKss => 'MSX チップチューン（KSS/MGS/BGM/MPK/MBM/OPX）';
 
   @override
-  String get engineDescFurnace => 'マルチチップのチップチューン .fur / FamiTracker .ftm';
+  String get engineDescFurnace => 'マルチチップのチップチューン .fur / DefleMask .dmf';
+
+  @override
+  String get engineDescDnft => 'FamiTracker .ftm / .0cc / .dnm — トラッカー自身のエンジン';
 
   @override
   String get engineDescZxtune =>
@@ -2977,6 +2980,17 @@ class AppLocalizationsJa extends AppLocalizations {
       'ファイルが指定しない場合の曲末尾のフェードアウト（.m3u や NSFe は独自に指定可能）。曲の長さに含まれます。オフ = 即停止。';
 
   @override
+  String get settingsGmeFadeHelp =>
+      'ファイルに指定がないときの曲の終わりのフェードアウト（NSFe、.m3u、SPC のタグは独自に指定できます）。曲の長さの後に続きます。長さのないファイルは 2:30 再生します。オフ = 即停止。次に読み込む曲から適用されます。';
+
+  @override
+  String get settingsNezFadeHelp =>
+      '曲の終わりのフェードアウト。HES と SGC のファイルには長さがありません。曲の長さはカタログの値、なければ 再生 → デフォルトの長さ で、フェードを含みます。オフ = 即停止。次に読み込む曲から適用されます。';
+
+  @override
+  String get settingsEngineNezSubtitle => 'HES、SGC — 終わりのフェード';
+
+  @override
   String get settingsLowpassFilter => 'ローパスフィルタ';
 
   @override
@@ -5168,6 +5182,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sleepTimerNothingToPlay => '最近再生した曲がありません';
 
   @override
+  String get releaseNotesV15Famitracker =>
+      'FamiTracker モジュール（.ftm、.0cc、.dnm）を Dn-FamiTracker 自身のエンジンで再生するようになりました。作曲者が聴いていたとおりの音で、トラック、ボイス、パターン、ネイティブの速度調整に対応。Furnace は「再生エンジンを選ぶ…」から引き続き使えます。';
+
+  @override
+  String get releaseNotesV15Radio =>
+      'プレイリスト：各プレイリストに「ラジオ」と「サプライズ」ボタンを追加。プレイリスト画面からはすべてのプレイリストをまとめて再生できます。';
+
+  @override
+  String get releaseNotesV15Fades =>
+      '設定 → エンジン：Game Music Emu で再生する NSF のフェードアウト時間を選べるようになり、NEZplug で再生する HES/SGC は途切れずにフェードアウトするようになりました。';
+
+  @override
   String get releaseNotesV15Notes =>
       'ビジュアライザー：同じ高さで弾き直された音が、譜面・ピアノ・パターン表示で新しい音符として表示されるようになりました（NES と拡張音源）。';
 
@@ -5180,7 +5206,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get releaseNotesV15Fixes =>
-      '修正：巻き戻し後に SID フィルターが元に戻る問題、AdLib のタイトルと作者のアクセント付き文字、名前を持つチップチューンファイルでプレーヤーにアーティストが表示されない問題。';
+      '修正：同期後にお気に入りが元に戻ってしまう問題、GBA 音楽（GSF）の Square 2 オシロスコープに Wave チャンネルも表示される問題、巻き戻し後に SID フィルターが元に戻る問題、AdLib のタイトルと作者のアクセント付き文字、名前を持つチップチューンファイルでプレーヤーにアーティストが表示されない問題。';
+
+  @override
+  String get releaseNotesV15EngineFixes =>
+      'その他の修正：GBA のオシロスコープが音と同期するようになり、VGM ファイルのオシロスコープで NES のサンプル（DPCM）が切れなくなり、同じパソコンに Furnace トラッカーが入っていると Furnace の曲が遅くなったりピッチスライドがずれたりする問題を修正しました。';
 
   @override
   String get releaseNotesV15Platforms =>

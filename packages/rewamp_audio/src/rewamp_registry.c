@@ -83,6 +83,9 @@ const RewampPluginVTable* rewamp_highlyexp_plugin(void);
 #ifdef REWAMP_WITH_VGMSTREAM
 const RewampPluginVTable* rewamp_vgmstream_plugin(void);
 #endif
+#ifdef REWAMP_WITH_DNFT
+const RewampPluginVTable* rewamp_dnft_plugin(void);
+#endif
 #ifdef REWAMP_WITH_FURNACE
 const RewampPluginVTable* rewamp_furnace_plugin(void);
 #endif
@@ -238,6 +241,12 @@ void rewamp_register_builtin_plugins(void) {
 #endif
 #ifdef REWAMP_WITH_HIGHLYEXP
     rewamp_register_plugin(rewamp_highlyexp_plugin());
+#endif
+#ifdef REWAMP_WITH_DNFT
+    // FamiTracker / 0CC / Dn-FamiTracker by the tracker's own engine: header
+    // → 96, extension → 71, one above Furnace, which imports the same files
+    // and stays available through "Play with…".
+    rewamp_register_plugin(rewamp_dnft_plugin());
 #endif
 #ifdef REWAMP_WITH_FURNACE
     // .fur header → score 95; extension-only → 70. Registered before GME so it

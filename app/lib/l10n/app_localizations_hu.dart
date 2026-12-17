@@ -784,7 +784,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get engineDescFurnace =>
-      'Több chipes chiptune-ok .fur / FamiTracker .ftm';
+      'Több chipes chiptune-ok .fur / DefleMask .dmf';
+
+  @override
+  String get engineDescDnft =>
+      'FamiTracker .ftm / .0cc / .dnm — maga a tracker motorja';
 
   @override
   String get engineDescZxtune =>
@@ -3094,6 +3098,17 @@ class AppLocalizationsHu extends AppLocalizations {
       'Elhalkítás a szám végén, ha a fájl nem ad meg sajátot (egy .m3u vagy NSFe megadhatja). Beleszámít a szám hosszába. Ki = éles vágás.';
 
   @override
+  String get settingsGmeFadeHelp =>
+      'Elhalkítás a szám végén, ha a fájl nem ad meg ilyet (egy NSFe, egy .m3u vagy egy SPC-címke megadhatja a sajátját). A szám hossza után következik; a hossz nélküli fájl 2:30-ig szól. Ki = éles leállás. A következő betöltött számtól érvényes.';
+
+  @override
+  String get settingsNezFadeHelp =>
+      'Elhalkítás a szám végén. A HES és SGC fájloknak nincs hosszuk: egy szám a katalógus szerinti ideig szól, különben Lejátszás → Alapértelmezett hossz, az elhalkítással együtt. Ki = éles leállás. A következő betöltött számtól érvényes.';
+
+  @override
+  String get settingsEngineNezSubtitle => 'HES, SGC — elhalkítás a végén';
+
+  @override
   String get settingsLowpassFilter => 'Aluláteresztő szűrő';
 
   @override
@@ -5375,6 +5390,18 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nincs legutóbbi hallgatás, amivel kezdeni lehetne';
 
   @override
+  String get releaseNotesV15Famitracker =>
+      'A FamiTracker-modulok (.ftm, .0cc, .dnm) mostantól magának a Dn-FamiTrackernek a motorjával szólnak — ahogy a zeneszerző hallotta őket — számaikkal, hangjaikkal, patternjeikkel és natív sebességgel. A Furnace továbbra is elérhető a „Lejátszás ezzel…” alatt.';
+
+  @override
+  String get releaseNotesV15Radio =>
+      'Lejátszási listák: Rádió és Meglepetés gomb minden listán, és a listák képernyőjén, hogy mindegyikből egyszerre szóljon.';
+
+  @override
+  String get releaseNotesV15Fades =>
+      'Beállítások → Motorok: a Game Music Emu által játszott NSF-zene elhalkulásának hossza beállítható, a NEZplug által játszott HES/SGC-zene pedig mostantól elhalkul, nem hirtelen áll le.';
+
+  @override
   String get releaseNotesV15Notes =>
       'Vizualizációk: az azonos hangmagasságon újra megütött hang mostantól új hangként jelenik meg a kottában, a zongorán és a pattern nézetben (NES és bővítőchipjei).';
 
@@ -5388,7 +5415,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get releaseNotesV15Fixes =>
-      'Javítva: a visszatekerés után visszakapcsoló SID-szűrő, az ékezetes betűk az AdLib címekben és szerzőkben, valamint a lejátszóból hiányzó előadó azoknál a chiptune-fájloknál, amelyek megnevezik.';
+      'Javítva: a kedvencek, amelyek szinkronizálás után maguktól visszaálltak, a GBA-zene (GSF) Square 2 oszcilloszkópja, amely a Wave csatornát is mutatta, a visszatekerés után visszakapcsoló SID-szűrő, az ékezetes betűk az AdLib címekben és szerzőkben, valamint a lejátszóból hiányzó előadó azoknál a chiptune-fájloknál, amelyek megnevezik.';
+
+  @override
+  String get releaseNotesV15EngineFixes =>
+      'Javítva továbbá: a GBA oszcilloszkópjai együtt mozognak a hanggal, a NES-minták (DPCM) nem vágódnak le a VGM-fájlok oszcilloszkópjában, és a Furnace-számok nem szólnak túl lassan vagy hibás hangmagasság-csúszásokkal, ha ugyanazon a gépen telepítve van a Furnace tracker.';
 
   @override
   String get releaseNotesV15Platforms =>

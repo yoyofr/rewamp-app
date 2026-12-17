@@ -1912,6 +1912,11 @@ extern int         rewamp_adplug_probe_get_duration_ms(int idx);
 extern int         rewamp_ronklaren_probe_subsong_count(const char* path);
 extern int         rewamp_ronklaren_probe_get_duration_ms(int idx);
 #endif
+#ifdef REWAMP_WITH_DNFT
+extern int         rewamp_dnft_probe_subsong_info(const char* path);
+extern const char* rewamp_dnft_probe_get_title(int idx);
+extern int         rewamp_dnft_probe_get_duration_ms(int idx);
+#endif
 #ifdef REWAMP_WITH_FURNACE
 extern int         rewamp_furnace_probe_subsong_info(const char* path);
 extern const char* rewamp_furnace_probe_get_title(int idx);
@@ -2162,6 +2167,20 @@ static int rewamp_probe_subsong_count_locked(const char* path) {
         if (n > 1) {
             s_probe_title_fn    = rewamp_zxtune_probe_get_title;
             s_probe_duration_fn = NULL;   /* zxtune exposes no per-module length */
+            return n;
+        }
+    }
+#endif
+#ifdef REWAMP_WITH_DNFT
+    // AVANT Furnace: c'est Dn-FamiTracker qui joue .ftm/.0cc/.dnm par défaut,
+    // et ses pistes sont les mêmes, dans le même ordre, que les sous-chansons
+    // que Furnace en importe. Gardée par extension dans la sonde; un module
+    // que Dn-FamiTracker refuse retombe sur la branche Furnace.
+    {
+        const int n = rewamp_dnft_probe_subsong_info(path);
+        if (n > 1) {
+            s_probe_title_fn    = rewamp_dnft_probe_get_title;
+            s_probe_duration_fn = rewamp_dnft_probe_get_duration_ms;
             return n;
         }
     }

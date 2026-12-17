@@ -762,7 +762,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get engineDescKss => 'MSX 芯片音乐（KSS/MGS/BGM/MPK/MBM/OPX）';
 
   @override
-  String get engineDescFurnace => '多芯片芯片音乐 .fur / FamiTracker .ftm';
+  String get engineDescFurnace => '多芯片芯片音乐 .fur / DefleMask .dmf';
+
+  @override
+  String get engineDescDnft => 'FamiTracker .ftm / .0cc / .dnm — 跟踪器自身的引擎';
 
   @override
   String get engineDescZxtune =>
@@ -2960,6 +2963,17 @@ class AppLocalizationsZh extends AppLocalizations {
       '文件未指定时在曲目结尾淡出（.m3u 或 NSFe 可自行指定）。计入曲目时长。关闭 = 直接停止。';
 
   @override
+  String get settingsGmeFadeHelp =>
+      '文件未指定时，曲目结尾的淡出（NSFe、.m3u 或 SPC 标签可以指定自己的淡出）。淡出位于曲目时长之后；没有时长的文件播放 2:30。关闭 = 直接停止。从下一首载入的曲目起生效。';
+
+  @override
+  String get settingsNezFadeHelp =>
+      '曲目结尾的淡出。HES 和 SGC 文件没有时长：曲目时长取目录中的时长，否则取 播放 → 默认时长，含淡出。关闭 = 直接停止。从下一首载入的曲目起生效。';
+
+  @override
+  String get settingsEngineNezSubtitle => 'HES、SGC — 结尾淡出';
+
+  @override
   String get settingsLowpassFilter => '低通滤波器';
 
   @override
@@ -5131,6 +5145,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sleepTimerNothingToPlay => '没有可开始播放的最近收听记录';
 
   @override
+  String get releaseNotesV15Famitracker =>
+      'FamiTracker 模块（.ftm、.0cc、.dnm）现在由 Dn-FamiTracker 自身的引擎播放——作曲者听到的声音——支持曲目、声部、样式和原生速度调节。Furnace 仍可通过“使用…播放”选择。';
+
+  @override
+  String get releaseNotesV15Radio =>
+      '播放列表：每个播放列表都有“电台”和“惊喜”按钮，播放列表页面上则可从所有列表中一起播放。';
+
+  @override
+  String get releaseNotesV15Fades =>
+      '设置 → 引擎：可设置 Game Music Emu 播放 NSF 音乐的淡出时长；NEZplug 播放的 HES/SGC 音乐现在会淡出，而不是戛然而止。';
+
+  @override
   String get releaseNotesV15Notes =>
       '可视化：在同一音高上再次弹奏的音符，现在会在乐谱、钢琴和模式视图中显示为新音符（NES 及其扩展芯片）。';
 
@@ -5143,7 +5169,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get releaseNotesV15Fixes =>
-      '已修复：倒回开头后 SID 滤波器又被开启、AdLib 标题和作者中的带重音字母，以及注明了艺术家的芯片音乐文件在播放器中不显示艺术家的问题。';
+      '已修复：同步后收藏自行撤销的问题、GBA 音乐（GSF）的 Square 2 示波器同时显示 Wave 声道的问题、倒回开头后 SID 滤波器又被开启、AdLib 标题和作者中的带重音字母，以及注明了艺术家的芯片音乐文件在播放器中不显示艺术家的问题。';
+
+  @override
+  String get releaseNotesV15EngineFixes =>
+      '另外修复：GBA 示波器与声音同步；VGM 文件示波器中的 NES 采样（DPCM）不再被截断；当同一台电脑装有 Furnace 跟踪器时，Furnace 歌曲不再播放过慢或滑音错误。';
 
   @override
   String get releaseNotesV15Platforms =>

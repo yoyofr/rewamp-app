@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'tv_focus.dart';
 import 'package:flutter/material.dart';
 import 'package:rewamp_audio/rewamp_audio.dart' show RewampAudio;
@@ -15,6 +17,8 @@ import 'browse_screen.dart' show PlaylistTracksScreen;
 import 'local_playlist_screen.dart';
 import 'scrolling_text.dart';
 import 'cancel_field.dart';
+import 'list_station.dart' show globalStartItemsStation;
+import 'radio_surprise_buttons.dart';
 
 typedef OnFileReady = void Function(
   String path,
@@ -484,6 +488,75 @@ class _LibraryPlaylistsScreenState extends State<LibraryPlaylistsScreen> {
     ));
   }
 
+  /// Les pistes de TOUTES les playlists, pour Radio / Surprise de cet écran:
+  /// celles de l'utilisateur (tous dossiers), la playlist Favoris et les
+  /// playlists du serveur mises en bibliothèque. Lu au GESTE, pas à
+  /// l'affichage — une playlist du serveur coûte une requête. Une même piste
+  /// présente dans plusieurs playlists ne compte qu'une fois (id de catalogue
+  /// + sous-chanson, sinon chemin + sous-chanson).
+  Future<List<Object>> _allPlaylistItems() async {
+    final out = <Object>[];
+    final seen = <String>{};
+    bool fresh(String? id, String? path, int sub) =>
+        seen.add((id != null && id.isNotEmpty) ? 'id:$id#$sub' : 'p:$path#$sub');
+    final db = LocalDb.instance;
+    for (final pl in await db.getPlaylistsFiltered(scoped: false)) {
+      for (final t in playlistQueueTracks(await db.getPlaylistEntryRefs(pl.id))) {
+        if (fresh(t.onlineId, t.filePath, t.subsongIdx)) out.add(t);
+      }
+    }
+    for (final t in await db.getFavorites()) {
+      if (fresh(t.onlineId, t.filePath, t.subsongIdx)) out.add(t);
+    }
+    final saved = await db.getLibraryItems(type: 'playlist');
+    final lists = await Future.wait([
+      for (final it in saved)
+        RewampDb.playlistTracks(it.refId)
+            .catchError((_) => const <SearchResult>[]),
+    ]);
+    for (final l in lists) {
+      for (final r in l) {
+        if (fresh(r.songId, null, r.subsongIdx)) out.add(r);
+      }
+    }
+    return out;
+  }
+
+  bool _allBusy = false;
+
+  Future<void> _allRadio() async {
+    if (_allBusy) return;
+    setState(() => _allBusy = true);
+    try {
+      final items = await _allPlaylistItems();
+      if (!mounted || items.isEmpty) return;
+      await globalStartItemsStation?.call(context, items);
+    } finally {
+      if (mounted) setState(() => _allBusy = false);
+    }
+  }
+
+  Future<void> _allSurprise() async {
+    if (_allBusy) return;
+    setState(() => _allBusy = true);
+    try {
+      final items = await _allPlaylistItems();
+      if (!mounted || items.isEmpty) return;
+      final one = items[Random().nextInt(items.length)];
+      if (one is TrackRecord) {
+        await widget.onPlayLocalAlbum?.call(context, [one]);
+      } else if (one is SearchResult) {
+        if (widget.onPlayAlbum != null) {
+          await widget.onPlayAlbum!(context, [one]);
+        } else {
+          await widget.onPlayOnline?.call(context, one);
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _allBusy = false);
+    }
+  }
+
   void _openFavorites(BuildContext ctx) {
     Navigator.push<void>(ctx, MaterialPageRoute(
       builder: (_) => _FavoritesPlaylistScreen(
@@ -566,6 +639,28 @@ class _LibraryPlaylistsScreenState extends State<LibraryPlaylistsScreen> {
                     )),
                   ),
                 ),
+                // Radio / Surprise sur TOUTES les playlists (pas seulement ce
+                // dossier): à la racine seulement, là où la portée se lit.
+                if (_root && !_searching)
+                  Padding(
+                    padding:
+                        const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
+                    child: Row(children: [
+                      const Spacer(),
+                      if (_allBusy)
+                        const Padding(
+                          padding: EdgeInsetsDirectional.only(end: 12),
+                          child: SizedBox(
+                              width: 18, height: 18,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2)),
+                        ),
+                      RadioSurpriseButtons(
+                        onRadio: _allBusy ? null : _allRadio,
+                        onSurprise: _allBusy ? null : _allSurprise,
+                      ),
+                    ]),
+                  ),
                 // While dragging inside a folder, a banner to drop the playlist
                 // up into the parent folder (or root).
                 if (_dragging && !_root)
@@ -930,16 +1025,10 @@ class _FavoritesPlaylistScreenState extends State<_FavoritesPlaylistScreen> {
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 4),
                     child: Row(children: [
-                      FilledButton.icon(
-                        // La playlist ENTIÈRE, filtre ou pas: le bouton dit
-                        // « tout lire ».
-                        onPressed: widget.onPlayLocalAlbum == null
-                            ? null
-                            : () => widget.onPlayLocalAlbum!(
-                                context, List.of(_tracks)),
-                        icon: const Icon(Icons.play_arrow),
-                        label: Text(l10n.commonPlayAll),
-                      ),
+                      // La playlist ENTIÈRE, filtre ou pas: les boutons
+                      // lancent « tout », pas ce que le filtre montre.
+                      playlistLaunchButtons(
+                          context, _tracks, widget.onPlayLocalAlbum),
                       const Spacer(),
                       Text(
                         l10n.playlistTrackCount(_tracks.length),

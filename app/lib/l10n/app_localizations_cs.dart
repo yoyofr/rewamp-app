@@ -797,7 +797,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get engineDescKss => 'MSX chiptune (KSS/MGS/BGM/MPK/MBM/OPX)';
 
   @override
-  String get engineDescFurnace => 'Vícečipové chiptune .fur / FamiTracker .ftm';
+  String get engineDescFurnace => 'Vícečipové chiptune .fur / DefleMask .dmf';
+
+  @override
+  String get engineDescDnft =>
+      'FamiTracker .ftm / .0cc / .dnm — vlastní engine trackeru';
 
   @override
   String get engineDescZxtune =>
@@ -3161,6 +3165,17 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zeslabení na konci skladby, pokud jej soubor neurčuje (.m3u nebo NSFe může určit vlastní). Započítává se do délky skladby. Vypnuto = ostrý konec.';
 
   @override
+  String get settingsGmeFadeHelp =>
+      'Zeslabení na konci skladby, když ho soubor neuvádí (NSFe, .m3u nebo značka SPC mohou určit vlastní). Přichází po délce skladby; soubor bez délky hraje 2:30. Vypnuto = ostré ukončení. Platí od další načtené skladby.';
+
+  @override
+  String get settingsNezFadeHelp =>
+      'Zeslabení na konci skladby. Soubory HES a SGC nemají délku: skladba trvá podle katalogu, jinak Přehrávání → Výchozí délka, včetně zeslabení. Vypnuto = ostré ukončení. Platí od další načtené skladby.';
+
+  @override
+  String get settingsEngineNezSubtitle => 'HES, SGC — zeslabení na konci';
+
+  @override
   String get settingsLowpassFilter => 'Dolní propust';
 
   @override
@@ -5483,6 +5498,18 @@ class AppLocalizationsCs extends AppLocalizations {
       'Žádné nedávno přehrávané skladby k zahájení';
 
   @override
+  String get releaseNotesV15Famitracker =>
+      'Moduly FamiTrackeru (.ftm, .0cc, .dnm) se nyní přehrávají vlastním enginem Dn-FamiTrackeru — tak, jak je slyšel skladatel — se skladbami, hlasy, patterny a nativní rychlostí. Furnace zůstává dostupný přes „Přehrát pomocí…“.';
+
+  @override
+  String get releaseNotesV15Radio =>
+      'Playlisty: tlačítka Rádio a Překvapení u každého playlistu a na obrazovce playlistů pro přehrávání ze všech najednou.';
+
+  @override
+  String get releaseNotesV15Fades =>
+      'Nastavení → Enginy: volitelná délka doznění hudby NSF v Game Music Emu a hudba HES/SGC v NEZplug nyní na konci doznívá místo náhlého utnutí.';
+
+  @override
   String get releaseNotesV15Notes =>
       'Vizualizace: nota znovu udeřená ve stejné výšce se nyní zobrazí jako nová nota v notaci, na klavíru i v zobrazení patternů (NES a jeho rozšiřující čipy).';
 
@@ -5496,7 +5523,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get releaseNotesV15Fixes =>
-      'Opraveno: filtr SID, který se vracel po přetočení na začátek, písmena s diakritikou v názvech a autorech AdLib a chybějící interpret v přehrávači u souborů chiptune, které ho uvádějí.';
+      'Opraveno: oblíbené položky, které se po synchronizaci samy vracely, osciloskop Square 2 u hudby GBA (GSF), který ukazoval i kanál Wave, filtr SID, který se vracel po přetočení na začátek, písmena s diakritikou v názvech a autorech AdLib a chybějící interpret v přehrávači u souborů chiptune, které ho uvádějí.';
+
+  @override
+  String get releaseNotesV15EngineFixes =>
+      'Opraveno také: osciloskopy GBA jdou v souladu se zvukem, samply NES (DPCM) se už v osciloskopu souborů VGM neořezávají a skladby Furnace už nehrají příliš pomalu ani se špatnými klouzáními výšky, když je na stejném počítači nainstalovaný tracker Furnace.';
 
   @override
   String get releaseNotesV15Platforms =>

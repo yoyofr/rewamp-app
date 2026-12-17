@@ -1329,6 +1329,37 @@ Pod::Spec.new do |s|
     SH
   end
 
+  # --- Dn-FamiTracker: FamiTracker .ftm, 0CC .0cc, Dn .dnm --------------------
+  # Enabled by default; opt out with REWAMP_WITH_DNFT=0. The tracker's own
+  # playback engine, headless (third_party/dnft, GPL-3.0-or-later). One TU per
+  # source; every C++ wrapper forces mfc_shim.h first (the MFC stand-in, which
+  # also pulls rewamp_dnft_rename.h), every C wrapper the rename header alone:
+  # nsfplay's devices, Blip_Buffer and emu2413/emu2149 also exist in
+  # libnsfplay / libgme / libkss / libvgm / nez. NDEBUG as in the tracker's
+  # release build (its Blip_Buffer asserts otherwise). Include dirs (generic
+  # names: Settings.h, Mixer.h, Types.h…) and -std=gnu++20 are scoped per-file
+  # to Classes/dnft_cores/ in the app Podfiles; the plugin TU lives there too.
+  if ENV['REWAMP_WITH_DNFT'] != '0'
+    preprocessor << 'REWAMP_WITH_DNFT=1'   # registry, pod-wide
+
+    prepare_parts << <<-'SH'
+      CLASSES="$(pwd)/Classes"
+      WRAP="$CLASSES/dnft_cores"
+      SRC="$(pwd)/../third_party/dnft/Source"
+      REL="../../../third_party/dnft/Source"
+      rm -rf "$WRAP"; mkdir -p "$WRAP"
+      (cd "$SRC" && find . \( -name '*.cpp' -o -name '*.c' \) | sed 's|^\./||' | sort) | while read -r f; do
+        n="$(echo "$f" | sed 's|/|_|g')"
+        case "$f" in
+          *.c) printf '#define NDEBUG 1\n#include "%s/rewamp_dnft_rename.h"\n#include "%s/%s"\n' "$REL" "$REL" "$f" > "$WRAP/$n" ;;
+          *)   printf '#define NDEBUG 1\n#include "%s/mfc_shim.h"\n#include "%s/%s"\n' "$REL" "$REL" "$f" > "$WRAP/$n" ;;
+        esac
+      done
+      printf '#define NDEBUG 1\n#include "%s/mfc_shim.h"\n#include "../../../src/rewamp_plugin_dnft.cpp"\n' "$REL" \
+        > "$WRAP/zz_rewamp_dnft_plugin.cpp"
+    SH
+  end
+
   # --- ProWizard: packed Amiga modules -> Protracker MOD -----------------------
   # Enabled by default; opt out with REWAMP_WITH_PROWIZARD=0. NOT a decoder
   # plugin: a converter rewamp_load_file() calls as a LAST RESORT when no

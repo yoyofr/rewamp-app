@@ -779,7 +779,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get engineDescKss => 'MSX चिपट्यून (KSS/MGS/BGM/MPK/MBM/OPX)';
 
   @override
-  String get engineDescFurnace => 'मल्टी-चिप चिपट्यून .fur / FamiTracker .ftm';
+  String get engineDescFurnace => 'मल्टी-चिप चिपट्यून .fur / DefleMask .dmf';
+
+  @override
+  String get engineDescDnft =>
+      'FamiTracker .ftm / .0cc / .dnm — ट्रैकर का अपना इंजन';
 
   @override
   String get engineDescZxtune =>
@@ -3071,6 +3075,17 @@ class AppLocalizationsHi extends AppLocalizations {
       'फ़ाइल में न दिया हो तो ट्रैक के अंत में फ़ेड-आउट (.m3u या NSFe अपना तय कर सकता है)। यह ट्रैक की अवधि में गिना जाता है। बंद = सीधा रुकना।';
 
   @override
+  String get settingsGmeFadeHelp =>
+      'ट्रैक के अंत में फ़ेड-आउट, जब फ़ाइल कोई नहीं देती (NSFe, .m3u या SPC टैग अपना तय कर सकते हैं)। यह ट्रैक की अवधि के बाद आता है; बिना अवधि वाली फ़ाइल 2:30 बजती है। बंद = तुरंत रुकना। अगले लोड होने वाले ट्रैक से लागू।';
+
+  @override
+  String get settingsNezFadeHelp =>
+      'ट्रैक के अंत में फ़ेड-आउट। HES और SGC फ़ाइलों की कोई अवधि नहीं होती: ट्रैक कैटलॉग की अवधि तक चलता है, वरना प्लेबैक → डिफ़ॉल्ट अवधि तक, फ़ेड सहित। बंद = तुरंत रुकना। अगले लोड होने वाले ट्रैक से लागू।';
+
+  @override
+  String get settingsEngineNezSubtitle => 'HES, SGC — अंत में फ़ेड';
+
+  @override
   String get settingsLowpassFilter => 'लो-पास फ़िल्टर';
 
   @override
@@ -5347,6 +5362,18 @@ class AppLocalizationsHi extends AppLocalizations {
       'शुरू करने के लिए कोई हाल की सुनवाई नहीं';
 
   @override
+  String get releaseNotesV15Famitracker =>
+      'FamiTracker मॉड्यूल (.ftm, .0cc, .dnm) अब Dn-FamiTracker के अपने इंजन से बजते हैं — वही ध्वनि जो संगीतकार ने सुनी — ट्रैक, आवाज़ों, पैटर्न और मूल गति नियंत्रण के साथ। Furnace अब भी “इससे चलाएँ…” में उपलब्ध है।';
+
+  @override
+  String get releaseNotesV15Radio =>
+      'प्लेलिस्ट: हर प्लेलिस्ट पर रेडियो और सरप्राइज़ बटन, और प्लेलिस्ट स्क्रीन पर सभी प्लेलिस्ट से एक साथ बजाने के लिए।';
+
+  @override
+  String get releaseNotesV15Fades =>
+      'सेटिंग्स → इंजन: Game Music Emu से बजने वाले NSF संगीत के फ़ेड-आउट की अवधि चुनें, और NEZplug से बजने वाला HES/SGC संगीत अब अचानक रुकने के बजाय धीरे-धीरे फ़ेड होता है।';
+
+  @override
   String get releaseNotesV15Notes =>
       'विज़ुअलाइज़र: उसी पिच पर दोबारा बजाया गया स्वर अब नोटेशन, पियानो और पैटर्न व्यू में नए स्वर के रूप में दिखता है (NES और उसके एक्सपैंशन चिप)।';
 
@@ -5360,7 +5387,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get releaseNotesV15Fixes =>
-      'ठीक किया गया: शुरुआत पर लौटने के बाद वापस चालू होने वाला SID फ़िल्टर, AdLib शीर्षकों और लेखकों के एक्सेंट वाले अक्षर, और कलाकार बताने वाली चिपट्यून फ़ाइलों में प्लेयर से गायब कलाकार।';
+      'ठीक किया गया: सिंक के बाद अपने-आप पलट जाने वाले पसंदीदा, GBA संगीत (GSF) का Square 2 ऑसिलोस्कोप, जो Wave चैनल भी दिखाता था, शुरुआत पर लौटने के बाद वापस चालू होने वाला SID फ़िल्टर, AdLib शीर्षकों और लेखकों के एक्सेंट वाले अक्षर, और कलाकार बताने वाली चिपट्यून फ़ाइलों में प्लेयर से गायब कलाकार।';
+
+  @override
+  String get releaseNotesV15EngineFixes =>
+      'यह भी ठीक किया: GBA ऑसिलोस्कोप अब ध्वनि के साथ चलते हैं, VGM फ़ाइलों के ऑसिलोस्कोप में NES सैंपल (DPCM) अब नहीं कटते, और उसी कंप्यूटर पर Furnace ट्रैकर इंस्टॉल होने पर Furnace गाने अब बहुत धीमे या गलत पिच स्लाइड के साथ नहीं बजते।';
 
   @override
   String get releaseNotesV15Platforms =>

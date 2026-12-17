@@ -46,6 +46,7 @@ class DecoderEngine {
         'NEZplug++'                  => l10n.engineDescNez,
         'libkss'                     => l10n.engineDescKss,
         'Furnace (DivEngine)'        => l10n.engineDescFurnace,
+        'Dn-FamiTracker'             => l10n.engineDescDnft,
         'ZXTune'                     => l10n.engineDescZxtune,
         'UADE'                       => l10n.engineDescUade,
         'HivelyTracker'              => l10n.engineDescHively,
@@ -191,8 +192,19 @@ const List<DecoderEngine> kEngines = [
     url: 'https://github.com/tildearrow/furnace',
     author: 'tildearrow',
     license: 'GPL-2.0',
-    description: 'Chiptunes multi-puces .fur / FamiTracker .ftm',
+    description: 'Chiptunes multi-puces .fur / DefleMask .dmf',
     formats: kFurnaceExts,
+  ),
+  DecoderEngine(
+    name: 'Dn-FamiTracker',
+    url: 'https://github.com/Dn-Programming-Core-Management/Dn-FamiTracker',
+    author: 'D.P.C.M. ; FamiTracker : Jonathan Liss ; '
+        '0CC-FamiTracker : HertzDevil',
+    license: 'GPL-3.0+ (FamiTracker, 0CC-FamiTracker GPL-2.0+) ; '
+        'Mesen GPL-3.0+ ; Blip_Buffer LGPL-2.1 ; NSFPlay (licence libre) ; '
+        'emu2413, emu2149, nlohmann/json, GSL MIT',
+    description: 'FamiTracker .ftm / .0cc / .dnm — moteur du tracker',
+    formats: kDnftExts,
   ),
   DecoderEngine(
     name: 'ZXTune',

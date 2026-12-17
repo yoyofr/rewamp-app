@@ -262,6 +262,7 @@ rewamp_option(REWAMP_WITH_HIGHLYTHEORITICAL "Build the highlytheoritical plugin 
 rewamp_option(REWAMP_WITH_LIBPT3 "Build the libpt3 plugin (ZX Spectrum .pt3, AY-3-8910/YM2149)" ON)
 rewamp_option(REWAMP_WITH_ORGANYA "Build the Organya plugin (Cave Story .org)" ON)
 rewamp_option(REWAMP_WITH_MINIBAE "Build the miniBAE plugin (Beatnik .rmf)" ON)
+rewamp_option(REWAMP_WITH_DNFT     "Build the Dn-FamiTracker plugin (.ftm/.0cc/.dnm)" ON)
 rewamp_option(REWAMP_WITH_TIATRACKER "Build the TIATracker plugin (Atari VCS 2600 .ttt)" ON)
 rewamp_option(REWAMP_WITH_NTGS      "Build the NoiseTracker GS plugin (Apple IIGS, FTA MODULEFILE)" ON)
 rewamp_option(REWAMP_WITH_RONKLAREN "Build the Ron Klaren plugin (Amiga .rk, NostalgicPlayer port)" ON)
@@ -1661,6 +1662,47 @@ endfunction()
 # PRIVATE to it: X_API.h / g72x.h are generic, and adpcm-lib.h / minimp3.h
 # also exist in Furnace / libopenmpt / vgmstream. The rename header is forced
 # into every TU (adpcm-xq, minimp3, g72x symbols defined elsewhere too).
+# Dn-FamiTracker (FamiTracker .ftm, 0CC .0cc, Dn .dnm) — the tracker's own
+# playback engine, headless (third_party/dnft, GPL-3.0-or-later): a curated
+# set of its sources + an MFC stand-in (mfc_shim.h, forced into every C++ TU)
+# + a headless SoundGen. Header names are generic (Settings.h, Mixer.h,
+# Types.h, Instrument.h…) so every include dir stays PRIVATE to this static
+# lib, the plugin compiled inside it. Its copies of nsfplay's devices
+# (namespace xgm), Blip_Buffer and emu2413/emu2149 are also vendored by
+# libnsfplay, libgme, libkss, libvgm and nez: rewamp_dnft_rename.h (included
+# by mfc_shim.h, forced into the C TUs) renames them.
+function(rewamp_add_dnft target)
+  set(DNFT_ROOT "${REWAMP_THIRD_PARTY_DIR}/dnft")
+  set(DNFT_SRC "${DNFT_ROOT}/Source")
+  if(NOT EXISTS "${DNFT_SRC}/SoundGen.cpp")
+    message(FATAL_ERROR "REWAMP_WITH_DNFT=ON but sources are missing at ${DNFT_SRC}")
+  endif()
+  file(GLOB_RECURSE DNFT_SOURCES CONFIGURE_DEPENDS "${DNFT_SRC}/*.cpp" "${DNFT_SRC}/*.c")
+  add_library(rewamp_dnft STATIC ${DNFT_SOURCES} "${REWAMP_SRC_DIR}/rewamp_plugin_dnft.cpp")
+  set_target_properties(rewamp_dnft PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  target_compile_features(rewamp_dnft PRIVATE cxx_std_20)
+  target_include_directories(rewamp_dnft PRIVATE
+    "${DNFT_SRC}"
+    "${DNFT_ROOT}"
+    "${DNFT_SRC}/APU"
+    "${DNFT_SRC}/APU/nsfplay"
+    "${REWAMP_SRC_DIR}")
+  # NDEBUG as in the tracker's release build: its Blip_Buffer asserts on a
+  # frame length the release build tolerates.
+  target_compile_definitions(rewamp_dnft PRIVATE REWAMP_WITH_DNFT=1 NDEBUG=1)
+  if(MSVC)
+    target_compile_options(rewamp_dnft PRIVATE
+      "$<$<COMPILE_LANGUAGE:CXX>:/FI${DNFT_SRC}/mfc_shim.h>"
+      "$<$<COMPILE_LANGUAGE:C>:/FI${DNFT_SRC}/rewamp_dnft_rename.h>" /w)
+  else()
+    target_compile_options(rewamp_dnft PRIVATE
+      "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${DNFT_SRC}/mfc_shim.h>"
+      "$<$<COMPILE_LANGUAGE:C>:SHELL:-include ${DNFT_SRC}/rewamp_dnft_rename.h>" -w)
+  endif()
+  target_compile_definitions(${target} PRIVATE REWAMP_WITH_DNFT=1)
+  target_link_libraries(${target} PRIVATE rewamp_dnft)
+endfunction()
+
 function(rewamp_add_minibae target)
   set(BAE_ROOT "${REWAMP_THIRD_PARTY_DIR}/minibae")
   if(NOT EXISTS "${BAE_ROOT}/src/BAE_Source/Common/NeoBAE.c")
@@ -3006,6 +3048,10 @@ function(rewamp_configure_decoders target)
 
   if(REWAMP_WITH_MINIBAE)
     rewamp_add_minibae(${target})
+  endif()
+
+  if(REWAMP_WITH_DNFT)
+    rewamp_add_dnft(${target})
   endif()
 
   if(REWAMP_WITH_PROWIZARD)

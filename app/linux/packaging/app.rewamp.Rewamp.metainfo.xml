@@ -61,25 +61,25 @@
     <p xml:lang="ru">Rewamp воспроизводит музыку тех машин, на которых она была создана. Не записи — эмуляция. Файл .sid работает на эмулированном 6581, .nsf — на звуковом железе NES, .mod проходит через настоящий микшер Paula от Amiga. Вы слышите, как работает сам чип, — точно так же, как на оригинальном железе.</p>
     <p xml:lang="sv">Rewamp spelar musiken från maskinerna som skapade den. Inte inspelningar — emulering. En .sid körs på en emulerad 6581, en .nsf på NES ljudhårdvara, en .mod går genom en äkta Paula-mixer från Amiga. Det du hör är kretsen som gör jobbet, precis som på originalhårdvaran.</p>
     <p xml:lang="zh_CN">Rewamp 用当年创作音乐的机器来播放音乐。不是录音，而是模拟。.sid 运行在模拟的 6581 上，.nsf 运行在 NES 的音频硬件上，.mod 经过真正的 Amiga Paula 混音器。你听到的是芯片本身在工作，与原始硬件上一模一样。</p>
-    <p>50 audio engines cover over 1,200 file extensions:</p>
-    <p xml:lang="cs">50 zvukových jader pokrývá přes 1 200 přípon souborů:</p>
-    <p xml:lang="da">50 lydmotorer dækker over 1.200 filendelser:</p>
-    <p xml:lang="de">50 Audio-Engines decken über 1.200 Dateiendungen ab:</p>
-    <p xml:lang="es">50 motores de audio cubren más de 1200 extensiones de archivo:</p>
-    <p xml:lang="fi">50 äänimoottoria kattaa yli 1 200 tiedostopäätettä:</p>
-    <p xml:lang="fr">50 moteurs audio couvrent plus de 1 200 extensions de fichiers :</p>
-    <p xml:lang="hi">50 ऑडियो इंजन 1,200 से ज़्यादा फ़ाइल एक्सटेंशन संभालते हैं:</p>
-    <p xml:lang="hu">50 hangmotor több mint 1200 fájlkiterjesztést fed le:</p>
-    <p xml:lang="it">50 motori audio coprono oltre 1.200 estensioni di file:</p>
-    <p xml:lang="ja">50 のオーディオエンジンが 1,200 以上のファイル拡張子に対応：</p>
-    <p xml:lang="ko">50개의 오디오 엔진이 1,200개 이상의 파일 확장자를 지원합니다:</p>
-    <p xml:lang="nb">50 lydmotorer dekker over 1 200 filendelser:</p>
-    <p xml:lang="nl">50 audio-engines dekken meer dan 1.200 bestandsextensies:</p>
-    <p xml:lang="pl">50 silników audio obsługuje ponad 1200 rozszerzeń plików:</p>
-    <p xml:lang="pt_PT">50 motores de áudio cobrem mais de 1200 extensões de ficheiro:</p>
-    <p xml:lang="ru">50 аудиодвижков поддерживают более 1200 расширений файлов:</p>
-    <p xml:lang="sv">50 ljudmotorer täcker över 1 200 filändelser:</p>
-    <p xml:lang="zh_CN">50 个音频引擎支持 1，200 多种文件扩展名：</p>
+    <p>51 audio engines cover over 1,200 file extensions:</p>
+    <p xml:lang="cs">51 zvukových jader pokrývá přes 1 200 přípon souborů:</p>
+    <p xml:lang="da">51 lydmotorer dækker over 1.200 filendelser:</p>
+    <p xml:lang="de">51 Audio-Engines decken über 1.200 Dateiendungen ab:</p>
+    <p xml:lang="es">51 motores de audio cubren más de 1200 extensiones de archivo:</p>
+    <p xml:lang="fi">51 äänimoottoria kattaa yli 1 200 tiedostopäätettä:</p>
+    <p xml:lang="fr">51 moteurs audio couvrent plus de 1 200 extensions de fichiers :</p>
+    <p xml:lang="hi">51 ऑडियो इंजन 1,200 से ज़्यादा फ़ाइल एक्सटेंशन संभालते हैं:</p>
+    <p xml:lang="hu">51 hangmotor több mint 1200 fájlkiterjesztést fed le:</p>
+    <p xml:lang="it">51 motori audio coprono oltre 1.200 estensioni di file:</p>
+    <p xml:lang="ja">51 のオーディオエンジンが 1,200 以上のファイル拡張子に対応：</p>
+    <p xml:lang="ko">51개의 오디오 엔진이 1,200개 이상의 파일 확장자를 지원합니다:</p>
+    <p xml:lang="nb">51 lydmotorer dekker over 1 200 filendelser:</p>
+    <p xml:lang="nl">51 audio-engines dekken meer dan 1.200 bestandsextensies:</p>
+    <p xml:lang="pl">51 silników audio obsługuje ponad 1200 rozszerzeń plików:</p>
+    <p xml:lang="pt_PT">51 motores de áudio cobrem mais de 1200 extensões de ficheiro:</p>
+    <p xml:lang="ru">51 аудиодвижков поддерживают более 1200 расширений файлов:</p>
+    <p xml:lang="sv">51 ljudmotorer täcker över 1 200 filändelser:</p>
+    <p xml:lang="zh_CN">51 个音频引擎支持 1，200 多种文件扩展名：</p>
     <ul>
       <li>Tracker modules — MOD, XM, S3M, IT, MPTM, and dozens of older Amiga and PC formats</li>
       <li xml:lang="cs">Trackerové moduly — MOD, XM, S3M, IT, MPTM a desítky starších formátů z Amigy a PC</li>
@@ -214,25 +214,25 @@
       <li xml:lang="ru">Игровые потоки — более 700 контейнерных форматов через vgmstream</li>
       <li xml:lang="sv">Spelströmmar — över 700 containerformat via vgmstream</li>
       <li xml:lang="zh_CN">游戏音频流 — 通过 vgmstream 支持 700 多种容器格式</li>
-      <li>Also MIDI with SoundFonts, SunVox, PxTone, Organya and Furnace</li>
-      <li xml:lang="cs">A také MIDI se SoundFonts, SunVox, PxTone, Organya a Furnace</li>
-      <li xml:lang="da">Desuden MIDI med SoundFonts, SunVox, PxTone, Organya og Furnace</li>
-      <li xml:lang="de">Außerdem MIDI mit SoundFonts, SunVox, PxTone, Organya und Furnace</li>
-      <li xml:lang="es">Y también MIDI con SoundFonts, SunVox, PxTone, Organya y Furnace</li>
-      <li xml:lang="fi">Lisäksi MIDI SoundFonteilla, SunVox, PxTone, Organya ja Furnace</li>
-      <li xml:lang="fr">Et aussi le MIDI avec SoundFonts, SunVox, PxTone, Organya et Furnace</li>
-      <li xml:lang="hi">साथ ही SoundFonts के साथ MIDI, SunVox, PxTone, Organya और Furnace</li>
-      <li xml:lang="hu">Továbbá MIDI SoundFontokkal, SunVox, PxTone, Organya és Furnace</li>
-      <li xml:lang="it">E anche MIDI con SoundFonts, SunVox, PxTone, Organya e Furnace</li>
-      <li xml:lang="ja">さらに SoundFonts による MIDI、SunVox、PxTone、Organya、Furnace</li>
-      <li xml:lang="ko">그 밖에 SoundFonts를 사용하는 MIDI, SunVox, PxTone, Organya, Furnace</li>
-      <li xml:lang="nb">I tillegg MIDI med SoundFonts, SunVox, PxTone, Organya og Furnace</li>
-      <li xml:lang="nl">Daarnaast MIDI met SoundFonts, SunVox, PxTone, Organya en Furnace</li>
-      <li xml:lang="pl">A także MIDI z SoundFonts, SunVox, PxTone, Organya i Furnace</li>
-      <li xml:lang="pt_PT">E ainda MIDI com SoundFonts, SunVox, PxTone, Organya e Furnace</li>
-      <li xml:lang="ru">А также MIDI с SoundFonts, SunVox, PxTone, Organya и Furnace</li>
-      <li xml:lang="sv">Dessutom MIDI med SoundFonts, SunVox, PxTone, Organya och Furnace</li>
-      <li xml:lang="zh_CN">还有使用 SoundFonts 的 MIDI、SunVox、PxTone、Organya 和 Furnace</li>
+      <li>Also MIDI with SoundFonts, SunVox, PxTone, Organya, FamiTracker and Furnace</li>
+      <li xml:lang="cs">A také MIDI se SoundFonts, SunVox, PxTone, Organya, FamiTracker a Furnace</li>
+      <li xml:lang="da">Desuden MIDI med SoundFonts, SunVox, PxTone, Organya, FamiTracker og Furnace</li>
+      <li xml:lang="de">Außerdem MIDI mit SoundFonts, SunVox, PxTone, Organya, FamiTracker und Furnace</li>
+      <li xml:lang="es">Y también MIDI con SoundFonts, SunVox, PxTone, Organya, FamiTracker y Furnace</li>
+      <li xml:lang="fi">Lisäksi MIDI SoundFonteilla, SunVox, PxTone, Organya, FamiTracker ja Furnace</li>
+      <li xml:lang="fr">Et aussi le MIDI avec SoundFonts, SunVox, PxTone, Organya, FamiTracker et Furnace</li>
+      <li xml:lang="hi">साथ ही SoundFonts के साथ MIDI, SunVox, PxTone, Organya, FamiTracker और Furnace</li>
+      <li xml:lang="hu">Továbbá MIDI SoundFontokkal, SunVox, PxTone, Organya, FamiTracker és Furnace</li>
+      <li xml:lang="it">E anche MIDI con SoundFonts, SunVox, PxTone, Organya, FamiTracker e Furnace</li>
+      <li xml:lang="ja">さらに SoundFonts による MIDI、SunVox、PxTone、Organya、FamiTracker、Furnace</li>
+      <li xml:lang="ko">그 밖에 SoundFonts를 사용하는 MIDI, SunVox, PxTone, Organya, FamiTracker, Furnace</li>
+      <li xml:lang="nb">I tillegg MIDI med SoundFonts, SunVox, PxTone, Organya, FamiTracker og Furnace</li>
+      <li xml:lang="nl">Daarnaast MIDI met SoundFonts, SunVox, PxTone, Organya, FamiTracker en Furnace</li>
+      <li xml:lang="pl">A także MIDI z SoundFonts, SunVox, PxTone, Organya, FamiTracker i Furnace</li>
+      <li xml:lang="pt_PT">E ainda MIDI com SoundFonts, SunVox, PxTone, Organya, FamiTracker e Furnace</li>
+      <li xml:lang="ru">А также MIDI с SoundFonts, SunVox, PxTone, Organya, FamiTracker и Furnace</li>
+      <li xml:lang="sv">Dessutom MIDI med SoundFonts, SunVox, PxTone, Organya, FamiTracker och Furnace</li>
+      <li xml:lang="zh_CN">还有使用 SoundFonts 的 MIDI、SunVox、PxTone、Organya、FamiTracker 和 Furnace</li>
     </ul>
     <p>See the sound:</p>
     <p xml:lang="cs">Uvidíte zvuk:</p>
@@ -481,13 +481,17 @@
   </screenshots>
 
   <releases>
-    <release version="1.3.2" date="2026-12-15">
+    <release version="1.4.0" date="2026-12-17">
       <description>
         <ul>
+          <li>FamiTracker modules (.ftm, .0cc, .dnm) now play with Dn-FamiTracker's own engine, with their tracks, voices, patterns and a native speed control</li>
+          <li>Playlists: Radio and Surprise on every playlist, and from all playlists at once</li>
+          <li>Settings, Engines: fade-out length for NSF music played by Game Music Emu; HES/SGC music played by NEZplug now fades out</li>
           <li>Visualizers: a note struck again at the same pitch now shows as a new note in the notation, piano and pattern views (NES and its expansion chips)</li>
           <li>M3U playlists open straight from the file browser; the album, artist and composer named in their header are shown</li>
           <li>Settings, General: a new option skips the launch intro</li>
           <li>Fixed: PSF sets whose library is named in a different case, the SID filter coming back after a rewind, accented letters in AdLib titles and authors, the artist missing from the player for chip music files that name one</li>
+          <li>Fixed: GBA oscilloscopes out of step with the sound, NES samples cut off in the oscilloscope of VGM files, Furnace songs too slow or with wrong pitch slides when the Furnace tracker is installed</li>
         </ul>
       </description>
     </release>

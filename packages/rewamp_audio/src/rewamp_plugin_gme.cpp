@@ -43,6 +43,7 @@ struct RewampDecoder {
     double     songMs;         // temps du morceau rendu
     int        fadeArmed;      // une fin a été posée à l'ouverture
     double     fadeStartSongMs, fadeLenSongMs;
+    int        endFadeMs;      // fondu de fin retenu à l'ouverture (length)
     int        infinite;       // boucle infinie: plus de fin à annoncer
 };
 
@@ -191,6 +192,7 @@ static RewampDecoder* gme_open_fn(const char* path, RewampAudioFormat* outFormat
 
     int fadeArmed = 0;
     double fadeStartMs = 0, fadeLenMs = 0;
+    int endFadeMs = 0;
     gme_info_t* info = NULL;
     if (!gme_track_info(emu, &info, subsong) && info) {
         if (g_force_loop_mode == 2) {
@@ -205,8 +207,17 @@ static RewampDecoder* gme_open_fn(const char* path, RewampAudioFormat* outFormat
              * le fondu) retombe juste, et c'est le producteur qui fond
              * (crossfade vers la piste suivante, ou fondu de sortie s'il
              * n'y en a pas). Sans crossfade: le fondu gme historique. */
-            int fade_ms = (info->fade_length > 0) ? info->fade_length
-                                                  : GME_FADE_MS;
+            /* Fondu du fichier (NSFe, .m3u, tag ID666…) sinon le réglage
+             * Moteurs → libgme (0-16 s, défaut 4 s, l'ancienne constante).
+             * 0 = coupure nette: 1 ms et non 0, libgme divise par la durée
+             * du fondu. */
+            int fade_ms = info->fade_length;
+            if (fade_ms <= 0) {
+                fade_ms = (int)(rewamp_get_engine_param(
+                    "gme", "fade_secs", GME_FADE_MS / 1000.0) * 1000.0);
+                if (fade_ms < 1) fade_ms = 1;
+            }
+            endFadeMs = fade_ms;
             if (g_crossfade_seconds > 0.0) {
                 fadeStartMs = info->play_length + fade_ms; fadeLenMs = 1;
             } else {
@@ -246,6 +257,7 @@ static RewampDecoder* gme_open_fn(const char* path, RewampAudioFormat* outFormat
     dec->fadeArmed       = fadeArmed;
     dec->fadeStartSongMs = fadeStartMs;
     dec->fadeLenSongMs   = fadeLenMs;
+    dec->endFadeMs       = endFadeMs;
 
     if (outFormat) {
         outFormat->channels   = 2;
@@ -315,7 +327,10 @@ static uint64_t gme_length_fn(RewampDecoder* dec) {
     gme_info_t* info = NULL;
     if (gme_track_info(dec->emu, &info, dec->subsong) || !info) return 0;
     int play_ms = info->play_length;
-    int fade_ms = (info->fade_length > 0) ? info->fade_length : GME_FADE_MS;
+    /* Le fondu retenu à l'ouverture (fichier ou réglage), pas le réglage du
+     * moment: la fin posée dans libgme ne bouge pas s'il change en cours. */
+    int fade_ms = dec->endFadeMs > 0 ? dec->endFadeMs
+                : (info->fade_length > 0) ? info->fade_length : GME_FADE_MS;
     /* Sous crossfade la fin est aussi a play+fade (region jouee non fondue)
      * — la longueur annoncee ne change pas. */
     gme_free_info(info);

@@ -785,8 +785,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get engineDescKss => 'MSX-Chiptunes (KSS/MGS/BGM/MPK/MBM/OPX)';
 
   @override
-  String get engineDescFurnace =>
-      'Multi-Chip-Chiptunes .fur / FamiTracker .ftm';
+  String get engineDescFurnace => 'Multi-Chip-Chiptunes .fur / DefleMask .dmf';
+
+  @override
+  String get engineDescDnft =>
+      'FamiTracker .ftm / .0cc / .dnm — die Engine des Trackers selbst';
 
   @override
   String get engineDescZxtune =>
@@ -3100,6 +3103,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ausblenden am Ende eines Titels, wenn die Datei keines vorgibt (eine .m3u oder NSFe kann ihr eigenes festlegen). Es zählt zur Titellänge. Aus = harter Schnitt.';
 
   @override
+  String get settingsGmeFadeHelp =>
+      'Ausblenden am Ende eines Stücks, wenn die Datei keines vorgibt (NSFe, .m3u oder ein SPC-Tag können ein eigenes festlegen). Es folgt auf die Länge des Stücks; eine Datei ohne Länge spielt 2:30. Aus = hartes Ende. Gilt ab dem nächsten geladenen Stück.';
+
+  @override
+  String get settingsNezFadeHelp =>
+      'Ausblenden am Ende eines Stücks. HES- und SGC-Dateien haben keine Länge: Ein Stück dauert so lange wie im Katalog, sonst Wiedergabe → Standarddauer, Ausblenden inbegriffen. Aus = hartes Ende. Gilt ab dem nächsten geladenen Stück.';
+
+  @override
+  String get settingsEngineNezSubtitle => 'HES, SGC — Ausblenden am Ende';
+
+  @override
   String get settingsLowpassFilter => 'Tiefpassfilter';
 
   @override
@@ -5399,6 +5413,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine kürzlich gehörten Titel zum Starten';
 
   @override
+  String get releaseNotesV15Famitracker =>
+      'FamiTracker-Module (.ftm, .0cc, .dnm) laufen jetzt mit der Engine von Dn-FamiTracker selbst — so, wie der Komponist sie gehört hat — mit Stücken, Stimmen, Patterns und nativer Geschwindigkeit. Furnace bleibt über „Abspielen mit…“ verfügbar.';
+
+  @override
+  String get releaseNotesV15Radio =>
+      'Playlists: Radio- und Überraschungs-Schaltflächen in jeder Playlist und auf der Playlist-Übersicht, um aus allen zugleich zu spielen.';
+
+  @override
+  String get releaseNotesV15Fades =>
+      'Einstellungen → Engines: Ausblenddauer für NSF-Musik mit Game Music Emu wählbar, und HES/SGC-Musik mit NEZplug blendet jetzt aus, statt abrupt zu enden.';
+
+  @override
   String get releaseNotesV15Notes =>
       'Visualisierungen: Eine in gleicher Tonhöhe erneut angeschlagene Note erscheint jetzt als neue Note in Notation, Klavier und Pattern-Ansicht (NES und seine Erweiterungschips).';
 
@@ -5412,7 +5438,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get releaseNotesV15Fixes =>
-      'Behoben: der SID-Filter, der nach dem Zurückspulen wiederkam, Buchstaben mit Akzent in AdLib-Titeln und -Autoren sowie der fehlende Künstler im Player bei Chipmusik-Dateien, die einen nennen.';
+      'Behoben: Favoriten, die sich nach einer Synchronisierung von selbst zurücksetzten, das Square-2-Oszilloskop bei GBA-Musik (GSF), das auch den Wave-Kanal zeigte, der SID-Filter, der nach dem Zurückspulen wiederkam, Buchstaben mit Akzent in AdLib-Titeln und -Autoren sowie der fehlende Künstler im Player bei Chipmusik-Dateien, die einen nennen.';
+
+  @override
+  String get releaseNotesV15EngineFixes =>
+      'Außerdem behoben: GBA-Oszilloskope laufen synchron zum Ton, NES-Samples (DPCM) werden im Oszilloskop von VGM-Dateien nicht mehr abgeschnitten, und Furnace-Stücke laufen nicht mehr zu langsam oder mit falschen Tonhöhen-Slides, wenn der Furnace-Tracker auf demselben Rechner installiert ist.';
 
   @override
   String get releaseNotesV15Platforms =>

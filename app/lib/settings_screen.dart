@@ -70,6 +70,7 @@ const Map<String, EngineSettingsPage> kEngineSettingsPages = {
   'libopenmpt':   EngineSettingsPage('libopenmpt', SettingsScreen.omptChildren),
   'libxmp':       EngineSettingsPage('libxmp', SettingsScreen.xmpChildren),
   'libgme':       EngineSettingsPage('libgme', SettingsScreen.gmeChildren),
+  'nez':          EngineSettingsPage('NEZplug++', SettingsScreen.nezChildren),
   'nsfplay':      EngineSettingsPage('nsfplay', SettingsScreen.nsfChildren),
   'gbsplay':      EngineSettingsPage('gbsplay', SettingsScreen.gbsChildren),
   'psgplay':      EngineSettingsPage('PSG play', SettingsScreen.psgplayChildren),
@@ -158,6 +159,8 @@ class SettingsScreen extends StatefulWidget {
       _SettingsScreenState._xmpChildren(c);
   static List<Widget> gmeChildren(BuildContext c) =>
       _SettingsScreenState._gmeChildren(c);
+  static List<Widget> nezChildren(BuildContext c) =>
+      _SettingsScreenState._nezChildren(c);
   static List<Widget> nsfChildren(BuildContext c) =>
       _SettingsScreenState._nsfChildren(c);
   static List<Widget> gbsChildren(BuildContext c) =>
@@ -1649,6 +1652,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: l10n.settingsEngineXmpSubtitle, children: _xmpChildren),
         (icon: Icons.memory, name: 'libgme',
             subtitle: l10n.settingsEngineGmeSubtitle, children: _gmeChildren),
+        (icon: Icons.videogame_asset_outlined, name: 'NEZplug++',
+            subtitle: l10n.settingsEngineNezSubtitle, children: _nezChildren),
         (icon: Icons.videogame_asset, name: 'nsfplay',
             subtitle: l10n.settingsEngineNsfSubtitle, children: _nsfChildren),
         (icon: Icons.videogame_asset_outlined, name: 'gbsplay',
@@ -2029,9 +2034,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
           onChanged: (v) => _settings.gmeEqTreble = v,
         ),
       ],
+      _SliderRow(
+        label: l10n.settingsNsfFade,
+        resetKey: 'gmeFadeSeconds',
+        value: _settings.gmeFadeSeconds.toDouble(),
+        min: 0,
+        max: 16,
+        divisions: 16,
+        format: (v) => v <= 0
+            ? l10n.settingsOff
+            : l10n.settingsValueSeconds(v.round()),
+        onChanged: (v) => _settings.gmeFadeSeconds = v.round(),
+      ),
+      Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+        child: Text(l10n.settingsGmeFadeHelp,
+            style: const TextStyle(fontSize: 12)),
+      ),
       Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
         child: Text(l10n.settingsAppliedLive,
+            style: const TextStyle(fontSize: 12)),
+      ),
+      const SizedBox(height: 8),
+    ];
+  }
+
+  /// NEZplug++ (HES, SGC): only the end fade — these files carry no length,
+  /// so the track lasts the app's base length and fades inside it.
+  static List<Widget> _nezChildren(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(end: 8),
+          child: TextButton.icon(
+            icon: const Icon(Icons.restart_alt, size: 16),
+            label: Text(l10n.settingsResetEngine),
+            onPressed: () => _settings.resetEngineSettings('nez'),
+          ),
+        ),
+      ),
+      _SliderRow(
+        label: l10n.settingsNsfFade,
+        resetKey: 'nezFadeSeconds',
+        value: _settings.nezFadeSeconds.toDouble(),
+        min: 0,
+        max: 16,
+        divisions: 16,
+        format: (v) => v <= 0
+            ? l10n.settingsOff
+            : l10n.settingsValueSeconds(v.round()),
+        onChanged: (v) => _settings.nezFadeSeconds = v.round(),
+      ),
+      Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+        child: Text(l10n.settingsNezFadeHelp,
             style: const TextStyle(fontSize: 12)),
       ),
       const SizedBox(height: 8),

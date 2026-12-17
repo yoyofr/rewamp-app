@@ -86,9 +86,16 @@ import 'user_settings.dart';
 /// (visualiseurs avec Dolby Atmos, dossiers liés, PSF). L'App Store n'ayant
 /// reçu ni la 1.3.0 ni la 1.3.1, ses notes ajoutent une ligne sur la 1.3.1;
 /// la note de l'app, elle, ne parle que de ce qui est neuf.
+///
+/// Portée ÉLARGIE le 2026-12-17, toujours en **15**, libellé **1.4**
+/// (`1.4.0+28`): la 1.3.2 n'est partie nulle part, personne n'a vu cette
+/// note. Quatre puces de plus, en tête les nouveautés: FamiTracker joué par
+/// le moteur de Dn-FamiTracker, Radio et Surprise sur les playlists, fondus de
+/// fin de libgme et de NEZplug; une ligne de corrections moteurs (oscilloscopes
+/// GBA et DPCM des VGM, Furnace sur un ordinateur où le tracker est installé).
 const kReleaseNotesVersion = 15;
 
-const kReleaseNotesLabel = '1.3.2';
+const kReleaseNotesLabel = '1.4';
 
 /// Les points de la note, dans l'ordre d'affichage. Une note SYNTHÉTIQUE: ce
 /// que l'utilisateur verra changer, pas le journal des commits. Le dernier
@@ -96,10 +103,14 @@ const kReleaseNotesLabel = '1.3.2';
 /// délibérément en dernier et signalé, c'est la seule ligne qui demande
 /// quelque chose au lecteur plutôt que de lui annoncer un gain.
 List<String> releaseNotesBullets(AppLocalizations l10n) => [
+      l10n.releaseNotesV15Famitracker,
+      l10n.releaseNotesV15Radio,
+      l10n.releaseNotesV15Fades,
       l10n.releaseNotesV15Notes,
       l10n.releaseNotesV15Playlists,
       l10n.releaseNotesV15Intro,
       l10n.releaseNotesV15Fixes,
+      l10n.releaseNotesV15EngineFixes,
       l10n.releaseNotesV15Platforms,
     ];
 

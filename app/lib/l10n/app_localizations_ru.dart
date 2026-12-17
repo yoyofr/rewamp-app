@@ -801,8 +801,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get engineDescKss => 'Chiptune для MSX (KSS/MGS/BGM/MPK/MBM/OPX)';
 
   @override
-  String get engineDescFurnace =>
-      'Многочиповые chiptune .fur / FamiTracker .ftm';
+  String get engineDescFurnace => 'Многочиповые chiptune .fur / DefleMask .dmf';
+
+  @override
+  String get engineDescDnft =>
+      'FamiTracker .ftm / .0cc / .dnm — движок самого трекера';
 
   @override
   String get engineDescZxtune =>
@@ -3170,6 +3173,17 @@ class AppLocalizationsRu extends AppLocalizations {
       'Затухание в конце трека, если файл не задаёт своё (.m3u или NSFe могут задать). Входит в длительность трека. Выкл. = резкая остановка.';
 
   @override
+  String get settingsGmeFadeHelp =>
+      'Затухание в конце трека, если файл его не задаёт (NSFe, .m3u или тег SPC могут задать своё). Оно идёт после длительности трека; файл без длительности играет 2:30. Выкл. = резкая остановка. Применяется со следующего загруженного трека.';
+
+  @override
+  String get settingsNezFadeHelp =>
+      'Затухание в конце трека. У файлов HES и SGC нет длительности: трек длится столько, сколько указано в каталоге, иначе Воспроизведение → Длительность по умолчанию, включая затухание. Выкл. = резкая остановка. Применяется со следующего загруженного трека.';
+
+  @override
+  String get settingsEngineNezSubtitle => 'HES, SGC — затухание в конце';
+
+  @override
   String get settingsLowpassFilter => 'Фильтр нижних частот';
 
   @override
@@ -5506,6 +5520,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нет недавних прослушиваний для запуска';
 
   @override
+  String get releaseNotesV15Famitracker =>
+      'Модули FamiTracker (.ftm, .0cc, .dnm) теперь играют на движке самого Dn-FamiTracker — так, как их слышал композитор, — с треками, голосами, паттернами и родной регулировкой скорости. Furnace по-прежнему доступен через «Воспроизвести с помощью…».';
+
+  @override
+  String get releaseNotesV15Radio =>
+      'Плейлисты: кнопки «Радио» и «Сюрприз» в каждом плейлисте и на экране плейлистов — чтобы слушать сразу из всех.';
+
+  @override
+  String get releaseNotesV15Fades =>
+      'Настройки → Движки: длительность затухания музыки NSF в Game Music Emu настраивается, а музыка HES/SGC в NEZplug теперь затухает, а не обрывается.';
+
+  @override
   String get releaseNotesV15Notes =>
       'Визуализации: нота, повторно взятая на той же высоте, теперь показывается как новая нота в нотной записи, на пианино и в виде паттернов (NES и его чипы расширения).';
 
@@ -5519,7 +5545,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get releaseNotesV15Fixes =>
-      'Исправлено: фильтр SID, возвращавшийся после перемотки к началу, буквы с диакритикой в названиях и авторах AdLib и отсутствие исполнителя в плеере для chiptune-файлов, где он указан.';
+      'Исправлено: избранное, которое само отменялось после синхронизации, осциллограф Square 2 в музыке GBA (GSF), показывавший и канал Wave, фильтр SID, возвращавшийся после перемотки к началу, буквы с диакритикой в названиях и авторах AdLib и отсутствие исполнителя в плеере для chiptune-файлов, где он указан.';
+
+  @override
+  String get releaseNotesV15EngineFixes =>
+      'Также исправлено: осциллографы GBA идут в такт со звуком, сэмплы NES (DPCM) больше не обрезаются в осциллографе файлов VGM, а мелодии Furnace больше не играют слишком медленно и с неверными глиссандо, если на том же компьютере установлен трекер Furnace.';
 
   @override
   String get releaseNotesV15Platforms =>

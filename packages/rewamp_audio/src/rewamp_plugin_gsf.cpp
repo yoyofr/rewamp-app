@@ -36,6 +36,9 @@ extern int GSFsndSamplesPerSec;
 extern int GSFshoudlReset;
 extern char soundEcho, soundLowPass;   // 1-byte flags in Sound.cpp
 extern int  soundQuality, soundInterpolation;
+// Per-voice samples of the chunk in soundFinalWave, one per frame (Sound.cpp).
+extern signed char gsf_voice_stage[6][1152];
+#include "ModizerVoicesData.h"   // m_voice_buff / m_voice_current_ptr (C)
 }
 
 // ── App-provided globals the VBA core references (were in Modizer's .mm) ─────
@@ -75,6 +78,7 @@ extern "C" void end_of_track(void) { g_playing = 0; }
 
 struct RewampDecoder {
     int16_t* fifo;
+    int8_t*  vfifo;              // 6 voice samples per FIFO frame, same slots
     int      head, tail, fill;   // frames
     int      rate;
     int      ended;
@@ -140,8 +144,30 @@ extern "C" void writeSound(void) {
         if (d->fill >= GSF_FIFO_FRAMES) break;   // overrun: drop (shouldn't happen)
         d->fifo[d->head * 2 + 0] = src[i * 2 + 0];
         d->fifo[d->head * 2 + 1] = src[i * 2 + 1];
+        // The frame's voice samples travel WITH it (see gsf_emit_voices).
+        for (int v = 0; v < GSF_VOICES; v++)
+            d->vfifo[d->head * GSF_VOICES + v] =
+                i < 1152 ? gsf_voice_stage[v][i] : 0;
         d->head = (d->head + 1) % GSF_FIFO_FRAMES;
         d->fill++;
+    }
+}
+
+// Writes one returned frame's voice samples into the scope rings. The core
+// renders a whole chunk at a time, ahead of what read() returns; writing the
+// rings there left them up to a chunk ahead of the audio, while the capture
+// (rewamp_channel_data_capture_delayed) takes the LAST n ring samples as the
+// n frames just returned — so the scopes showed the wrong stretch, jumping
+// by a different amount at every read.
+#define GSF_SCOPE_RING (SOUND_BUFFER_SIZE_SAMPLE * 4 * 2)
+static inline void gsf_emit_voices(const int8_t* vs) {
+    for (int v = 0; v < GSF_VOICES; v++) {
+        if (!m_voice_buff[v]) continue;
+        int64_t at = m_voice_current_ptr[v] >> MODIZER_OSCILLO_OFFSET_FIXEDPOINT;
+        m_voice_buff[v][at % GSF_SCOPE_RING] = (signed char)vs[v];
+        at++;
+        if (at >= GSF_SCOPE_RING) at -= GSF_SCOPE_RING;   // circular ring
+        m_voice_current_ptr[v] = (int64_t)at << MODIZER_OSCILLO_OFFSET_FIXEDPOINT;
     }
 }
 
@@ -186,7 +212,10 @@ static RewampDecoder* gsf_open(const char* path, RewampAudioFormat* outFormat) {
     RewampDecoder* d = (RewampDecoder*)calloc(1, sizeof(RewampDecoder));
     if (!d) { GSFClose(); return NULL; }
     d->fifo = (int16_t*)malloc((size_t)GSF_FIFO_FRAMES * 2 * sizeof(int16_t));
-    if (!d->fifo) { free(d); GSFClose(); return NULL; }
+    d->vfifo = (int8_t*)calloc((size_t)GSF_FIFO_FRAMES * GSF_VOICES, 1);
+    if (!d->fifo || !d->vfifo) {
+        free(d->fifo); free(d->vfifo); free(d); GSFClose(); return NULL;
+    }
     d->rate = GSFsndSamplesPerSec > 0 ? GSFsndSamplesPerSec : 44100;
 
     // Tags via psflib (title/artist/game/year/… + length/fade), like Modizer's
@@ -265,10 +294,11 @@ static uint64_t gsf_read(RewampDecoder* d, float* out, uint64_t frameCount) {
         }
         int16_t l = d->fifo[d->tail * 2 + 0];
         int16_t r = d->fifo[d->tail * 2 + 1];
-        d->tail = (d->tail + 1) % GSF_FIFO_FRAMES;
-        d->fill--;
         out[produced * 2 + 0] = l * inv;
         out[produced * 2 + 1] = r * inv;
+        gsf_emit_voices(&d->vfifo[d->tail * GSF_VOICES]);
+        d->tail = (d->tail + 1) % GSF_FIFO_FRAMES;
+        d->fill--;
         produced++;
     }
     rewamp_psf_fade_apply(out, produced, 2, fadeBase,
@@ -339,6 +369,7 @@ static void gsf_close(RewampDecoder* d) {
         g_active = nullptr;
     }
     free(d->fifo);
+    free(d->vfifo);
     free(d);
 }
 

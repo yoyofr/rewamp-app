@@ -978,6 +978,17 @@ extern "C" {
 }
 //TODO:  MODIZER changes end / YOYOFR
 
+// rewamp: per-voice samples of the chunk being built in soundFinalWave, one
+// per stereo frame (see the capture at the end of soundMix). Read by the
+// plugin's writeSound(). 2304 shorts of soundFinalWave = 1152 frames.
+#define GSF_VOICE_STAGE_FRAMES 1152
+extern "C" { signed char gsf_voice_stage[6][GSF_VOICE_STAGE_FRAMES]; }
+static void gsf_voice_stage_silence(void) {
+    const int f = (soundBufferIndex >> 1) - 1;
+    if (f >= 0 && f < GSF_VOICE_STAGE_FRAMES)
+        for (int jj = 0; jj < 6; jj++) gsf_voice_stage[jj][f] = 0;
+}
+
 
 #ifndef NO_INTERPOLATION
 void soundMix() {
@@ -1016,7 +1027,10 @@ void soundMix() {
       
     if(soundBalance & 64) {
       cgbRes += ((s8)soundBuffer[2][soundIndex]);
-        sndChanL[1]=((s8)soundBuffer[2][soundIndex]);
+        // rewamp: the wave channel's LEFT half went to slot 1 (Square 2), so
+        // the Square 2 scope showed both channels and the Wave scope only its
+        // right half. Slot 2, as on the right side below.
+        sndChanL[2]=((s8)soundBuffer[2][soundIndex]);
     }
       
     if(soundBalance & 128) {
@@ -1237,10 +1251,17 @@ void soundMix() {
     soundFinalWave[soundBufferIndex++] = res;
   
     //TODO:  MODIZER changes start / YOYOFR
-    for (int jj=0;jj<6;jj++) {
-        m_voice_buff[jj][m_voice_current_ptr[jj]>>MODIZER_OSCILLO_OFFSET_FIXEDPOINT]=LIMIT8((sndChanL[jj]+sndChanR[jj])>>9);
-        m_voice_current_ptr[jj]+=1<<MODIZER_OSCILLO_OFFSET_FIXEDPOINT;
-        if ((m_voice_current_ptr[jj]>>MODIZER_OSCILLO_OFFSET_FIXEDPOINT)>=SOUND_BUFFER_SIZE_SAMPLE*4*2) m_voice_current_ptr[jj]-=(SOUND_BUFFER_SIZE_SAMPLE*4*2)<<MODIZER_OSCILLO_OFFSET_FIXEDPOINT;   // ring size must match rewamp_plugin_gsf.cpp (4096 samples, as in every engine)
+    // rewamp: staged at the frame's place in the CHUNK, not written to the
+    // scope ring. The chunk only reaches the player through
+    // systemWriteDataToSoundBuffer(), and the plugin hands it out in pieces;
+    // the ring was written here, up to a whole chunk ahead of the audio the
+    // plugin returned, so every capture took the wrong samples. The plugin
+    // queues these with the audio and writes the ring as it returns frames.
+    {
+        const int f = (soundBufferIndex >> 1) - 1;
+        if (f >= 0 && f < GSF_VOICE_STAGE_FRAMES)
+            for (int jj=0;jj<6;jj++)
+                gsf_voice_stage[jj][f]=LIMIT8((sndChanL[jj]+sndChanR[jj])>>9);
     }
     //TODO:  MODIZER changes end / YOYOFR
 }
@@ -1530,6 +1551,7 @@ void soundTick()
 			{
 				soundFinalWave[soundBufferIndex++] = 0;
 				soundFinalWave[soundBufferIndex++] = 0;
+				gsf_voice_stage_silence();   // rewamp: keep voices in step
 			}
 			//check for silence...
 //#if 0
@@ -1635,8 +1657,11 @@ void soundTick()
 			
 //#endif
 			} else {
+				// rewamp: a silent frame (sound master off) still gets its
+				// voice samples, else the scopes drift from the audio.
 				soundFinalWave[soundBufferIndex++] = 0;
 				soundFinalWave[soundBufferIndex++] = 0;
+				gsf_voice_stage_silence();
 			}
 		  
 			soundIndex++;

@@ -1,5 +1,5 @@
 diff --git a/emu/cores/np_nes_dmc.c b/emu/cores/np_nes_dmc.c
-index 9769f22..5de9b3d 100644
+index 9769f22..48d961a 100644
 --- a/emu/cores/np_nes_dmc.c
 +++ b/emu/cores/np_nes_dmc.c
 @@ -11,10 +11,16 @@
@@ -235,7 +235,7 @@ index 9769f22..5de9b3d 100644
  
  	RC_STEP(&dmc->tick_count);
  	clocks = RC_GET_VAL(&dmc->tick_count);
-@@ -548,6 +613,25 @@ UINT32 NES_DMC_np_Render(void* chip, INT32 b[2])
+@@ -548,6 +613,42 @@ UINT32 NES_DMC_np_Render(void* chip, INT32 b[2])
  	b[1] += m[1] * dmc->sm[1][1];
  	b[1] +=-m[2] * dmc->sm[1][2];
  	b[1] >>= 7-2;
@@ -247,6 +247,23 @@ index 9769f22..5de9b3d 100644
 +            int64_t ofs_end=(m_voice_current_ptr[m_voice_ofs+jj+2]+smplIncr);
 +         
 +            int val=m[jj] * (dmc->sm[0][jj]+dmc->sm[1][jj])>>(7-2);
++            // rewamp: triangle, noise and DPCM are UNIPOLAR (0..level, unlike
++            // the squares), and the DPCM level sits wherever the last $4011
++            // write or sample left it — often near the top. Drawn as is, the
++            // DPCM wave went past the 8-bit scope range and was clipped flat.
++            // A DC blocker (one pole, ~20 Hz) centres each voice for the
++            // SCOPE only, as nsfplay's per-voice DC filter does for NSF; the
++            // audio is untouched.
++            {
++                static double dcX[SOUND_MAXVOICES_BUFFER_FX], dcY[SOUND_MAXVOICES_BUFFER_FX];
++                const int slot=m_voice_ofs+jj+2;
++                const double rate=m_voice_current_samplerate>0?(double)m_voice_current_samplerate:44100.0;
++                const double R=1.0-2.0*3.14159265358979*20.0/rate;
++                if (m_voice_current_ptr[slot]==0) { dcX[slot]=val; dcY[slot]=0; }  // new track
++                const double y=(double)val-dcX[slot]+R*dcY[slot];
++                dcX[slot]=val; dcY[slot]=y;
++                val=(int)y;
++            }
 +            
 +            if (ofs_end>ofs_start)
 +                for (;;) {

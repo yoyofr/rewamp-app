@@ -848,6 +848,7 @@ class _AppShellState extends State<AppShell>
     globalQueueHasContent = () => _queue.isNotEmpty || _controller.hasFile;
     globalOnStartFeaturedRadio = _startFeaturedRadio;
     globalOnStartStation  = _startStation;
+    globalStartItemsStation = _startItemsStation;
     globalOnNavigateTag   = _pushTagSearch;
     globalOnOpenProduction = _pushProduction;
     globalOnOpenGroup     = _pushGroup;
@@ -1329,6 +1330,8 @@ class _AppShellState extends State<AppShell>
     audio.setEngineParam('gme', 'eq_enabled',        s.gmeEqEnabled ? 1 : 0);
     audio.setEngineParam('gme', 'eq_bass',           s.gmeEqBass);
     audio.setEngineParam('gme', 'eq_treble',         s.gmeEqTreble);
+    audio.setEngineParam('gme', 'fade_secs',         s.gmeFadeSeconds.toDouble());
+    audio.setEngineParam('nez', 'fade_secs',         s.nezFadeSeconds.toDouble());
     audio.setEngineParam('gbsplay', 'hp_filter',     s.gbsHpFilter.toDouble());
     audio.setEngineParam('psgplay', 'mix',           s.psgMix.toDouble());
     audio.setEngineParam('psgplay', 'pan_a',         s.psgPanA);
@@ -3375,6 +3378,16 @@ class _AppShellState extends State<AppShell>
   /// auteur du 2026-12-12). Les chemins sont tirés par [DeckStation] (chaque
   /// fichier, chaque archive une fois par tour), et ne sont lus qu'au moment
   /// d'entrer dans la file (_localStationItemOf).
+  /// 📻 sur les pistes d'une ou de plusieurs playlists (voir
+  /// globalStartItemsStation): chaque piste est sa propre entité.
+  Future<void> _startItemsStation(BuildContext ctx, List<Object> items) async {
+    if (items.isEmpty || !mounted) return;
+    final deck = DeckStation<Object, Object>(items, (x) async => [x]);
+    final first = await deck.next();
+    if (first.isEmpty || !mounted || !ctx.mounted) return;
+    await _startStation(ctx, first, deck.next);
+  }
+
   Future<void> _startLocalStation(List<String> pathsIn) async {
     final paths = <String>{
       for (final x in pathsIn)
@@ -3419,6 +3432,10 @@ class _AppShellState extends State<AppShell>
   /// quand il se déplie, à son tour (_playAt).
   Future<_QueueItem?> _stationItemOf(Object o) async {
     if (o is String) return _localStationItemOf(o);
+    // Une entrée de playlist: elle désigne déjà UNE piste (sous-chanson
+    // comprise), et une entrée pas encore téléchargée porte son id de
+    // catalogue — _playAt la télécharge à son tour, comme « Tout lire ».
+    if (o is TrackRecord) return _LocalItem(o, _seq())..radio = true;
     final r = o as SearchResult;
     try {
       final subs = await _subsongEntries(r, eager: false);

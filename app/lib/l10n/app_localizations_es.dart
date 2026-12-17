@@ -784,7 +784,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get engineDescKss => 'Chiptunes de MSX (KSS/MGS/BGM/MPK/MBM/OPX)';
 
   @override
-  String get engineDescFurnace => 'Chiptunes multichip .fur / FamiTracker .ftm';
+  String get engineDescFurnace => 'Chiptunes multichip .fur / DefleMask .dmf';
+
+  @override
+  String get engineDescDnft =>
+      'FamiTracker .ftm / .0cc / .dnm — el motor del propio tracker';
 
   @override
   String get engineDescZxtune =>
@@ -3099,6 +3103,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Fundido al final de la pista cuando el archivo no indica ninguno (un .m3u o un NSFe puede fijar el suyo). Cuenta en la duración de la pista. Desactivado = corte seco.';
 
   @override
+  String get settingsGmeFadeHelp =>
+      'Fundido al final de la pista, cuando el archivo no indica ninguno (un NSFe, un .m3u o la etiqueta de un SPC pueden fijar el suyo). Va después de la duración de la pista; un archivo sin duración suena 2:30. Desactivado = corte seco. Se aplica a la siguiente pista cargada.';
+
+  @override
+  String get settingsNezFadeHelp =>
+      'Fundido al final de la pista. Los archivos HES y SGC no tienen duración: una pista dura lo que indica el catálogo, si no Reproducción → Duración por defecto, fundido incluido. Desactivado = corte seco. Se aplica a la siguiente pista cargada.';
+
+  @override
+  String get settingsEngineNezSubtitle => 'HES, SGC — fundido final';
+
+  @override
   String get settingsLowpassFilter => 'Filtro paso bajo';
 
   @override
@@ -5393,6 +5408,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay escuchas recientes con las que empezar';
 
   @override
+  String get releaseNotesV15Famitracker =>
+      'Los módulos de FamiTracker (.ftm, .0cc, .dnm) ahora suenan con el propio motor de Dn-FamiTracker — el sonido que oía el compositor — con sus pistas, voces, patrones y velocidad nativa. Furnace sigue disponible en «Reproducir con…».';
+
+  @override
+  String get releaseNotesV15Radio =>
+      'Listas: botones Radio y Sorpresa en cada lista, y en la pantalla de listas para escuchar de todas a la vez.';
+
+  @override
+  String get releaseNotesV15Fades =>
+      'Ajustes → Motores: elige cuánto dura el fundido de la música NSF con Game Music Emu, y la música HES/SGC con NEZplug ahora se desvanece en lugar de cortarse en seco.';
+
+  @override
   String get releaseNotesV15Notes =>
       'Visualizadores: una nota que se vuelve a tocar a la misma altura aparece ahora como una nota nueva en la notación, el piano y la vista de patrones (NES y sus chips de expansión).';
 
@@ -5406,7 +5433,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get releaseNotesV15Fixes =>
-      'Corregido: el filtro SID que volvía tras rebobinar, las letras acentuadas en títulos y autores de AdLib, y el artista que faltaba en el reproductor en archivos de música chiptune que lo indican.';
+      'Corregido: los favoritos que se deshacían solos tras una sincronización, el osciloscopio Square 2 de la música de GBA (GSF), que mostraba también el canal Wave, el filtro SID que volvía tras rebobinar, las letras acentuadas en títulos y autores de AdLib, y el artista que faltaba en el reproductor en archivos de música chiptune que lo indican.';
+
+  @override
+  String get releaseNotesV15EngineFixes =>
+      'También corregido: los osciloscopios de GBA van al compás del sonido, las muestras de NES (DPCM) ya no se cortan en el osciloscopio de los archivos VGM, y las canciones de Furnace ya no suenan demasiado lentas ni con deslizamientos de tono erróneos cuando el tracker Furnace está instalado en el mismo ordenador.';
 
   @override
   String get releaseNotesV15Platforms =>

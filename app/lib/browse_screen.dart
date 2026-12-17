@@ -2,6 +2,7 @@ import 'tv_focus.dart';
 import 'country_names.dart';
 import 'collection_families.dart';
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'app_snack.dart';
@@ -1452,6 +1453,19 @@ class _PlaylistTracksScreenState extends State<PlaylistTracksScreen> {
     }
   }
 
+  /// UN morceau de la playlist, au hasard — joué seul, comme la surprise des
+  /// autres listes.
+  Future<void> _playSurprise() async {
+    final tracks = _tracks;
+    if (tracks == null || tracks.isEmpty) return;
+    final one = tracks[math.Random().nextInt(tracks.length)];
+    if (widget.onPlayAlbum != null) {
+      await widget.onPlayAlbum!(context, [one]);
+    } else {
+      await widget.onTap(context, one);
+    }
+  }
+
   String _rankLabel(int pos) => switch (pos) {
         1 => '🥇',
         2 => '🥈',
@@ -1501,11 +1515,19 @@ class _PlaylistTracksScreenState extends State<PlaylistTracksScreen> {
                       return Padding(
                         padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 4),
                         child: Row(children: [
-                          FilledButton.icon(
-                            onPressed:
+                          // Tout lire / Radio / Surprise, la famille de
+                          // lancement qu'ont les autres listes.
+                          RadioSurpriseButtons(
+                            onPlayAll:
                                 _tracks!.isEmpty ? null : () => _playFrom(null),
-                            icon: const Icon(Icons.play_arrow),
-                            label: Text(l10n.commonPlayAll),
+                            onRadio: _tracks!.isEmpty
+                                ? null
+                                : () => startRowsStation(
+                                    context, List.of(_tracks!),
+                                    fallback: widget.onPlayAlbum),
+                            onSurprise: _tracks!.isEmpty
+                                ? null
+                                : () => _playSurprise(),
                           ),
                           const SizedBox(width: 8),
                           // In-library toggle sits next to "Tout lire" (moved

@@ -1575,6 +1575,15 @@ class DivEngine {
     // determine and setup config dir
     void initConfDir();
 
+    // REWAMP: start from an EMPTY config instead of reading furnace.cfg.
+    // Embedded in a player, the engine must not pick up the settings of a
+    // Furnace the user installed on the same machine (Windows %APPDATA%,
+    // ~/.config on Linux): its `audioRate` made every song render at, say,
+    // 48 kHz into a 44.1 kHz stream (played slow), and its `noDMFCompat`
+    // dropped the DefleMask compatibility flags. Every getConf* call then
+    // returns the stock default, as on a fresh Furnace install.
+    void useEmptyConf() { conf.clear(); configLoaded=true; }
+
     // save config
     bool saveConf();
 

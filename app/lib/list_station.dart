@@ -35,6 +35,14 @@ typedef StationNext = Future<List<SearchResult>> Function();
 Future<void> Function(BuildContext context, List<SearchResult> first,
     StationNext next)? globalOnStartStation;
 
+/// 📻 sur des pistes déjà connues, de nature MÊLÉE: les `TrackRecord` d'une
+/// playlist de l'utilisateur (fichiers d'ici ou entrées à télécharger) et les
+/// `SearchResult` d'une playlist du serveur. Chaque piste est sa propre
+/// entité ([DeckStation]): un tour les joue toutes, dans un ordre neuf.
+/// Posé une fois par AppShell; null hors de l'app.
+Future<void> Function(BuildContext context, List<Object> items)?
+    globalStartItemsStation;
+
 /// Taille d'un lot demandé au serveur. Il va dans le TAMPON de la station,
 /// pas dans la file.
 const int kStationBatch = 50;

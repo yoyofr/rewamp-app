@@ -783,7 +783,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get engineDescFurnace =>
-      'Monipiiriset chiptunet .fur / FamiTracker .ftm';
+      'Monipiiriset chiptunet .fur / DefleMask .dmf';
+
+  @override
+  String get engineDescDnft =>
+      'FamiTracker .ftm / .0cc / .dnm — trackerin oma moottori';
 
   @override
   String get engineDescZxtune =>
@@ -3091,6 +3095,17 @@ class AppLocalizationsFi extends AppLocalizations {
       'Häivytys kappaleen lopussa, kun tiedosto ei määritä omaansa (.m3u tai NSFe voi määrittää). Se sisältyy kappaleen pituuteen. Pois = suora katkaisu.';
 
   @override
+  String get settingsGmeFadeHelp =>
+      'Häivytys kappaleen lopussa, kun tiedosto ei määrää sitä (NSFe, .m3u tai SPC-tunniste voi asettaa omansa). Se tulee kappaleen keston jälkeen; kestoton tiedosto soi 2:30. Pois = jyrkkä loppu. Koskee seuraavaa ladattua kappaletta.';
+
+  @override
+  String get settingsNezFadeHelp =>
+      'Häivytys kappaleen lopussa. HES- ja SGC-tiedostoilla ei ole kestoa: kappale kestää luettelon keston, muuten Toisto → Oletuskesto, häivytys mukaan lukien. Pois = jyrkkä loppu. Koskee seuraavaa ladattua kappaletta.';
+
+  @override
+  String get settingsEngineNezSubtitle => 'HES, SGC — loppuhäivytys';
+
+  @override
   String get settingsLowpassFilter => 'Alipäästösuodatin';
 
   @override
@@ -5379,6 +5394,18 @@ class AppLocalizationsFi extends AppLocalizations {
       'Ei viimeaikaisia kuunteluja, joista aloittaa';
 
   @override
+  String get releaseNotesV15Famitracker =>
+      'FamiTracker-moduulit (.ftm, .0cc, .dnm) soivat nyt Dn-FamiTrackerin omalla moottorilla — kuten säveltäjä ne kuuli — kappaleineen, ääninensä, patterneineen ja natiivilla nopeudella. Furnace on yhä käytettävissä kohdasta ”Toista käyttäen…”.';
+
+  @override
+  String get releaseNotesV15Radio =>
+      'Soittolistat: Radio- ja Yllätys-painikkeet jokaisessa listassa sekä soittolistanäkymässä, josta soi kaikista kerralla.';
+
+  @override
+  String get releaseNotesV15Fades =>
+      'Asetukset → Moottorit: valitse, kuinka pitkään Game Music Emun soittama NSF-musiikki häivytetään, ja NEZplugin soittama HES/SGC-musiikki häivytetään nyt äkillisen loppumisen sijaan.';
+
+  @override
   String get releaseNotesV15Notes =>
       'Visualisoinnit: samalla sävelkorkeudella uudelleen soitettu nuotti näkyy nyt uutena nuottina nuottinäkymässä, pianossa ja pattern-näkymässä (NES ja sen laajennuspiirit).';
 
@@ -5392,7 +5419,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get releaseNotesV15Fixes =>
-      'Korjattu: takaisinkelauksen jälkeen palannut SID-suodatin, aksentilliset kirjaimet AdLib-kappaleiden nimissä ja tekijöissä sekä soittimesta puuttunut artisti chiptune-tiedostoissa, jotka sen ilmoittavat.';
+      'Korjattu: suosikit, jotka peruuntuivat itsestään synkronoinnin jälkeen, GBA-musiikin (GSF) Square 2 -oskilloskooppi, joka näytti myös Wave-kanavan, takaisinkelauksen jälkeen palannut SID-suodatin, aksentilliset kirjaimet AdLib-kappaleiden nimissä ja tekijöissä sekä soittimesta puuttunut artisti chiptune-tiedostoissa, jotka sen ilmoittavat.';
+
+  @override
+  String get releaseNotesV15EngineFixes =>
+      'Korjattu myös: GBA-oskilloskoopit pysyvät äänen tahdissa, NES-samplet (DPCM) eivät enää katkea VGM-tiedostojen oskilloskoopissa, eivätkä Furnace-kappaleet enää soi liian hitaasti tai väärin liu\'uin, kun Furnace-trackeri on asennettu samalle tietokoneelle.';
 
   @override
   String get releaseNotesV15Platforms =>

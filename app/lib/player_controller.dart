@@ -1837,6 +1837,11 @@ class PlayerController extends ChangeNotifier {
   /// geste fait sur un autre appareil et redescendu par la synchro. Le cœur
   /// restait alors allumé sur un morceau qui n'était plus favori.
   Future<void> refreshFavourite() async {
+    // A read that overlaps a ♥ gesture is stale by construction: it may have
+    // been answered before the gesture's writes landed. Skipped; the gesture
+    // re-reads once its writes are done (see toggleFavorite).
+    final token = _favGate.readToken();
+    if (token == null) return;
     final refId = libraryRefId;
     // `library_items` fait foi (migration serveur 206). PAS d'entrée = PAS de
     // favori: un favori est une entrée de bibliothèque, donc retirer le
@@ -1851,12 +1856,17 @@ class PlayerController extends ChangeNotifier {
     if (fav == null && id != null) {
       fav = await LocalDb.instance.trackIsFavourite(id);
     }
+    // Dropped if a gesture started meanwhile, or if the track changed (the
+    // answer describes the previous one; the new track's load re-reads).
+    if (!_favGate.stillValid(token) || refId != libraryRefId) return;
     final v = fav ?? false;
     if (v != isFavorite) {
       isFavorite = v;
       notifyListeners();
     }
   }
+
+  final FavouriteGestureGate _favGate = FavouriteGestureGate();
 
   /// [guardedRefId] est l'identité rendue par la garde d'ajout
   /// ([ensureLibraryRefForAdd]) quand l'appelant en a passé une: elle peut
@@ -1866,85 +1876,117 @@ class PlayerController extends ChangeNotifier {
   Future<void> toggleFavorite({String? guardedRefId}) async {
     final id = _currentTrackId;
     if (id == null) return;
-    isFavorite = !isFavorite;
+    // Everything the gesture needs is read NOW, before the first await. The
+    // writes below notify the database, which makes [refreshFavourite] re-read
+    // the heart — and that read could be answered before our own writes
+    // landed. Reading [isFavorite] after an await then picked up the OLD value
+    // and sent it to the account: a heart on a track already in the library
+    // went out as an un-heart, an un-heart went out as a heart, and the next
+    // sync brought the old state back everywhere. The same goes for the track
+    // fields: the user may skip to the next track while this runs.
+    final next      = !isFavorite;
+    final refId     = guardedRefId ?? libraryRefId;
+    final title     = fileName;
+    final artist    = currentArtist;
+    final album     = currentAlbum;
+    final albumId   = currentAlbumId;
+    final artwork   = artworkUrl;
+    final formatExt = currentFormatExt;
+    final subsong   = subsongIdx;
+    final entry     = entryPath;
+    final onlineNow = currentOnlineId;
+    final pathNow   = filePath;
+    final durationS = duration > 0 ? duration : null;
+
+    isFavorite = next;
     notifyListeners();
-    await LocalDb.instance.setFavorite(id, value: isFavorite);
-    // A favourite is a library item with is_favorite=1 — write it under the SAME
-    // subsong-scoped ref_id the library button uses (libraryRefId), else the two
-    // disagree (bare online id vs "…?subsong=N") → button stays dark + duplicate
-    // library rows. Un-favourite keeps the row (favourite ⊆ library).
-    final refId = guardedRefId ?? libraryRefId;
-    if (refId != null) {
-      if (isFavorite) {
-        await LocalDb.instance.addToLibrary(
-          type:        'track',
-          refId:       refId,
-          name:        fileName,
-          artist:      currentArtist,
-          album:       currentAlbum,
-          albumId:     currentAlbumId,
-          artworkUrl:  artworkUrl,
-          formatExt:   currentFormatExt,
-          filename:    fileName,
-          isFavorite:  true,
-          explicit:    false, // favorite flow — not an explicit library add
-        );
-      } else {
-        await LocalDb.instance.setLibraryItemFavorite('track', refId, value: false);
+    _favGate.begin();
+    try {
+      await LocalDb.instance.setFavorite(id, value: next);
+      // A favourite is a library item with is_favorite=1 — write it under the
+      // SAME subsong-scoped ref_id the library button uses (libraryRefId), else
+      // the two disagree (bare online id vs "…?subsong=N") → button stays dark
+      // + duplicate library rows. Un-favourite keeps the row (favourite ⊆
+      // library).
+      if (refId != null) {
+        if (next) {
+          await LocalDb.instance.addToLibrary(
+            type:        'track',
+            refId:       refId,
+            name:        title,
+            artist:      artist,
+            album:       album,
+            albumId:     albumId,
+            artworkUrl:  artwork,
+            formatExt:   formatExt,
+            filename:    title,
+            isFavorite:  true,
+            explicit:    false, // favorite flow — not an explicit library add
+          );
+        } else {
+          await LocalDb.instance
+              .setLibraryItemFavorite('track', refId, value: false);
+        }
       }
-    }
-    // Server-side favourite/library sync uses the bare online identity. Queued,
-    // not POSTed: a gesture made offline (or lost to a 500) must survive until
-    // it is actually delivered.
-    //
-    // L'identité envoyée est celle que le LOCAL vient d'écrire — sinon les deux
-    // moitiés du geste décrivent deux morceaux: la garde d'ajout peut avoir
-    // remplacé un chemin de téléchargement par son songId (le compte veut alors
-    // l'uuid, pas un instantané de fichier) ou un chemin jetable par celui de la
-    // copie importée (le compte veut alors l'instantané de CETTE copie).
-    final refBase = refId == null ? null : splitLibraryRefId(refId).$1;
-    final onlineId = refBase != null && !libraryRefIsPath(refBase)
-        ? refBase
-        : currentOnlineId;
-    final localFile =
-        refBase != null && libraryRefIsPath(refBase) ? refBase : filePath;
-    if (onlineId != null) {
-      await SyncService.recordLibraryChange(
-        itemType:   'song',
-        itemId:     onlineId,
-        // Le ♥, pas l'appartenance (migration serveur 206): un ♥ pose l'entrée
-        // en bibliothèque côté serveur, un un-♥ l'y laisse. Avant, un un-♥
-        // partait en `p_value: false` et RETIRAIT le morceau de la
-        // bibliothèque.
-        value:      isFavorite,
-        favourite:  isFavorite,
-        subsongIdx: subsongIdx,
-      );
-    } else if (localFile != null) {
-      // A file of the user's own: queued with its snapshot so it travels the
-      // day the server can take it (proposal §2bis) instead of staying local
-      // for ever.
-      await SyncService.recordLocalLibraryChange(
-        itemType:   'song',
-        // Un favori HORS CATALOGUE marche à l'identique (`p_ext_key`), spec
-        // mig 206 §1 — c'est un ♥, pas une appartenance.
-        favourite:  isFavorite,
-        // The FILE's name, never `fileName` — that field is the display title
-        // ("Kingdom Baron"), and using it built an ext identity out of a title:
-        // the round trip then minted a row at the computed path
-        // `local/Kingdom Baron` instead of finding the .spc already on disk,
-        // and the tune appeared twice in the library.
-        fileName:   p.basename(localFile),
-        relPath:    await LocalDb.instance.relPathOf(localFile),
-        value:      isFavorite,
-        entryPath:  entryPath,
-        subsongIdx: subsongIdx,
-        title:      fileName,
-        artist:     currentArtist,
-        album:      currentAlbum,
-        formatExt:  currentFormatExt,
-        durationS:  duration > 0 ? duration : null,
-      );
+      // Server-side favourite/library sync uses the bare online identity.
+      // Queued, not POSTed: a gesture made offline (or lost to a 500) must
+      // survive until it is actually delivered.
+      //
+      // L'identité envoyée est celle que le LOCAL vient d'écrire — sinon les
+      // deux moitiés du geste décrivent deux morceaux: la garde d'ajout peut
+      // avoir remplacé un chemin de téléchargement par son songId (le compte
+      // veut alors l'uuid, pas un instantané de fichier) ou un chemin jetable
+      // par celui de la copie importée (le compte veut alors l'instantané de
+      // CETTE copie).
+      final refBase = refId == null ? null : splitLibraryRefId(refId).$1;
+      final onlineId = refBase != null && !libraryRefIsPath(refBase)
+          ? refBase
+          : onlineNow;
+      final localFile =
+          refBase != null && libraryRefIsPath(refBase) ? refBase : pathNow;
+      if (onlineId != null) {
+        await SyncService.recordLibraryChange(
+          itemType:   'song',
+          itemId:     onlineId,
+          // Le ♥, pas l'appartenance (migration serveur 206): un ♥ pose
+          // l'entrée en bibliothèque côté serveur, un un-♥ l'y laisse. Avant,
+          // un un-♥ partait en `p_value: false` et RETIRAIT le morceau de la
+          // bibliothèque.
+          value:      next,
+          favourite:  next,
+          subsongIdx: subsong,
+        );
+      } else if (localFile != null) {
+        // A file of the user's own: queued with its snapshot so it travels the
+        // day the server can take it (proposal §2bis) instead of staying local
+        // for ever.
+        await SyncService.recordLocalLibraryChange(
+          itemType:   'song',
+          // Un favori HORS CATALOGUE marche à l'identique (`p_ext_key`), spec
+          // mig 206 §1 — c'est un ♥, pas une appartenance.
+          favourite:  next,
+          // The FILE's name, never `fileName` — that field is the display
+          // title ("Kingdom Baron"), and using it built an ext identity out of
+          // a title: the round trip then minted a row at the computed path
+          // `local/Kingdom Baron` instead of finding the .spc already on disk,
+          // and the tune appeared twice in the library.
+          fileName:   p.basename(localFile),
+          relPath:    await LocalDb.instance.relPathOf(localFile),
+          value:      next,
+          entryPath:  entry,
+          subsongIdx: subsong,
+          title:      title,
+          artist:     artist,
+          album:      album,
+          formatExt:  formatExt,
+          durationS:  durationS,
+        );
+      }
+    } finally {
+      // Reads skipped while the gesture ran are made up for here, once the
+      // database holds what the gesture wrote — this also re-reads the heart
+      // of a track the user skipped to meanwhile.
+      if (_favGate.end()) unawaited(refreshFavourite());
     }
   }
 
@@ -3320,4 +3362,33 @@ class PlayerController extends ChangeNotifier {
 /// Une sous-classe seulement parce que `notifyListeners` est protégé.
 class _StateChangeNotifier extends ChangeNotifier {
   void fire() => notifyListeners();
+}
+
+/// Keeps stale heart reads from overwriting a heart gesture in progress.
+///
+/// A read takes a token before it queries the database and is applied only
+/// if no gesture began or ran meanwhile ([stillValid]); no token is given
+/// while a gesture runs. Pure, so the ordering rules are testable without the
+/// engine a [PlayerController] needs.
+@visibleForTesting
+class FavouriteGestureGate {
+  int _running = 0;
+  int _started = 0;
+
+  /// A token for a read starting now, or null while a gesture is running.
+  int? readToken() => _running > 0 ? null : _started;
+
+  /// Whether a read that took [token] may still be applied.
+  bool stillValid(int token) => _running == 0 && token == _started;
+
+  void begin() {
+    _running++;
+    _started++;
+  }
+
+  /// Ends a gesture; true when it was the last one running (time to re-read).
+  bool end() {
+    if (_running > 0) _running--;
+    return _running == 0;
+  }
 }

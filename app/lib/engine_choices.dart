@@ -333,6 +333,7 @@ String enginePluginLabel(String plugin) => switch (plugin) {
       'kss' => 'libkss',
       'nez' => 'NEZplug',
       'furnace' => 'Furnace',
+      'dnft' => 'Dn-FamiTracker',
       'adplug' => 'AdPlug',
       'asap' => 'ASAP',
       'hivelytracker' => 'HivelyTracker',

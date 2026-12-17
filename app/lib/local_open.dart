@@ -75,11 +75,12 @@ const kMultiTrackExts = {
   // song module, so gating on these extensions is safe and just extends the
   // existing count>1 check to trackers.
   ...kTrackerExts,
-  // Furnace importe les morceaux d'un `.ftm` FamiTracker (et d'un `.0cc`,
-  // `.dnm`, `.eft`) en SOUS-CHANSONS — « Shovel Knight » en porte une dizaine.
-  // Même raisonnement que pour les trackers ci-dessus: la sonde native ne
-  // revendique qu'au-delà d'une sous-chanson, donc un module simple reste un
-  // fichier simple.
+  // Un module FamiTracker (`.ftm`, `.0cc`, `.dnm`, joués par Dn-FamiTracker)
+  // porte ses morceaux en SOUS-CHANSONS — « Shovel Knight » en a une dizaine;
+  // Furnace fait de même pour `.fur` et `.eft`. Même raisonnement que pour les
+  // trackers ci-dessus: la sonde native ne revendique qu'au-delà d'une
+  // sous-chanson, donc un module simple reste un fichier simple.
+  ...kDnftExts,
   ...kFurnaceExts,
 };
 

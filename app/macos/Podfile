@@ -349,6 +349,15 @@ post_install do |installer|
                 "-I#{bae_root} -I#{bae_root}/src/BAE_Source/Common -I#{bae_root}/src/BAE_Source/Platform " \
                 "-I#{bae_root}/src/BAE_MPEG_Source_II"
 
+      # Dn-FamiTracker: scopé ici et PAS pod-wide — ses en-têtes s'appellent
+      # Settings.h, Mixer.h, Types.h, Instrument.h… -iquote (cherché AVANT
+      # tout -I, donc avant les dossiers pod-wide) pour les siens entre
+      # guillemets, -I Source pour gsl/json/str_conv inclus en <chevrons>,
+      # -I src pour ModizerVoicesData.h. gnu++20 comme le projet amont.
+      dnft_root = '$(PODS_TARGET_SRCROOT)/../third_party/dnft'
+      dnft_inc = "-w -iquote #{dnft_root}/Source -iquote #{dnft_root} -iquote #{dnft_root}/Source/APU " \
+                 "-iquote #{dnft_root}/Source/APU/nsfplay -I#{dnft_root}/Source -I$(PODS_TARGET_SRCROOT)/../src"
+
       target.source_build_phase.files.each do |bf|
         path = bf.file_ref.respond_to?(:path) ? bf.file_ref.path.to_s : ''
         if path.include?('zxtune_cores') && path.end_with?('.cpp', '.cc')
@@ -410,6 +419,10 @@ post_install do |installer|
         elsif path.include?('projectm_cores')
           flags = (bf.settings && bf.settings['COMPILER_FLAGS']) || ''
           bf.settings = { 'COMPILER_FLAGS' => "#{flags} #{pm_inc}".strip }
+        elsif path.include?('dnft_cores')
+          flags = (bf.settings && bf.settings['COMPILER_FLAGS']) || ''
+          std = path.end_with?('.cpp') ? ' -std=gnu++20' : ''
+          bf.settings = { 'COMPILER_FLAGS' => "#{flags} #{dnft_inc}#{std}".strip }
         elsif path.include?('minibae_cores')
           flags = (bf.settings && bf.settings['COMPILER_FLAGS']) || ''
           bf.settings = { 'COMPILER_FLAGS' => "#{flags} #{bae_inc}".strip }

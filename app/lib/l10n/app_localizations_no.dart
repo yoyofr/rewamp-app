@@ -781,8 +781,11 @@ class AppLocalizationsNo extends AppLocalizations {
   String get engineDescKss => 'MSX-chiptunes (KSS/MGS/BGM/MPK/MBM/OPX)';
 
   @override
-  String get engineDescFurnace =>
-      'Fler-brikke chiptunes .fur / FamiTracker .ftm';
+  String get engineDescFurnace => 'Fler-brikke chiptunes .fur / DefleMask .dmf';
+
+  @override
+  String get engineDescDnft =>
+      'FamiTracker .ftm / .0cc / .dnm — trackerens egen motor';
 
   @override
   String get engineDescZxtune =>
@@ -3080,6 +3083,17 @@ class AppLocalizationsNo extends AppLocalizations {
       'Uttoning på slutten av et spor når filen ikke angir noen (en .m3u eller NSFe kan angi sin egen). Den regnes med i sporets lengde. Av = brå stopp.';
 
   @override
+  String get settingsGmeFadeHelp =>
+      'Uttoning på slutten av et spor, når filen ikke angir noen (en NSFe, en .m3u eller en SPC-tagg kan angi sin egen). Den kommer etter sporets lengde; en fil uten lengde spiller 2:30. Av = brå stopp. Gjelder fra neste spor som lastes.';
+
+  @override
+  String get settingsNezFadeHelp =>
+      'Uttoning på slutten av et spor. HES- og SGC-filer har ingen lengde: et spor varer katalogens lengde, ellers Avspilling → Standardvarighet, uttoning inkludert. Av = brå stopp. Gjelder fra neste spor som lastes.';
+
+  @override
+  String get settingsEngineNezSubtitle => 'HES, SGC — uttoning på slutten';
+
+  @override
   String get settingsLowpassFilter => 'Lavpassfilter';
 
   @override
@@ -5362,6 +5376,18 @@ class AppLocalizationsNo extends AppLocalizations {
       'Ingen nylig avspilte spor å starte med';
 
   @override
+  String get releaseNotesV15Famitracker =>
+      'FamiTracker-moduler (.ftm, .0cc, .dnm) spilles nå med Dn-FamiTrackers egen motor — lyden komponisten hørte — med spor, stemmer, mønstre og innebygd hastighet. Furnace er fortsatt tilgjengelig via «Spill av med…».';
+
+  @override
+  String get releaseNotesV15Radio =>
+      'Spillelister: knappene Radio og Overraskelse på hver liste, og på listeskjermen for å spille fra alle samtidig.';
+
+  @override
+  String get releaseNotesV15Fades =>
+      'Innstillinger → Motorer: velg hvor lenge NSF-musikk i Game Music Emu tones ut, og HES/SGC-musikk i NEZplug tones nå ut i stedet for å stoppe brått.';
+
+  @override
   String get releaseNotesV15Notes =>
       'Visualiseringer: en tone som anslås igjen på samme tonehøyde vises nå som en ny tone i notevisning, piano og mønstervisning (NES og utvidelsesbrikkene).';
 
@@ -5375,7 +5401,11 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get releaseNotesV15Fixes =>
-      'Rettet: SID-filteret som kom tilbake etter tilbakespoling, bokstaver med aksent i AdLib-titler og -forfattere, og manglende artist i spilleren for chipmusikkfiler som oppgir en.';
+      'Rettet: favoritter som angret seg selv etter en synkronisering, Square 2-oscilloskopet for GBA-musikk (GSF) som også viste Wave-kanalen, SID-filteret som kom tilbake etter tilbakespoling, bokstaver med aksent i AdLib-titler og -forfattere, og manglende artist i spilleren for chipmusikkfiler som oppgir en.';
+
+  @override
+  String get releaseNotesV15EngineFixes =>
+      'Også rettet: GBA-oscilloskopene følger lyden, NES-samples (DPCM) kuttes ikke lenger i oscilloskopet for VGM-filer, og Furnace-låter spilles ikke lenger for sakte eller med feil tonehøydeglid når Furnace-trackeren er installert på samme datamaskin.';
 
   @override
   String get releaseNotesV15Platforms =>

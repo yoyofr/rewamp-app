@@ -887,6 +887,18 @@ class UserSettings extends ChangeNotifier {
   set gmeEqBass(double v) { _p.setDouble(_kGmeEqBass, v); notifyListeners(); }
   double get gmeEqTreble => (_p.getDouble(_kGmeEqTreble) ?? -14.0).clamp(-50.0, 5.0);
   set gmeEqTreble(double v) { _p.setDouble(_kGmeEqTreble, v); notifyListeners(); }
+  // Fondu de fin (s) de libgme quand le fichier n'en donne pas — miroir de
+  // `fade_secs` dans rewamp_plugin_gme.cpp. Défaut 4: la valeur fixe d'avant.
+  // Il s'AJOUTE après la durée de lecture (comportement de libgme).
+  static const _kGmeFade = 'gme_fade_secs';
+  int get gmeFadeSeconds => (_p.getInt(_kGmeFade) ?? 4).clamp(0, 16);
+  set gmeFadeSeconds(int v) { _p.setInt(_kGmeFade, v); notifyListeners(); }
+  // Fondu de fin (s) de NEZplug++ (HES, SGC) — miroir de `fade_secs` dans
+  // rewamp_plugin_nez.cpp. Ces formats n'ont pas de durée: le fondu est
+  // COMPRIS dans la durée de base de l'app, comme pour nsfplay.
+  static const _kNezFade = 'nez_fade_secs';
+  int get nezFadeSeconds => (_p.getInt(_kNezFade) ?? 5).clamp(0, 16);
+  set nezFadeSeconds(int v) { _p.setInt(_kNezFade, v); notifyListeners(); }
 
   // Game Boy / GBS (gbsplay): high-pass filter 0=Off 1=DMG 2=CGB.
   static const _kGbsHpFilter = 'gbsplay_hp_filter';
@@ -969,7 +981,9 @@ class UserSettings extends ChangeNotifier {
     'openmpt': [_kOmptMasterVol, _kOmptAmigaFilter, _kOmptInterpolation, _kOmptStereoSep],
     'xmp':     [_kXmpInterpolation, _kXmpStereoSep, _kXmpAmplify,
                 _kXmpMasterVol, _kXmpDspLowpass, _kXmpAmigaMixer],
-    'gme':     [_kGmeSilence, _kGmeStereoDepth, _kGmeEqEnabled, _kGmeEqBass, _kGmeEqTreble],
+    'gme':     [_kGmeSilence, _kGmeStereoDepth, _kGmeEqEnabled, _kGmeEqBass, _kGmeEqTreble,
+                _kGmeFade],
+    'nez':     [_kNezFade],
     'gbs':     [_kGbsHpFilter],
     'psgplay': [_kPsgMix, _kPsgPanA, _kPsgPanB, _kPsgPanC],
     'gsf':     [_kGsfInterpolation, _kGsfLowpass, _kGsfEcho],
@@ -1077,6 +1091,7 @@ class UserSettings extends ChangeNotifier {
     'gmeSilenceDetection': _kGmeSilence, 'gmeStereoDepth': _kGmeStereoDepth,
     'gmeEqEnabled': _kGmeEqEnabled, 'gmeEqBass': _kGmeEqBass,
     'gmeEqTreble': _kGmeEqTreble,
+    'gmeFadeSeconds': _kGmeFade, 'nezFadeSeconds': _kNezFade,
     'gbsHpFilter': _kGbsHpFilter,
     'psgMix': _kPsgMix, 'psgPanA': _kPsgPanA, 'psgPanB': _kPsgPanB,
     'psgPanC': _kPsgPanC,

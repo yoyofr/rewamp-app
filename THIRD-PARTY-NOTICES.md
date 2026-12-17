@@ -22,7 +22,7 @@ The combined Rewamp binary is GPL-3.0-or-later: GPL-3 is the
 strongest copyleft below (ZXTune, sc68, vio2sf/melonDS, libchpconv)
 and everything links into one process.
 
-## Playback engines (50)
+## Playback engines (51)
 
 1260 file extensions across all of them.
 
@@ -34,10 +34,11 @@ and everything links into one process.
 | [beetle-wswan (Mednafen)](https://github.com/libretro/beetle-wswan-libretro) | GPL-2.0+ ; Blip_Buffer LGPL-2.1+ | Mednafen team (Ryphecha) ; portage libretro ; Blip_Buffer : Shay Green | WonderSwan .wsr — émulation NEC V30MZ |
 | [chips (CPC 6128)](https://github.com/floooh/chips) | zlib | Andre Weissflog | Amstrad CPC — disquettes .dsk lancées sur un CPC 6128 émulé |
 | [chips (ZX Spectrum)](https://github.com/floooh/chips) | zlib | Andre Weissflog | ZX Spectrum — cassettes .tap lancées sur un Spectrum 48K/128K émulé |
+| [Dn-FamiTracker](https://github.com/Dn-Programming-Core-Management/Dn-FamiTracker) | GPL-3.0+ (FamiTracker, 0CC-FamiTracker GPL-2.0+) ; Mesen GPL-3.0+ ; Blip_Buffer LGPL-2.1 ; NSFPlay (licence libre) ; emu2413, emu2149, nlohmann/json, GSL MIT | D.P.C.M. ; FamiTracker : Jonathan Liss ; 0CC-FamiTracker : HertzDevil | FamiTracker .ftm / .0cc / .dnm — moteur du tracker |
 | [eupmini](https://github.com/gzaffin/eupmini) | GPL-2.0 (+ mame / Nuked-OPN2) | eupmini : Giuseppe Zaffin (gzaffin) | FM Towns EUPHONY — YM2612 + PCM (.eup) |
 | [FluidLite + TinyMidiLoader](https://github.com/divideconcept/FluidLite) | LGPL-2.1 (FluidLite) / MIT (tml.h) | Robin Lobel (FluidLite) ; Bernhard Schelling (tml.h) | MIDI standard + SoundFont (.mid/.midi/.kar/.rmi) |
 | [FMP (98fmplayer)](https://github.com/myon98/98fmplayer) | BSD-2-Clause (98fmplayer) | あぼ (Abo) ; 98fmplayer : myon98 | PC-98 FMP — OPNA + PPZ8 (.opi/.ovi/.ozi) |
-| [Furnace (DivEngine)](https://github.com/tildearrow/furnace) | GPL-2.0 | tildearrow | Chiptunes multi-puces .fur / FamiTracker .ftm |
+| [Furnace (DivEngine)](https://github.com/tildearrow/furnace) | GPL-2.0 | tildearrow | Chiptunes multi-puces .fur / DefleMask .dmf |
 | [Game Music Emu (libgme)](https://github.com/libgme/game-music-emu) | LGPL-2.1 | Shay Green (blargg), Michael Pyne | NES/GB/SNES/PC-Engine/AY/HES/KSS/SAP + archives RSN |
 | [gbsplay (libgbsplay)](https://github.com/mmitch/gbsplay) | GPL-1.0+ | Christian Garbs, Maximilian Rehkopf | Game Boy GBS/GBR |
 | [Highly Experimental](https://github.com/kode54/Highly_Experimental) | aucune licence explicite (Neill Corlett) | Neill Corlett ; Chris Moeller (kode54) | PlayStation PSF/PSF2 |

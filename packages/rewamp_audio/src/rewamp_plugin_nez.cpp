@@ -15,6 +15,7 @@
 
 #include "rewamp_plugin.h"
 #include "rewamp_channel_data.h"   // per-voice scope + chip grouping
+#include "rewamp_psf_fade.h"        // linear end ramp (also fades the scopes)
 
 extern "C" {
 #include "nezplug.h"               // NEZ_PLAY, NEZ*, SONGINFO_GetType (via songinfo.h)
@@ -37,6 +38,15 @@ extern int NESAPUVolume, NESRealDAC, Always_stereo;
 extern "C" { double nez_rewamp_speed = 1.0; }
 static double s_nez_speed = 1.0;
 
+/* HES/SGC carry no length. Without forced loop the track lasts the APP's
+ * base length (catalogue, else Settings → Playback → default length), sent
+ * before open() — and it used to stop dead there. It now fades out over
+ * Settings → Engines → NEZplug++ (0-16 s, default 5), fade INSIDE the length
+ * like nsfplay, never more than half of it. Under forced loop the Dart
+ * generic loop owns length and fade, as before. */
+extern "C" double g_force_base_duration_secs;   /* rewamp_audio.c */
+extern "C" int    g_force_loop_mode;            /* rewamp_audio.c */
+
 #define NEZ_CHANNELS 2
 #define NEZ_RING_SAMPLES (512 * 2 * 4)   // audiosys.c mask: SOUND_BUFFER_SIZE_SAMPLE*2*4
 
@@ -48,6 +58,9 @@ struct RewampDecoder {
     int16_t*  pcm;        // scratch interleaved int16 stereo
     uint64_t  pcmFrames;
     int       ended;
+    uint64_t  pos;          // song-time frames rendered since the start
+    uint64_t  totalFrames;  // end of the track (0 = none: forced loop)
+    uint64_t  fadeFrames;   // fade window at the end of totalFrames
 };
 
 static const char* const kNezExts[] = { "hes", "sgc", NULL };
@@ -166,6 +179,14 @@ static RewampDecoder* nez_open(const char* path, RewampAudioFormat* outFormat) {
     dec->fileLen = (uint32_t)len;
     dec->rate    = rate;
 
+    if (g_force_loop_mode == 0 && g_force_base_duration_secs > 0.0) {
+        dec->totalFrames = (uint64_t)(g_force_base_duration_secs * rate);
+        const double fadeSecs = rewamp_get_engine_param("nez", "fade_secs", 5.0);
+        uint64_t fade = fadeSecs > 0.0 ? (uint64_t)(fadeSecs * rate) : 0;
+        if (fade > dec->totalFrames / 2) fade = dec->totalFrames / 2;
+        dec->fadeFrames = fade;
+    }
+
     // Info panel: HES/SGC header metadata via SONGINFO.
     if (play->song) {
         const char* v;
@@ -198,11 +219,26 @@ static uint64_t nez_read_frames(RewampDecoder* dec, float* out, uint64_t frameCo
     }
     if (!dec->pcm) return 0;
 
+    // The end applies only while no loop is forced: repeat can be armed
+    // mid-track, and then the tune must keep playing (Dart loops it).
+    const double speed = s_nez_speed > 0.0 ? s_nez_speed : 1.0;
+    const bool ends = dec->totalFrames > 0 && g_force_loop_mode == 0;
+    if (ends) {
+        if (dec->pos >= dec->totalFrames) return 0;
+        const uint64_t left =
+            (uint64_t)((double)(dec->totalFrames - dec->pos) / speed) + 1;
+        if (frameCount > left) frameCount = left;
+    }
+
     NEZRender(dec->play, dec->pcm, (Uint)frameCount);
     const int samples = (int)(frameCount * NEZ_CHANNELS);
     const float inv = 1.0f / 32768.0f;
     for (int i = 0; i < samples; i++) out[i] = dec->pcm[i] * inv;
-    return frameCount;   // nez renders a full buffer (looping); host handles length
+    if (ends)
+        rewamp_psf_fade_apply_speed(out, frameCount, NEZ_CHANNELS, dec->pos,
+                                    dec->totalFrames, dec->fadeFrames, speed);
+    dec->pos += (uint64_t)((double)frameCount * speed);
+    return frameCount;
 }
 
 static void nez_seek_frames(RewampDecoder* dec, uint64_t frameIndex) {
@@ -220,6 +256,7 @@ static void nez_seek_frames(RewampDecoder* dec, uint64_t frameIndex) {
     }
     nez_rewamp_speed = s_nez_speed;
     dec->ended = 0;
+    dec->pos = frameIndex;
 }
 
 static int nez_set_speed(RewampDecoder* dec, double speed) {
@@ -229,8 +266,9 @@ static int nez_set_speed(RewampDecoder* dec, double speed) {
 }
 
 static uint64_t nez_length_frames(RewampDecoder* dec) {
-    (void)dec;
-    return 0;   // nez exposes no reliable duration → host uses the default length
+    // The app's base length, set at open (0 under forced loop: the host
+    // handles it). nez itself knows no duration.
+    return dec ? dec->totalFrames : 0;
 }
 
 static void nez_close(RewampDecoder* dec) {

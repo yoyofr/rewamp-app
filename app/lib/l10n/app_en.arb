@@ -504,7 +504,11 @@
   "engineDescSidplayfp": "Commodore 64 SID (reSIDfp engine)",
   "engineDescNez": "PC-Engine HES + Sega SGC (SN76489/YM2413)",
   "engineDescKss": "MSX chiptunes (KSS/MGS/BGM/MPK/MBM/OPX)",
-  "engineDescFurnace": "Multi-chip chiptunes .fur / FamiTracker .ftm",
+  "engineDescFurnace": "Multi-chip chiptunes .fur / DefleMask .dmf",
+  "engineDescDnft": "FamiTracker .ftm / .0cc / .dnm — the tracker's own engine",
+  "@engineDescDnft": {
+    "description": "Engine description: Dn-FamiTracker (FamiTracker modules)"
+  },
   "engineDescZxtune": "ZX Spectrum / AY (.ay/.vtx/.pt3/.stc/…) + .chp",
   "engineDescUade": "Amiga custom-chip formats via 68k emulation (~320 exts)",
   "engineDescHively": "AHX / Hively Tracker (.ahx/.hvl/.thx)",
@@ -1871,6 +1875,12 @@
   "settingsNsfQuality": "Quality (nsfplay)",
   "settingsNsfFade": "End fade",
   "settingsNsfFadeHelp": "Fade-out at the end of a track, when the file gives none (an .m3u or NSFe can set its own). It is part of the track's length. Off = hard stop.",
+  "settingsGmeFadeHelp": "Fade-out at the end of a track, when the file gives none (an NSFe, an .m3u or an SPC tag can set its own). It comes after the track's length; a file without a length plays 2:30. Off = hard stop. Applied to the next track loaded.",
+  "@settingsGmeFadeHelp": { "description": "Help under the libgme end-fade slider (Settings > Engines > libgme)" },
+  "settingsNezFadeHelp": "Fade-out at the end of a track. HES and SGC files have no length: a track lasts the catalogue length, else Playback → Default duration, fade included. Off = hard stop. Applied to the next track loaded.",
+  "@settingsNezFadeHelp": { "description": "Help under the NEZplug++ end-fade slider; HES/SGC have no length" },
+  "settingsEngineNezSubtitle": "HES, SGC — end fade",
+  "@settingsEngineNezSubtitle": { "description": "Subtitle of the NEZplug++ engine tile in Settings > Engines" },
   "settingsLowpassFilter": "Low-pass filter",
   "settingsHighpassFilter": "High-pass filter",
   "settingsRegion": "Region",
@@ -3379,6 +3389,18 @@
   "sleepTimerOff": "Turn off",
   "sleepTimerEnded": "Sleep timer ended — playback paused",
   "sleepTimerNothingToPlay": "No recent listens to start from",
+  "releaseNotesV15Famitracker": "FamiTracker modules (.ftm, .0cc, .dnm) now play with Dn-FamiTracker's own engine — the sound the composer heard — with their tracks, voices, patterns and a native speed control. Furnace is still available through “Play with…”.",
+  "@releaseNotesV15Famitracker": {
+    "description": "Release note 1.4: FamiTracker modules played by Dn-FamiTracker's engine"
+  },
+  "releaseNotesV15Radio": "Playlists: Radio and Surprise buttons on every playlist, and on the playlists screen to play from all of them at once.",
+  "@releaseNotesV15Radio": {
+    "description": "Release note 1.4: Radio and Surprise on playlists"
+  },
+  "releaseNotesV15Fades": "Settings → Engines: choose how long NSF music played by Game Music Emu fades out, and HES/SGC music played by NEZplug now fades out instead of stopping dead.",
+  "@releaseNotesV15Fades": {
+    "description": "Release note 1.4: fade-out settings for Game Music Emu (NSF) and NEZplug (HES/SGC)"
+  },
   "releaseNotesV15Notes": "Visualizers: a note struck again at the same pitch now shows as a new note in the notation, piano and pattern views (NES and its expansion chips).",
   "@releaseNotesV15Notes": {
     "description": "Release note: a note struck again at the same pitch shows as a new note in the note visualizers (NES and expansion chips)"
@@ -3391,9 +3413,13 @@
   "@releaseNotesV15Intro": {
     "description": "Release note: new option in Settings > General to skip the launch intro"
   },
-  "releaseNotesV15Fixes": "Fixed: the SID filter coming back after a rewind, accented letters in AdLib titles and authors, and the artist missing from the player for chip music files that name one.",
+  "releaseNotesV15Fixes": "Fixed: favorites that undid themselves after a sync, the Square 2 scope of GBA music (GSF) also showing the Wave channel, the SID filter coming back after a rewind, accented letters in AdLib titles and authors, and the artist missing from the player for chip music files that name one.",
   "@releaseNotesV15Fixes": {
-    "description": "Release note: list of fixes (SID filter after rewind, AdLib accented letters, artist missing from the player)"
+    "description": "Release note: list of fixes (favorites undone by the sync, GSF Square 2 scope showing Wave, SID filter after rewind, AdLib accented letters, artist missing from the player)"
+  },
+  "releaseNotesV15EngineFixes": "Also fixed: GBA oscilloscopes now in step with the sound, NES samples (DPCM) no longer cut off in the oscilloscope of VGM files, and Furnace songs no longer play too slowly or with wrong pitch slides when the Furnace tracker is installed on the same computer.",
+  "@releaseNotesV15EngineFixes": {
+    "description": "Release note 1.4: engine fixes (GBA and VGM oscilloscopes, Furnace on desktop)"
   },
   "releaseNotesV15Platforms": "Android: notes and oscilloscopes in step with the sound and smooth again with Dolby Atmos; in linked folders, NSF and GBS files list all their tracks, .vgz files open, and songs from archives stay in playlists after the cache is cleared. Android and Linux: PSF sets whose library is named in a different case now play.",
   "@releaseNotesV15Platforms": {
